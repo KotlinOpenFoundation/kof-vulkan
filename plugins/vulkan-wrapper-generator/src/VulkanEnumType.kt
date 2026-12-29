@@ -29,12 +29,15 @@ internal data class VulkanEnum(
  * A type with any combination of flags, e.g. `VkBufferUsageFlags`.
  *
  * It includes the constants of its `FlagBits` type, and has none if its flags are reserved or only used by extensions.
+ *
+ * @param bitsName The name of the type for a single flag, e.g. `VkBufferUsageFlagBits`, or `null` for reserved flags.
  */
 internal data class VulkanFlags(
   override val name: String,
   override val sinceVersion: String,
   override val constants: List<VulkanConstant>,
   val is64Bit: Boolean,
+  val bitsName: String?,
 ) : VulkanEnumType
 
 /**

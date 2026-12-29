@@ -121,7 +121,8 @@ class VulkanRegistryTest {
     )
 
     val constants = listOf(VulkanConstant("VK_USAGE_SRC_BIT", "1.1", null))
-    assertEquals(listOf(VulkanFlags("VkUsageFlags", "1.1", constants, is64Bit = false)), registry.coreEnumTypes())
+    val flags = VulkanFlags("VkUsageFlags", "1.1", constants, is64Bit = false, bitsName = "VkUsageFlagBits")
+    assertEquals(listOf(flags), registry.coreEnumTypes())
   }
 
   @Test
@@ -139,7 +140,8 @@ class VulkanRegistryTest {
     )
 
     val constants = listOf(VulkanConstant("VK_USAGE_2_SRC_BIT", "1.3", null))
-    assertEquals(listOf(VulkanFlags("VkUsageFlags2", "1.3", constants, is64Bit = true)), registry.coreEnumTypes())
+    val flags = VulkanFlags("VkUsageFlags2", "1.3", constants, is64Bit = true, bitsName = "VkUsageFlagBits2")
+    assertEquals(listOf(flags), registry.coreEnumTypes())
   }
 
   @Test
@@ -154,7 +156,7 @@ class VulkanRegistryTest {
     )
 
     assertEquals(
-      listOf(VulkanFlags("VkDeviceCreateFlags", "1.0", emptyList(), is64Bit = false)),
+      listOf(VulkanFlags("VkDeviceCreateFlags", "1.0", emptyList(), is64Bit = false, bitsName = null)),
       registry.coreEnumTypes(),
     )
   }
@@ -223,6 +225,53 @@ class VulkanRegistryTest {
     )
 
     assertFailsWith<IllegalStateException> { registry.coreHandles() }
+  }
+
+  @Test
+  fun `the members of a struct have the properties of their declaration`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkInfo">
+          <member><type>uint32_t</type> <name>count</name><comment>Number of *names[]</comment></member>
+          <member optional="true">const <type>char</type>* <name>pName</name></member>
+          <member optional="false,true"><type>float</type> <name>range</name>[2]</member>
+          <member noautovalidity="true"><type>VkBuffer</type> <name>buffer</name></member>
+          <member api="vulkansc"><type>uint32_t</type> <name>safetyCritical</name></member>
+        </type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_1" number="1.1"><require><type name="VkInfo"/></require></feature>
+      """,
+    )
+
+    val members = listOf(
+      VulkanMember("count", "uint32_t", comment = "Number of *names[]"),
+      VulkanMember("pName", "char", isPointer = true, isOptional = true),
+      VulkanMember("range", "float", isArray = true),
+      VulkanMember("buffer", "VkBuffer", hasOwnRules = true),
+    )
+    assertEquals(listOf(VulkanStruct("VkInfo", "1.1", isReturnedOnly = false, members)), registry.coreStructs())
+  }
+
+  @Test
+  fun `aliases of structs and unions are left out`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkOldName" alias="VkNewName"/>
+        <type category="union" name="VkClearValue"/>
+        <type category="struct" name="VkMemoryHeap" returnedonly="true"/>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0">
+        <require><type name="VkOldName"/><type name="VkClearValue"/><type name="VkMemoryHeap"/></require>
+      </feature>
+      """,
+    )
+
+    assertEquals(
+      listOf(VulkanStruct("VkMemoryHeap", "1.0", isReturnedOnly = true, emptyList())),
+      registry.coreStructs(),
+    )
   }
 
   @Test

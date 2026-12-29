@@ -50,6 +50,21 @@ internal class VulkanRegistry private constructor(root: Element) {
     return VulkanHandle(name, version, type.requiredAttribute("objtypeenum"), isDispatchable)
   }
 
+  /** Returns the structs of all versions of the Vulkan core, without aliases. Unions are not included. */
+  fun coreStructs(): List<VulkanStruct> =
+    requiredByFeatures("type")
+      .distinctBy { it.element.requiredAttribute("name") }
+      .mapNotNull { (type, version) -> structOf(identifier(type.requiredAttribute("name")), version) }
+
+  /** Returns `null` for other kinds of types. */
+  private fun structOf(name: String, version: String): VulkanStruct? {
+    val type = typesByName[name]?.takeIf { it.attribute("category") == "struct" } ?: return null
+    if (type.attribute("alias") != null) return null
+
+    val isReturnedOnly = type.attribute("returnedonly") == "true"
+    return VulkanStruct(name, version, isReturnedOnly, type.children("member").map(::memberOf))
+  }
+
   private fun requiredByFeatures(tagName: String): List<VersionedElement> =
     features.flatMap { feature ->
       val version = feature.requiredAttribute("number")
@@ -82,7 +97,7 @@ internal class VulkanRegistry private constructor(root: Element) {
       "VkFlags64" -> true
       else -> error("The flags $name have the unknown value type $valueType")
     }
-    return VulkanFlags(name, version, constants, is64Bit)
+    return VulkanFlags(name, version, constants, is64Bit, bitsName)
   }
 
   private fun constantElements(enumName: String, enumVersion: String): List<VersionedElement> {
@@ -115,6 +130,20 @@ private fun constantOf(constant: VersionedElement) = VulkanConstant(
   sinceVersion = constant.version,
   comment = constant.element.attribute("comment"),
 )
+
+private fun memberOf(element: Element): VulkanMember {
+  val comment = element.children("comment").singleOrNull()?.textContent
+  val declaration = element.textContent.removeSuffix(comment.orEmpty())
+  return VulkanMember(
+    name = identifier(element.children("name").single().textContent),
+    typeName = identifier(element.children("type").single().textContent),
+    isPointer = '*' in declaration,
+    isArray = '[' in declaration,
+    isOptional = element.attribute("optional")?.substringBefore(',') == "true",
+    hasOwnRules = element.attribute("noautovalidity") == "true",
+    comment = comment,
+  )
+}
 
 /** Names are copied into the generated code, so anything but an identifier could inject code. */
 private fun identifier(name: String): String {

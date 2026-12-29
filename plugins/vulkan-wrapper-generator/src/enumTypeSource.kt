@@ -1,8 +1,5 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
-/** A reference to a chapter of the specification, e.g. `See <<devsandqueues-lost-device>>`. */
-private val chapterReference = Regex("\\s*See <<[^>]*>>")
-
 /** Returns the Kotlin source file with the inline value class for [type]. */
 internal fun enumTypeSource(type: VulkanEnumType): String {
   val classSource = when (type) {
@@ -111,12 +108,3 @@ private fun constantDocumentation(constant: VulkanConstant, type: VulkanEnumType
     |     * @since Vulkan ${constant.sinceVersion}
     |     */""".trimMargin()
 }
-
-/** Prevents that a comment of the registry ends the KDoc comment, starts a nested one or contains links. */
-private fun escapedForKDoc(comment: String): String =
-  comment.replace(chapterReference, "")
-    .replace(Regex("\\s+"), " ")
-    .replace("*/", "*&#47;")
-    .replace("/*", "&#47;*")
-    .replace("[", "\\[")
-    .replace("]", "\\]")
