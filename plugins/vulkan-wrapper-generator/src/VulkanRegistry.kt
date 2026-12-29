@@ -21,6 +21,16 @@ internal class VulkanRegistry private constructor(root: Element) {
     .mapNotNull { type -> type.typeName()?.let { it to type } }
     .toMap()
 
+  private val commandsByName = root.children("commands").flatMap { it.children("command") }
+    .associateBy { it.functionName() }
+
+  private val aliasNamesByCommand: Map<String, List<String>> =
+    commandsByName.entries.filter { it.value.attribute("alias") != null }
+      .groupBy({ it.value.requiredAttribute("alias") }, { it.key })
+
+  private val extensions = root.children("extensions").flatMap { it.children("extension") }
+    .filter { "vulkan" in it.attribute("supported").orEmpty().split(',') }
+
   private val extendedStructNames: Set<String> =
     typesByName.values.filter { it.attribute("alias") == null }.flatMap { it.extendedStructs() }.toSet()
 
@@ -121,6 +131,35 @@ internal class VulkanRegistry private constructor(root: Element) {
     )
   }
 
+  /** Returns the functions of all versions of the Vulkan core. */
+  fun coreFunctions(): List<VulkanFunction> =
+    requiredByFeatures("command")
+      .distinctBy { it.element.requiredAttribute("name") }
+      .map { (command, version) -> functionOf(identifier(command.requiredAttribute("name")), version) }
+
+  private fun functionOf(name: String, version: String): VulkanFunction {
+    val command = checkNotNull(commandsByName[name]) { "The Vulkan registry does not define the function $name" }
+    val firstParameter = command.children("param").firstOrNull()
+    checkNotNull(firstParameter) { "The function $name has no parameters" }
+
+    val coreVariant = VulkanFunctionVariant(name, setOf("VK_VERSION_${version.replace('.', '_')}"))
+    val aliases = aliasNamesByCommand[name].orEmpty().map(::identifier)
+    return VulkanFunction(
+      name = name,
+      firstParameterType = identifier(firstParameter.children("type").single().textContent),
+      variants = listOf(coreVariant) + aliases.flatMap(::extensionVariants),
+    )
+  }
+
+  /** Returns a variant for each combination of extensions with the function [name]. */
+  private fun extensionVariants(name: String): List<VulkanFunctionVariant> =
+    extensions.flatMap { extension ->
+      extension.children("require")
+        .filter { require -> require.children("command").any { it.attribute("name") == name } }
+        .flatMap { alternativesOf(it.attribute("depends")) }
+        .map { VulkanFunctionVariant(name, setOf(identifier(extension.requiredAttribute("name"))) + it) }
+    }.distinct()
+
   private fun requiredByFeatures(tagName: String): List<VersionedElement> =
     features.flatMap { feature ->
       val version = feature.requiredAttribute("number")
@@ -208,6 +247,16 @@ private fun memberOf(element: Element): VulkanMember {
   )
 }
 
+/**
+ * Returns the alternatives of a condition such as `VK_VERSION_1_1,VK_KHR_multiview`, in which a comma means "or",
+ * and a plus sign "and".
+ */
+private fun alternativesOf(condition: String?): List<Set<String>> = when {
+  condition == null -> listOf(emptySet())
+  ',' in condition && '+' in condition -> error("The generator does not support the condition '$condition'")
+  else -> condition.split(',').map { alternative -> alternative.split('+').map(::identifier).toSet() }
+}
+
 /** Names are copied into the generated code, so anything but an identifier could inject code. */
 private fun identifier(name: String): String {
   require(cIdentifier.matches(name)) { "The Vulkan registry contains '$name', which is not a C identifier" }
@@ -216,6 +265,9 @@ private fun identifier(name: String): String {
 
 /** Types defined with C code have their name in an element inside of it. */
 private fun Element.typeName(): String? = attribute("name") ?: children("name").firstOrNull()?.textContent
+
+private fun Element.functionName(): String =
+  attribute("name") ?: children("proto").single().children("name").single().textContent
 
 private fun Element.extendedStructs(): List<String> = attribute("structextends")?.split(',').orEmpty()
 

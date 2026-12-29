@@ -36,15 +36,21 @@ fun generateVulkanWrapper(
   checkIndexMembers(coreStructs)
   checkHandWrittenChains(coreStructs)
   val structs = wrapperStructs(registry, coreStructs)
+  val coreFunctions = registry.coreFunctions()
+  checkFunctionRules(coreFunctions)
+  val functions = coreFunctions.filter { it.name !in hiddenFunctions }
 
   val sourcesByClass = uniqueByClass(
     enumTypes.map { it.wrapperName to enumTypeSource(it) } +
       handleSources(registry, handles) +
       structs.map { it.struct.wrapperName to structSource(it) } +
-      chainSources(coreStructs),
+      chainSources(coreStructs) +
+      VulkanFunctionOwner.entries.map { owner ->
+        owner.tableName to functionTableSource(owner, functions.filter { it.owner == owner })
+      },
   )
   sourcesByClass.forEach { (className, source) -> (sourceDir / "$className.kt").writeText(source) }
-  reportFile.writeText(apiReport(enumTypes, handles, structs, coreStructs, sourcesByClass))
+  reportFile.writeText(apiReport(enumTypes, handles, structs, coreStructs, functions, sourcesByClass))
   println("Generated ${sourcesByClass.size} classes of the Vulkan wrapper: $sourceDir")
 }
 

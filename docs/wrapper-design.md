@@ -1,6 +1,7 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is done: the types of the core exist, but no functions yet.
+Status: step 1 is done, and of step 2 the loader and the loading of functions.
+The functions themselves are missing.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -367,6 +368,8 @@ It uses a given `vkGetInstanceProcAddr`, e.g. from GLFW, or opens the Vulkan loa
 | macOS    | `libvulkan.1.dylib` | default search; for other locations pass `vkGetInstanceProcAddr` |
 
 The library is never unloaded, as handles and driver threads may outlive the `VulkanLoader` object.
+If the system does not have it, `VulkanLoader.open` throws `VulkanLoaderNotFoundException`,
+so that applications can fall back to something else.
 
 ### Loading functions
 
@@ -393,12 +396,17 @@ The loaded function is
    e.g. `vkCmdPipelineBarrier2KHR` for `vkCmdPipelineBarrier2` on a Vulkan 1.2 device
 3. otherwise none
 
+A function that the driver does not have, although its version or extension is available, is skipped in this order.
+
 The generator takes all aliases, extensions and their `depends` conditions from the registry,
 as an alias can come from several extensions, and a function can need more than its extension.
+The version and the extensions of a physical device are read from the driver when its first function is used,
+the extensions only if a function needs them.
 
 Calling a function without an address throws `IllegalStateException`,
 whose message names the function and the extension or Vulkan version to enable.
-Applications can ask the handle whether a function is available.
+Applications can ask the handle whether a function is available: `device.supportsFunction("vkCmdPipelineBarrier2")`.
+A name that the core does not have is an error, so that a typo is not mistaken for a missing function.
 `vkEnumerateInstanceVersion` returns Vulkan 1.0 if it is missing, as only loaders of Vulkan 1.0 do not have it.
 
 ## Debug messages
