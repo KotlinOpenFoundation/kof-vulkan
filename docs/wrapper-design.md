@@ -468,11 +468,13 @@ Therefore two files are committed for each module, and CI fails if they differ f
 ### Verified input
 
 The registry decides which code is published, so a changed download must not go unnoticed.
-The version of the headers and one SHA-256 hash are in the file `vulkan-headers.properties` in the project root,
-which replaces the version in `kof-vulkan-interop/module.yaml`, as both plugins need it.
+The version of the headers and one SHA-256 hash are settings of the `vulkan-headers` plugin
+in `kof-vulkan-interop/module.yaml`.
+The generator needs neither of them, as `vulkan-headers` copies the registry to a path without the version
+after checking the hash.
 
 The hash covers a list with the path and hash of `vk.xml` and of each header,
-and the build checks it on every run, also for files that were already extracted.
+and the build checks it after the download and whenever one of the extracted files was changed.
 The archive itself is not hashed, as GitHub does not guarantee that generated archives stay identical.
 
 The generator parses the registry without external entities, accepts only valid identifiers as names,

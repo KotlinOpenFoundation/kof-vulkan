@@ -15,7 +15,7 @@ private const val VULKAN_HEADERS_TAGS_URL = "https://github.com/KhronosGroup/Vul
 
 /**
  * Provides the Vulkan headers of the SDK [version] under [depsDir], in a directory per version,
- * and generates the Vulkan cinterop definition [defFile] (bindings in [packageName]).
+ * checks their hash [sha256], and generates the Vulkan cinterop definition [defFile] (bindings in [packageName]).
  *
  * The registry of this version is also copied to `registry/vk.xml` in [depsDir]:
  * the vulkan-wrapper-generator plugin reads it there, as it does not know the version.
@@ -23,6 +23,7 @@ private const val VULKAN_HEADERS_TAGS_URL = "https://github.com/KhronosGroup/Vul
 @TaskAction
 fun provideVulkanHeaders(
   version: String,
+  sha256: String,
   packageName: String,
   @Output depsDir: Path,
   @Output defFile: Path,
@@ -30,6 +31,7 @@ fun provideVulkanHeaders(
   val releaseName = "vulkan-sdk-$version"
   val headers = depsDir / releaseName
   downloadAndExtract(URI("$VULKAN_HEADERS_TAGS_URL/$releaseName.zip"), depsDir / "$releaseName.zip", headers)
+  verifyHeaders(headers, sha256)
   copyRegistry(headers, depsDir)
 
   defFile.createParentDirectories()

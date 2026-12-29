@@ -9,4 +9,5 @@ plugins:
   vulkan-headers:
     enabled: true
     version: "1.4.370.0"
+    sha256: 7fddf73b5c46936e7c7fb4555b290aa72ed935678d7a89920fdbd036f1842dbb
     packageName: io.github.kotlinopenfoundation.vulkan.cinterop
