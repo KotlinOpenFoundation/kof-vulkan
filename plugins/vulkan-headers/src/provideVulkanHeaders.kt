@@ -4,7 +4,9 @@ import org.jetbrains.amper.plugins.Output
 import org.jetbrains.amper.plugins.TaskAction
 import java.net.URI
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.io.path.absolutePathString
+import kotlin.io.path.copyTo
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
 import kotlin.io.path.writeText
@@ -14,6 +16,9 @@ private const val VULKAN_HEADERS_TAGS_URL = "https://github.com/KhronosGroup/Vul
 /**
  * Provides the Vulkan headers of the SDK [version] under [depsDir], in a directory per version,
  * and generates the Vulkan cinterop definition [defFile] (bindings in [packageName]).
+ *
+ * The registry of this version is also copied to `registry/vk.xml` in [depsDir]:
+ * the vulkan-wrapper-generator plugin reads it there, as it does not know the version.
  */
 @TaskAction
 fun provideVulkanHeaders(
@@ -25,10 +30,17 @@ fun provideVulkanHeaders(
   val releaseName = "vulkan-sdk-$version"
   val headers = depsDir / releaseName
   downloadAndExtract(URI("$VULKAN_HEADERS_TAGS_URL/$releaseName.zip"), depsDir / "$releaseName.zip", headers)
+  copyRegistry(headers, depsDir)
 
   defFile.createParentDirectories()
   defFile.writeText(vulkanDefinition(packageName, headers / "include"))
   println("Generated Vulkan cinterop definition: $defFile")
+}
+
+private fun copyRegistry(headers: Path, depsDir: Path) {
+  val registry = depsDir / "registry" / "vk.xml"
+  registry.createParentDirectories()
+  (headers / "registry" / "vk.xml").copyTo(registry, StandardCopyOption.REPLACE_EXISTING)
 }
 
 /**

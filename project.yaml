@@ -1,10 +1,12 @@
 modules:
   - kof-vulkan-interop
 #  - kof-vulkan-kotlin
-#  - kof-vulkan-wrapper
+  - kof-vulkan-wrapper
   - plugins/detekt
   - plugins/vulkan-headers
+  - plugins/vulkan-wrapper-generator
 
 plugins:
   - //plugins/detekt
   - //plugins/vulkan-headers
+  - //plugins/vulkan-wrapper-generator
