@@ -3,22 +3,28 @@ package io.github.kotlinopenfoundation.vulkan.generator
 /**
  * Returns the Kotlin source file with the data class for [struct] and the functions that copy it from and to C.
  *
- * All structs can be read, as extensions also return structs that the core only passes to Vulkan.
+ * All structs without pointers and unions can be read, as extensions also return structs that the core only passes
+ * to Vulkan.
  */
 internal fun structSource(struct: VulkanStruct, properties: List<StructProperty>): String {
+  val isReadable = properties.all { it.readExpression != null }
+  check(isReadable || !struct.isReturnedOnly) { "${struct.name} is returned by Vulkan, but cannot be read" }
   val declarations = listOfNotNull(
     dataClass(struct, properties),
-    writeFunction(struct, properties).takeUnless { struct.isReturnedOnly },
-    readFunction(struct, properties),
+    if (struct.isReturnedOnly) null else writeFunction(struct, properties),
+    if (isReadable) readFunction(struct, properties) else null,
   )
   return generatedFile(
     packageName = "$WRAPPER_PACKAGE.structs",
     imports = listOf(
-      "$WRAPPER_PACKAGE.VulkanModuleApi",
-      "$WRAPPER_PACKAGE.VulkanNativeInterop",
+      "$WRAPPER_PACKAGE.*",
       "$WRAPPER_PACKAGE.enums.*",
       "$WRAPPER_PACKAGE.handles.*",
       "$WRAPPER_PACKAGE.indices.*",
+      "$WRAPPER_PACKAGE.memory.*",
+      "kotlinx.cinterop.get",
+      "kotlinx.cinterop.set",
+      "kotlinx.cinterop.value",
     ),
     optIns = listOf("VulkanModuleApi", "VulkanNativeInterop"),
     declarations = declarations.joinToString("\n\n"),
@@ -42,13 +48,29 @@ private fun dataClass(struct: VulkanStruct, properties: List<StructProperty>): S
     | */
     |data class ${struct.wrapperName}(
     |$parameters
-    |)""".trimMargin()
+    |)""".trimMargin() + if (properties.any { it.isArray }) " {\n\n${equalityFunctions(struct, properties)}\n}" else ""
+}
+
+/** The functions of a data class compare arrays by identity. */
+private fun equalityFunctions(struct: VulkanStruct, properties: List<StructProperty>): String {
+  val comparisons = properties.joinToString(" &&\n      ") { property ->
+    val name = property.name
+    if (property.isArray) "$name.contentEquals(other.$name)" else "$name == other.$name"
+  }
+  val hashCodes = properties.joinToString { if (it.isArray) "${it.name}.contentHashCode()" else it.name }
+
+  return """
+    |  override fun equals(other: Any?): Boolean =
+    |    other is ${struct.wrapperName} &&
+    |      $comparisons
+    |
+    |  override fun hashCode(): Int = listOf($hashCodes).hashCode()""".trimMargin()
 }
 
 private fun writeFunction(struct: VulkanStruct, properties: List<StructProperty>): String = """
   |@VulkanModuleApi
-  |fun ${struct.wrapperName}.writeTo(native: ${struct.name}) {
-  |${properties.joinToString("\n") { "  ${it.writeStatement}" }}
+  |fun ${struct.wrapperName}.writeTo(native: ${struct.name}, scratch: ScratchBuffer) {
+  |${properties.flatMap { it.writeStatements }.joinToString("\n") { "  $it" }}
   |}""".trimMargin()
 
 private fun readFunction(struct: VulkanStruct, properties: List<StructProperty>): String = """

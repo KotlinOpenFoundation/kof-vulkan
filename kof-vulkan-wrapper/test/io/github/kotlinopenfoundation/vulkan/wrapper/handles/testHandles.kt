@@ -17,6 +17,8 @@ fun queueHandle(address: Long, device: VulkanDeviceHandle) = VulkanQueueHandle(p
 
 fun bufferHandle(address: Long) = VulkanBufferHandle(pointer(address))
 
+fun samplerHandle(address: Long) = VulkanSamplerHandle(pointer(address))
+
 fun VulkanObject.address(): ULong = objectHandle
 
 /** The address is never accessed. */

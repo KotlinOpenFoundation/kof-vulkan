@@ -1,6 +1,7 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -24,7 +25,7 @@ class StructMemberMapperTest {
   fun `a number keeps its value`() {
     val property = propertyOf(VulkanMember("size", "VkDeviceSize"))
 
-    assertEquals(StructProperty("size", "ULong", null, "native.size = size", "size", null), property)
+    assertEquals(StructProperty("size", "ULong", null, listOf("native.size = size"), "size", null), property)
   }
 
   @Test
@@ -36,8 +37,9 @@ class StructMemberMapperTest {
   fun `a boolean is false by default`() {
     val property = propertyOf(VulkanMember("enable", "VkBool32"))
 
-    val expected =
-      StructProperty("enable", "Boolean", "false", "native.enable = if (enable) 1u else 0u", "enable != 0u", null)
+    val expected = StructProperty(
+      "enable", "Boolean", "false", listOf("native.enable = if (enable) 1u else 0u"), "enable != 0u", null,
+    )
     assertEquals(expected, property)
   }
 
@@ -46,7 +48,8 @@ class StructMemberMapperTest {
     val property = propertyOf(VulkanMember("layout", "VkImageLayout"))
 
     val expected = StructProperty(
-      "layout", "VulkanImageLayout", null, "native.layout = layout.vulkanValue", "VulkanImageLayout(layout)", null,
+      "layout", "VulkanImageLayout", null, listOf("native.layout = layout.vulkanValue"), "VulkanImageLayout(layout)",
+      null,
     )
     assertEquals(expected, property)
   }
@@ -76,7 +79,7 @@ class StructMemberMapperTest {
 
     assertEquals("VulkanBufferHandle", property.type)
     assertNull(property.defaultValue)
-    assertEquals("native.buffer = buffer.nativePointer", property.writeStatement)
+    assertEquals(listOf("native.buffer = buffer.nativePointer"), property.writeStatements)
     assertEquals(
       "VulkanBufferHandle(checkNotNull(buffer) { \"Vulkan returned no buffer in VkOuter\" })",
       property.readExpression,
@@ -88,7 +91,7 @@ class StructMemberMapperTest {
     val property = propertyOf(VulkanMember("buffer", "VkBuffer", isOptional = true))
 
     val expected = StructProperty(
-      "buffer", "VulkanBufferHandle?", "null", "native.buffer = buffer?.nativePointer",
+      "buffer", "VulkanBufferHandle?", "null", listOf("native.buffer = buffer?.nativePointer"),
       "buffer?.let(::VulkanBufferHandle)", null,
     )
     assertEquals(expected, property)
@@ -103,10 +106,10 @@ class StructMemberMapperTest {
   fun `a struct in a struct is copied in place`() {
     val property = propertyOf(VulkanMember("extent", "VkExtent2D"))
 
-    assertEquals(
-      StructProperty("extent", "VulkanExtent2D", null, "extent.writeTo(native.extent)", "extent.read()", null),
-      property,
+    val expected = StructProperty(
+      "extent", "VulkanExtent2D", null, listOf("extent.writeTo(native.extent, scratch)"), "extent.read()", null,
     )
+    assertEquals(expected, property)
   }
 
   @Test
@@ -133,12 +136,157 @@ class StructMemberMapperTest {
   }
 
   @Test
-  fun `pointers, arrays, dispatchable handles and unknown types are not supported`() {
+  fun `a list replaces the pointer and its count`() {
+    val properties = propertiesOf(
+      VulkanMember("layoutCount", "uint32_t"),
+      VulkanMember("pLayouts", "VkImageLayout", isPointer = true, length = "layoutCount"),
+    )
+
+    val expected = StructProperty(
+      name = "layouts",
+      type = "List<VulkanImageLayout>",
+      defaultValue = null,
+      writeStatements = listOf(
+        "val layoutsSize = layouts.size",
+        "native.layoutCount = layoutsSize.toUInt()",
+        "native.pLayouts = scratch.writeList(layouts, layoutsSize) " +
+          "{ value, variable -> variable.value = value.vulkanValue }",
+      ),
+      readExpression = null,
+      comment = null,
+    )
+    assertEquals(listOf(expected), properties)
+  }
+
+  @Test
+  fun `a list with an optional count is empty by default`() {
+    val property = propertiesOf(
+      VulkanMember("extentCount", "uint32_t", isOptional = true),
+      VulkanMember("pExtents", "VkExtent2D", isPointer = true, length = "extentCount"),
+    ).single()
+
+    assertEquals("emptyList()", property.defaultValue)
+    assertContains(property.writeStatements.last(), "value.writeTo(variable, scratch)")
+  }
+
+  @Test
+  fun `lists with the same count must have the same size`() {
+    val (_, second, third) = propertiesOf(
+      VulkanMember("count", "uint32_t"),
+      VulkanMember("pFirst", "uint32_t", isPointer = true, length = "count"),
+      VulkanMember("pSecond", "uint32_t", isPointer = true, length = "count"),
+      VulkanMember("pThird", "uint32_t", isPointer = true, length = "count", isOptional = true),
+    )
+
+    assertContains(second.writeStatements[1], "require(secondSize == firstSize)")
+    assertContains(third.writeStatements[1], "require(thirdSize == 0 || thirdSize == firstSize)")
+  }
+
+  @Test
+  fun `a count with a rule stays a property`() {
+    val binding = struct(
+      "VkDescriptorSetLayoutBinding",
+      VulkanMember("descriptorCount", "uint32_t", isOptional = true),
+      VulkanMember("pBuffers", "VkBuffer", isPointer = true, length = "descriptorCount", isOptional = true),
+    )
+
+    val (count, buffers) = mapper.propertiesOf(binding)
+
+    assertEquals("descriptorCount", count.name)
+    assertNull(count.defaultValue)
+    assertContains(buffers.writeStatements[1], "require(buffersSize == 0 || buffersSize == descriptorCount.toInt())")
+  }
+
+  @Test
+  fun `bytes are an array`() {
+    val property = propertiesOf(
+      VulkanMember("dataSize", "size_t"),
+      VulkanMember("pData", "void", isPointer = true, length = "dataSize"),
+    ).single()
+
+    assertTrue(property.isArray)
+    assertEquals(
+      listOf("native.dataSize = data.size.toULong()", "native.pData = scratch.writeBytes(data)"),
+      property.writeStatements,
+    )
+  }
+
+  @Test
+  fun `an optional pointer to a struct is nullable`() {
+    val property = propertyOf(VulkanMember("pExtent", "VkExtent2D", isPointer = true, isOptional = true))
+
+    assertEquals("extent", property.name)
+    assertEquals("VulkanExtent2D?", property.type)
+    assertEquals("null", property.defaultValue)
+  }
+
+  @Test
+  fun `text of a returned struct is read up to the size of its array`() {
+    val name = VulkanMember("name", "char", arraySize = "VK_NAME_SIZE", length = "null-terminated")
+    val property = mapper.propertiesOf(struct("VkReturned", name).copy(isReturnedOnly = true)).single()
+
+    assertEquals("String", property.type)
+    assertEquals("name.readString(VK_NAME_SIZE.toInt())", property.readExpression)
+  }
+
+  @Test
+  fun `only the valid elements of an array with a count are read`() {
+    val returned = struct(
+      "VkReturned",
+      VulkanMember("extentCount", "uint32_t"),
+      VulkanMember("extents", "VkExtent2D", arraySize = "VK_MAX_EXTENTS", length = "extentCount"),
+    )
+
+    val property = mapper.propertiesOf(returned.copy(isReturnedOnly = true)).single()
+
+    assertEquals("List<VulkanExtent2D>", property.type)
+    assertEquals("List(extentCount.toInt()) { index -> extents[index].read() }", property.readExpression)
+  }
+
+  @Test
+  fun `an array of fixed size has the class of its rule`() {
+    val blit = struct("VkImageBlit", VulkanMember("srcOffsets", "VkExtent2D", arraySize = "2"))
+
+    val property = mapper.propertiesOf(blit).single()
+
+    assertEquals("VulkanBlitOffsets", property.type)
+    assertEquals("VulkanBlitOffsets(srcOffsets[0].read(), srcOffsets[1].read())", property.readExpression)
+    assertEquals("srcOffsets.component2().writeTo(native.srcOffsets[1], scratch)", property.writeStatements[1])
+  }
+
+  @Test
+  fun `a UUID has the class of its rule`() {
+    val uuid = VulkanMember("pipelineCacheUUID", "uint8_t", arraySize = "VK_UUID_SIZE")
+    val returned = struct("VkPhysicalDeviceProperties", uuid).copy(isReturnedOnly = true)
+
+    val property = mapper.propertiesOf(returned).single()
+
+    assertEquals("VulkanPipelineCacheUuid", property.type)
+    assertEquals("VulkanPipelineCacheUuid(pipelineCacheUUID.readUuid())", property.readExpression)
+  }
+
+  @Test
+  fun `an array of fixed size without a rule is rejected`() {
+    assertFailsWith<IllegalStateException> { propertyOf(VulkanMember("values", "uint32_t", arraySize = "2")) }
+  }
+
+  @Test
+  fun `a union is written but not read`() {
+    val property = propertyOf(VulkanMember("clearValue", "VkClearValue"))
+
+    assertEquals("VulkanClearValue", property.type)
+    assertEquals(listOf("clearValue.writeTo(native.clearValue, scratch)"), property.writeStatements)
+    assertNull(property.readExpression)
+  }
+
+  @Test
+  fun `chains, text for Vulkan, single pointers, dispatchable handles and unknown types are not supported`() {
     val unsupported = listOf(
+      VulkanMember("pNext", "void", isPointer = true, isOptional = true),
+      VulkanMember("pName", "char", isPointer = true, length = "null-terminated"),
       VulkanMember("pointer", "uint32_t", isPointer = true),
-      VulkanMember("array", "uint32_t", isArray = true),
       VulkanMember("queue", "VkQueue"),
-      VulkanMember("value", "VkClearValue"),
+      VulkanMember("callback", "PFN_vkFreeFunction"),
     )
 
     unsupported.forEach { assertFalse(mapper.isSupported(struct("VkOuter", it)), it.name) }
@@ -158,8 +306,10 @@ class StructMemberMapperTest {
     assertFailsWith<IllegalStateException> { checkStructMemberRules(listOf(extent)) }
   }
 
-  private fun propertyOf(member: VulkanMember): StructProperty =
-    mapper.propertiesOf(struct("VkOuter", member)).single()
+  private fun propertyOf(member: VulkanMember): StructProperty = propertiesOf(member).single()
+
+  private fun propertiesOf(vararg members: VulkanMember): List<StructProperty> =
+    mapper.propertiesOf(struct("VkOuter", *members))
 
   private fun mapperFor(vararg structs: VulkanStruct) =
     StructMemberMapper(listOf(layout, sampleCount), listOf(buffer, queue), structs.toList())

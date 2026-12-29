@@ -6,6 +6,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.io.path.inputStream
 
 private val cIdentifier = Regex("[A-Za-z_][A-Za-z0-9_]*")
+private val arraySize = Regex("\\[(\\w+)]")
 
 /** The Vulkan registry (`vk.xml`), without the parts that only concern Vulkan SC. */
 internal class VulkanRegistry private constructor(root: Element) {
@@ -138,7 +139,8 @@ private fun memberOf(element: Element): VulkanMember {
     name = identifier(element.children("name").single().textContent),
     typeName = identifier(element.children("type").single().textContent),
     isPointer = '*' in declaration,
-    isArray = '[' in declaration,
+    arraySize = arraySize.find(declaration)?.groupValues?.get(1),
+    length = element.attribute("len")?.substringBefore(','),
     isOptional = element.attribute("optional")?.substringBefore(',') == "true",
     hasOwnRules = element.attribute("noautovalidity") == "true",
     comment = comment,

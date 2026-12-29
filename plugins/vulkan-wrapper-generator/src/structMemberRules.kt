@@ -2,12 +2,40 @@ package io.github.kotlinopenfoundation.vulkan.generator
 
 // What the registry does not say about members of structs, by "struct.member"
 
-/** Numbers with an own Kotlin type, as they have special values such as `VK_ATTACHMENT_UNUSED`. */
-internal val indexClasses = mapOf(
+/** Unions with hand-written sealed interfaces. */
+internal val handWrittenUnions = setOf("VkClearColorValue", "VkClearValue")
+
+/** Numbers with an own Kotlin type, e.g. as they have special values such as `VK_ATTACHMENT_UNUSED`. */
+internal val numberClasses = mapOf(
   "VkAttachmentReference.attachment" to "VulkanAttachmentIndex",
+  "VkClearAttachment.colorAttachment" to "VulkanAttachmentIndex",
   "VkInputAttachmentAspectReference.subpass" to "VulkanSubpassIndex",
+  "VkPhysicalDeviceProperties.apiVersion" to "VulkanApiVersion",
   "VkSubpassDependency.srcSubpass" to "VulkanSubpassIndex",
   "VkSubpassDependency.dstSubpass" to "VulkanSubpassIndex",
+  "VkSubpassDescription.pPreserveAttachments" to "VulkanAttachmentIndex",
+)
+
+/** Data classes for arrays of fixed size, with a component for each element. */
+internal val arrayClasses = mapOf(
+  "VkImageBlit.srcOffsets" to "VulkanBlitOffsets",
+  "VkImageBlit.dstOffsets" to "VulkanBlitOffsets",
+  "VkPhysicalDeviceLimits.lineWidthRange" to "VulkanFloatRange",
+  "VkPhysicalDeviceLimits.maxComputeWorkGroupCount" to "VulkanWorkGroupDimensions",
+  "VkPhysicalDeviceLimits.maxComputeWorkGroupSize" to "VulkanWorkGroupDimensions",
+  "VkPhysicalDeviceLimits.maxViewportDimensions" to "VulkanExtent2D",
+  "VkPhysicalDeviceLimits.pointSizeRange" to "VulkanFloatRange",
+  "VkPhysicalDeviceLimits.viewportBoundsRange" to "VulkanFloatRange",
+)
+
+/** Value classes for arrays with a UUID. */
+internal val uuidClasses = mapOf(
+  "VkPhysicalDeviceProperties.pipelineCacheUUID" to "VulkanPipelineCacheUuid",
+)
+
+/** Sizes of lists that also matter if the list is empty, so that they are properties. */
+internal val explicitCounts = setOf(
+  "VkDescriptorSetLayoutBinding.descriptorCount",
 )
 
 /** Default values that turn something off or leave it unused: a number or the name of a C constant. */
@@ -33,8 +61,9 @@ internal val additionalDefaults = mapOf(
   "VkStencilOpState.reference" to "0u",
 )
 
-/** Optional members without a default value, as nothing is drawn or synchronized without them. */
+/** Optional members without a default value, as nothing is drawn, bound or synchronized without them. */
 internal val requiredMembers = setOf(
+  "VkDescriptorSetLayoutBinding.descriptorCount",
   "VkPipelineColorBlendAttachmentState.colorWriteMask",
   "VkSubpassDependency.srcStageMask",
   "VkSubpassDependency.dstStageMask",
@@ -49,6 +78,8 @@ internal val nullableHandles = setOf(
 /** Fails if a rule belongs to no member of the [structs], e.g. because of a typo. */
 internal fun checkStructMemberRules(structs: List<VulkanStruct>) {
   val members = structs.flatMap { struct -> struct.members.map { "${struct.name}.${it.name}" } }.toSet()
-  val unknown = indexClasses.keys + additionalDefaults.keys + requiredMembers + nullableHandles - members
+  val rules = numberClasses.keys + arrayClasses.keys + uuidClasses.keys + explicitCounts +
+    additionalDefaults.keys + requiredMembers + nullableHandles
+  val unknown = rules - members
   check(unknown.isEmpty()) { "The Vulkan registry has no struct members $unknown, for which the generator has rules" }
 }
