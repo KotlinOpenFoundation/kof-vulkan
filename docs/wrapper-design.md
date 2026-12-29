@@ -1,7 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is done, and of step 2 the loader and the functions of the core,
-except for the functions with `void*` data.
+Status: step 1 is done, and of step 2 the loader and the functions of the core.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -314,6 +313,7 @@ so the compiler warns applications that ignore e.g. the timeout of `vkWaitForFen
 
 `vkGetQueryPoolResults` returns the data together with the `VulkanResult`,
 as with `VK_NOT_READY` a part of the results can be available.
+The data can be converted to numbers of 32 or 64 bits, depending on the flags of the call.
 
 As `pAllocator` is always `null`, objects created with an allocator elsewhere,
 e.g. by `glfwCreateWindowSurface`, must not be destroyed with the wrapper.

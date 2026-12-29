@@ -5543,21 +5543,19 @@ types without a wrapper
   VkSystemAllocationScope
 
 functions written by hand
+  vkCmdPushConstants
+  vkCmdPushDescriptorSetWithTemplate
+  vkCmdUpdateBuffer
   vkCreateComputePipelines
   vkCreateDevice
   vkCreateGraphicsPipelines
   vkCreateInstance
   vkEnumerateInstanceVersion
   vkEnumeratePhysicalDeviceGroups
+  vkGetPipelineCacheData
   vkGetPrivateData
+  vkGetQueryPoolResults
   vkMapMemory
   vkMapMemory2
   vkSetPrivateData
-
-functions that are missing
-  vkCmdPushConstants
-  vkCmdPushDescriptorSetWithTemplate
-  vkCmdUpdateBuffer
-  vkGetPipelineCacheData
-  vkGetQueryPoolResults
   vkUpdateDescriptorSetWithTemplate

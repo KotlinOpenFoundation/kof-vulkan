@@ -30,10 +30,6 @@ internal val handWrittenFunctions = setOf(
   // the mapped memory is not copied
   "vkMapMemory",
   "vkMapMemory2",
-)
-
-/** Functions that the wrapper does not have yet, see the steps in `docs/wrapper-design.md`. */
-internal val missingFunctions = setOf(
   // data without a type
   "vkCmdPushConstants",
   "vkCmdPushDescriptorSetWithTemplate",
@@ -55,7 +51,7 @@ internal val functionComments = mapOf(
 
 /** Fails if a rule belongs to none of the [coreFunctions], or if one of them has an unknown kind of handle. */
 internal fun checkFunctionRules(coreFunctions: List<VulkanFunction>) {
-  val rules = hiddenFunctions + globalFunctions + handWrittenFunctions + missingFunctions + functionComments.keys
+  val rules = hiddenFunctions + globalFunctions + handWrittenFunctions + functionComments.keys
   val unknown = rules - coreFunctions.map { it.name }.toSet()
   check(unknown.isEmpty()) { "The Vulkan core has no functions $unknown, for which the generator has rules" }
 

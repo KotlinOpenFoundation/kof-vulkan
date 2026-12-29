@@ -42,7 +42,7 @@ fun generateVulkanWrapper(
   val memberMapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), coreStructs)
   val structs = wrapperStructs(memberMapper, coreStructs)
   val loadedFunctions = coreFunctions.filter { it.name !in hiddenFunctions }
-  val functions = loadedFunctions.filter { it.name !in handWrittenFunctions + missingFunctions }
+  val functions = loadedFunctions.filter { it.name !in handWrittenFunctions }
     .map(FunctionMapper(memberMapper, coreStructs)::wrapperFunctionOf)
 
   val sourcesByClass = uniqueByClass(
