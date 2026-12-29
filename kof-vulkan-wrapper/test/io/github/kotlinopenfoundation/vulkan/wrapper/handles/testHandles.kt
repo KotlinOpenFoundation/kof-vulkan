@@ -50,6 +50,12 @@ fun privateDataSlotHandle(address: Long) = VulkanPrivateDataSlotHandle(pointer(a
 
 fun commandPoolHandle(address: Long) = VulkanCommandPoolHandle(pointer(address))
 
+fun deviceMemoryHandle(address: Long) = VulkanDeviceMemoryHandle(pointer(address))
+
+fun pipelineHandle(address: Long) = VulkanPipelineHandle(pointer(address))
+
+fun pipelineCacheHandle(address: Long) = VulkanPipelineCacheHandle(pointer(address))
+
 fun samplerHandle(address: Long) = VulkanSamplerHandle(pointer(address))
 
 fun VulkanObject.address(): ULong = objectHandle

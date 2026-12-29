@@ -14,6 +14,9 @@ private val globalFunctions = setOf(
 )
 
 internal val handWrittenFunctions = setOf(
+  // several pipelines can fail independently
+  "vkCreateComputePipelines",
+  "vkCreateGraphicsPipelines",
   // the new handles need the version and the enabled extensions
   "vkCreateDevice",
   "vkCreateInstance",
@@ -24,16 +27,13 @@ internal val handWrittenFunctions = setOf(
   // an object is passed as its type and address
   "vkGetPrivateData",
   "vkSetPrivateData",
+  // the mapped memory is not copied
+  "vkMapMemory",
+  "vkMapMemory2",
 )
 
 /** Functions that the wrapper does not have yet, see the steps in `docs/wrapper-design.md`. */
 internal val missingFunctions = setOf(
-  // several pipelines can fail independently
-  "vkCreateComputePipelines",
-  "vkCreateGraphicsPipelines",
-  // the mapped memory is not copied
-  "vkMapMemory",
-  "vkMapMemory2",
   // data without a type
   "vkCmdPushConstants",
   "vkCmdPushDescriptorSetWithTemplate",
