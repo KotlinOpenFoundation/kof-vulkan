@@ -1,0 +1,116 @@
+# Kotlin Vulkan
+
+Kotlin/Native bindings for [Vulkan](https://www.vulkan.org), the cross-platform graphics and compute API.
+
+## Modules
+
+- `kof-vulkan-interop` - C bindings of the Vulkan types, constants and function pointer types
+- `kof-vulkan-wrapper` (planned) - type-safe wrapper around the C bindings that maps closely to the Vulkan API
+- `kof-vulkan-kotlin` (planned) - Kotlin-first API on top of the wrapper
+
+Supported targets: Windows (`mingwX64`), macOS (`macosArm64`) and Linux (`linuxX64`, `linuxArm64`).
+
+## Getting started
+
+Add the dependency to your Gradle build.
+Replace VERSION with the version to use.
+
+```kotlin
+// build.gradle.kts
+kotlin {
+  sourceSets {
+    commonMain.dependencies {
+      implementation("io.github.kotlinopenfoundation:kof-vulkan-interop:VERSION")
+    }
+  }
+}
+
+repositories {
+  mavenCentral()
+  maven {
+    url = uri("https://maven.pkg.github.com/kotlinopenfoundation/kof-vulkan")
+    // GitHub Packages requires a token with the read:packages scope also for public packages
+    credentials {
+      username = providers.gradleProperty("gpr.user").get()
+      password = providers.gradleProperty("gpr.key").get()
+    }
+  }
+}
+```
+
+The libraries are built with Kotlin 2.5.20-Beta1, and older Kotlin compilers may not be able to use them.
+
+Every push to `main` publishes a snapshot, e.g. `0.1.0-SNAPSHOT`, from the same repository.
+Snapshots change without notice.
+
+### Calling Vulkan functions
+
+The bindings contain no Vulkan functions, only their pointer types, so applications don't link the Vulkan loader.
+Get `vkGetInstanceProcAddr` from the Vulkan loader or a windowing library such as GLFW,
+and load the other functions with it:
+
+```kotlin
+import io.github.kotlinopenfoundation.vulkan.cinterop.*
+import kotlinx.cinterop.*
+
+@OptIn(ExperimentalForeignApi::class)
+fun createInstance(getInstanceProcAddr: PFN_vkGetInstanceProcAddr): VkInstance = memScoped {
+  val createInstance: PFN_vkCreateInstance =
+    checkNotNull(getInstanceProcAddr(null, "vkCreateInstance".cstr.ptr)) { "vkCreateInstance is not available" }
+      .reinterpret()
+  val createInfo = alloc<VkInstanceCreateInfo> {
+    sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO
+  }
+  val instance = alloc<VkInstanceVar>()
+
+  val result = createInstance(createInfo.ptr, null, instance.ptr)
+
+  check(result == VK_SUCCESS) { "vkCreateInstance failed with VkResult $result" }
+  checkNotNull(instance.value) { "vkCreateInstance returned no instance" }
+}
+```
+
+Types of platform-specific extensions, such as `VK_KHR_win32_surface`, are not bound.
+
+## Building from source
+
+The project is built with [Kotlin Toolchain](https://kotlin-toolchain.org/) (Alpha).
+The `./kotlin` (macOS/Linux) and `kotlin.bat` (Windows) wrapper scripts download the pinned toolchain version.
+The `plugins/vulkan-headers` plugin downloads the Vulkan headers into `build/deps/vulkan`;
+the Vulkan SDK is not needed.
+
+Build and test the platform of your host:
+
+```bash
+# Linux
+./kotlin build -p linuxX64
+./kotlin test
+
+# macOS
+./kotlin build -p macosArm64
+./kotlin test
+
+# Windows
+kotlin.bat build -p mingwX64
+kotlin.bat test
+```
+
+## Publishing
+
+CI publishes to GitHub Packages:
+pushes to `main` publish `X.Y.(Z+1)-SNAPSHOT` (`0.1.0-SNAPSHOT` while there is no tag).
+To release `X.Y.Z`, publish a GitHub release with the tag `vX.Y.Z`.
+
+Publishing has to run on macOS, the only host that can build the libraries for all platforms.
+To publish manually, put the credentials into a git-ignored `local.properties` file in the project root
+(`gpr.user` and `gpr.key` properties) and run `./kotlin publish GitHubPackages`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), including the rules for AI-generated code.
+
+## License
+
+This project is distributed under the MIT license, see [LICENSE](LICENSE).
+The bindings are generated from the [Vulkan headers](https://github.com/KhronosGroup/Vulkan-Headers),
+which are licensed under Apache-2.0 or MIT.

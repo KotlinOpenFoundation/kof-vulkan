@@ -1,0 +1,12 @@
+tasks:
+  # Downloads the Vulkan headers and generates the Vulkan cinterop definition with an absolute include path.
+  provideVulkanHeaders:
+    action: !io.github.kotlinopenfoundation.vulkan.headers.provideVulkanHeaders
+      version: ${pluginSettings.version}
+      packageName: ${pluginSettings.packageName}
+      depsDir: ${project.rootDir}/build/deps/vulkan
+      defFile: ${taskOutputDir}/vulkan.def
+
+generated:
+  cinteropDefinitions:
+    - defFile: ${tasks.provideVulkanHeaders.action.defFile}

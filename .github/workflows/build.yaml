@@ -1,0 +1,148 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  release:
+    types: [ published ] # unlike created, also sent when a draft is published
+
+env:
+  KOTLIN_CLI_NO_WELCOME_BANNER: "true"
+
+jobs:
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            kotlin: ./kotlin.bat
+            platforms: -p mingwX64
+          - os: ubuntu-latest
+            kotlin: ./kotlin
+            platforms: -p linuxX64
+          - os: macos-latest
+            kotlin: ./kotlin
+            platforms: -p macosArm64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+
+    steps:
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+
+      # kotlin.bat extracts the toolchain with tar: use Windows' tar.exe, not Git's GNU tar (can't handle C:\ paths)
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:PATH"
+          ./kotlin.bat build ${{ matrix.platforms }}
+
+      - name: Build
+        if: runner.os != 'Windows'
+        run: ./kotlin build ${{ matrix.platforms }}
+
+      - name: Test
+        shell: bash
+        run: ${{ matrix.kotlin }} test ${{ matrix.platforms }}
+
+      - name: Upload build logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ matrix.os }}
+          if-no-files-found: ignore
+          retention-days: 7
+          path: build/logs/**
+
+  # Kotlin/Native has no compiler for Linux arm64 hosts, so the linuxArm64 test binary is built on an x64 runner
+  # and runs on an arm64 runner
+
+  build-linux-arm64:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+
+      - name: Build
+        run: ./kotlin build -p linuxArm64
+
+      - name: Upload test binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-linux-arm64
+          if-no-files-found: error
+          retention-days: 7
+          path: build/tasks/_kof-vulkan-interop_linkLinuxArm64TestDebug/*.kexe
+
+      - name: Upload build logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-linux-arm64
+          if-no-files-found: ignore
+          retention-days: 7
+          path: build/logs/**
+
+  test-linux-arm64:
+    needs: build-linux-arm64
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+
+    steps:
+
+      - name: Download test binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: test-linux-arm64
+
+      - name: Test interop
+        run: |
+          chmod +x kof-vulkan-interop_test.kexe
+          ./kof-vulkan-interop_test.kexe
+
+  # only a macOS host can build the klibs of all platforms (Kotlin/Native cannot target macOS elsewhere)
+  # pushes to main publish a snapshot, releases the version of their tag
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [ build, test-linux-arm64 ]
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # tags for the version
+
+      - name: Set version from git tags
+        id: version
+        run: |
+          version=$(sh .github/scripts/set-version-from-git.sh templates/published-library.module-template.yaml)
+          echo "Version $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # a commit tagged while its push to main is still building is published by the release event only,
+      # as a released version cannot be published twice
+      - name: Publish to GitHub Packages
+        if: github.event_name == 'release' || endsWith(steps.version.outputs.version, '-SNAPSHOT')
+        run: |
+          printf 'gpr.user=%s\ngpr.key=%s\n' "$USERNAME" "$TOKEN" > local.properties
+          ./kotlin publish GitHubPackages
+        env:
+          USERNAME: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}

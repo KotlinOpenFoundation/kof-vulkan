@@ -1,0 +1,12 @@
+product:
+  type: kmp/lib
+  platforms: [ mingwX64, linuxX64, linuxArm64, macosArm64 ]
+
+apply:
+  - //templates/published-library.module-template.yaml
+
+plugins:
+  vulkan-headers:
+    enabled: true
+    version: "1.4.370.0"
+    packageName: io.github.kotlinopenfoundation.vulkan.cinterop

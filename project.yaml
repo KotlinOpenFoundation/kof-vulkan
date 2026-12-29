@@ -1,0 +1,8 @@
+modules:
+  - kof-vulkan-interop
+#  - kof-vulkan-kotlin
+#  - kof-vulkan-wrapper
+  - plugins/vulkan-headers
+
+plugins:
+  - ./plugins/vulkan-headers

@@ -1,0 +1,77 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+Kotlin Multiplatform Native bindings for Vulkan.
+Part of the Kotlin Open Foundation; the sibling project `kof-glfw` has the same structure and conventions.
+
+Three-tier API design:
+1. **C interop** — 1:1 bindings to the Vulkan C API
+2. **Wrapper** — Thin type-safe wrapper around the C bindings (planned)
+3. **Kotlin API** — Kotlin-first idiomatic API (planned)
+
+## Build Commands
+
+Built with [Kotlin Toolchain](https://kotlin-toolchain.org/) (Alpha, version pinned in the `kotlin`/`kotlin.bat` wrappers).
+
+```bash
+./kotlin build -p <platform> # mingwX64, linuxX64, linuxArm64 or macosArm64
+./kotlin test                # Run tests for the current platform
+```
+
+On Windows use `kotlin.bat`.
+
+## Architecture
+
+### Module Structure
+
+- **`kof-vulkan-interop`** — C bindings generated from the Vulkan headers.
+  - Package: `io.github.kotlinopenfoundation.vulkan.cinterop`.
+- **`plugins/vulkan-headers`** — Kotlin Toolchain plugin (`jvm/amper-plugin`)
+  that downloads the Vulkan headers and generates the cinterop definition.
+- `kof-vulkan-wrapper` and `kof-vulkan-kotlin` are planned (commented out in `project.yaml`).
+
+### C Interop
+
+- `vulkan.def` is not in the repo: the `provideVulkanHeaders` task generates it;
+  edit `vulkanDefinition` in `plugins/vulkan-headers/src/provideVulkanHeaders.kt` to change it
+- The version of the headers is `plugins.vulkan-headers.version` in `kof-vulkan-interop/module.yaml`
+- `VK_NO_PROTOTYPES` is defined, so the bindings contain only the `PFN_*` types of the Vulkan functions
+  and applications do not have to link the Vulkan loader
+- Vulkan handles point to forward-declared structs, which cinterop puts into the shared package `cnames.structs`,
+  so they are compatible with the handles in the bindings of other libraries, such as `kof-glfw`.
+  Struct types are not: every cinterop module that includes `vulkan.h` generates its own
+- Do not add `cnames.structs` typealiases: they shadow the cinterop forward declarations
+
+### Build Configuration
+
+- Shared settings of the library modules (Kotlin version, power assert, publishing, repositories):
+  `templates/published-library.module-template.yaml`, applied by each `module.yaml`
+- Publishing version: CI sets `settings.publishing.version` in the module template
+  from the latest `vX.Y.Z` git tag via `.github/scripts/set-version-from-git.sh`
+- Publishing only works on macOS; GitHub Packages credentials are in git-ignored `local.properties`
+
+### Code
+
+- Comments explain why, briefly; match the density and tone of the surrounding code.
+  Comments and Markdown prose have one sentence per line, of at most 120 columns.
+
+### CI
+
+GitHub Actions (`.github/workflows/build.yaml`)
+- One job per host platform (Windows, Linux x64, macOS), each building and testing it
+- Linux arm64: the test binary is linked on x64 and runs on `ubuntu-24.04-arm`,
+  as Kotlin/Native has no Linux arm64 host compiler
+- `publish` job (macOS, not for pull requests): pushes to `main` publish a `-SNAPSHOT`,
+  GitHub releases the version of their `vX.Y.Z` tag
+
+## For AI Assistants
+
+All contributions go through code review before being merged:
+- Do not push, merge, or create PRs without explicit human instruction.
+- Flag uncertainty rather than guessing.
+- Prefer minimal, focused changes over broad refactoring.
+- Follow existing code conventions and patterns.
+- Cover all code paths with meaningful tests.
