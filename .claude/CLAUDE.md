@@ -44,7 +44,8 @@ On Windows use `kotlin.bat`.
 
 - `vulkan.def` is not in the repo: the `provideVulkanHeaders` task generates it;
   edit `vulkanDefinition` in `plugins/vulkan-headers/src/provideVulkanHeaders.kt` to change it
-- The version of the headers is `plugins.vulkan-headers.version` in `kof-vulkan-interop/module.yaml`
+- The version of the headers is `plugins.vulkan-headers.version` in `kof-vulkan-interop/module.yaml`;
+  their hash `sha256` next to it has to be updated too, the failing build prints the new one
 - `VK_NO_PROTOTYPES` is defined, so the bindings contain only the `PFN_*` types of the Vulkan functions
   and applications do not have to link the Vulkan loader
 - Vulkan handles point to forward-declared structs, which cinterop puts into the shared package `cnames.structs`,

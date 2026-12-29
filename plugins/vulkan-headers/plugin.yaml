@@ -3,6 +3,7 @@ tasks:
   provideVulkanHeaders:
     action: !io.github.kotlinopenfoundation.vulkan.headers.provideVulkanHeaders
       version: ${pluginSettings.version}
+      sha256: ${pluginSettings.sha256}
       packageName: ${pluginSettings.packageName}
       depsDir: ${project.rootDir}/build/deps/vulkan
       defFile: ${taskOutputDir}/vulkan.def

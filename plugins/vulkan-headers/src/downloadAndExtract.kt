@@ -34,8 +34,12 @@ private fun download(uri: URI, destination: Path) {
   val partial = destination.resolveSibling("${destination.name}.part")
   partial.createParentDirectories()
   partial.outputStream().use { out -> connection.inputStream.use { it.copyTo(out) } }
+  // e.g. the login page of a network, which would be kept for later builds
+  check(isZipFile(partial)) { "The download of $uri is not a ZIP file, see $partial" }
   Files.move(partial, destination, StandardCopyOption.REPLACE_EXISTING)
 }
+
+private fun isZipFile(file: Path): Boolean = ZipInputStream(Files.newInputStream(file)).use { it.nextEntry != null }
 
 /**
  * Extracts [archive] into [destination], dropping the archive's top-level directory.
