@@ -27,7 +27,8 @@ import kotlinx.cinterop.value
 
 /**
  * A Vulkan loader with a driver that has the functions of every version and extension, as real drivers can have too.
- * Except for those that the wrapper calls to load other functions, they only have an address and cannot be called.
+ * Except for [callableFunctions] and those that the wrapper calls to load other functions,
+ * they only have an address and cannot be called.
  *
  * C functions cannot have a state of their own, so there is only one, which each test has to [reset].
  */
@@ -36,6 +37,9 @@ object FakeVulkan {
   var deviceVersion = VulkanApiVersion.V1_4
   var deviceExtensions = emptyList<String>()
   var missingFunctions = emptySet<String>()
+
+  /** Functions of a test by their names; each has to have the parameters of the Vulkan function. */
+  var callableFunctions = emptyMap<String, CPointer<*>>()
 
   /** The result of the next calls that enumerate extensions; the last one is repeated. */
   var enumerationResults = listOf(VK_SUCCESS)
@@ -53,6 +57,7 @@ object FakeVulkan {
     deviceVersion = VulkanApiVersion.V1_4
     deviceExtensions = emptyList()
     missingFunctions = emptySet()
+    callableFunctions = emptyMap()
     enumerationResults = listOf(VK_SUCCESS)
     listOf(globalNames, instanceNames, deviceNames).forEach { it.clear() }
     enumerationCount = 0
@@ -63,6 +68,7 @@ object FakeVulkan {
 
   fun addressOf(name: String): PFN_vkVoidFunction? {
     if (name in missingFunctions) return null
+    callableFunctions[name]?.let { return it.reinterpret() }
 
     return when (name) {
       "vkGetDeviceProcAddr" -> getDeviceProcAddr.reinterpret()

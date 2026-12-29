@@ -1,6 +1,7 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
-// What the registry does not say about members of structs, by "struct.member"
+// What the registry does not say about members of structs and parameters of functions,
+// by "struct.member" and "function.parameter"
 
 private const val STENCIL_LOAD_COMMENT =
   "The default `Load` is not valid for a format with stencil and the initial layout `Undefined`"
@@ -40,6 +41,7 @@ internal val numberClasses = mapOf(
   "VkSubpassDependency2.dstSubpass" to "VulkanSubpassIndex",
   "VkSubpassDescription.pPreserveAttachments" to "VulkanAttachmentIndex",
   "VkSubpassDescription2.pPreserveAttachments" to "VulkanAttachmentIndex",
+  "vkGetDeviceQueue.queueFamilyIndex" to "VulkanQueueFamilyIndex",
 )
 
 /** Data classes for arrays of fixed size, with a component for each element. */
@@ -55,6 +57,7 @@ internal val arrayClasses = mapOf(
   "VkPhysicalDeviceLimits.pointSizeRange" to "VulkanFloatRange",
   "VkPhysicalDeviceLimits.viewportBoundsRange" to "VulkanFloatRange",
   "VkPipelineColorBlendStateCreateInfo.blendConstants" to "VulkanBlendConstants",
+  "vkCmdSetBlendConstants.blendConstants" to "VulkanBlendConstants",
 )
 
 /** Value classes for arrays with a UUID or LUID. */
@@ -198,6 +201,17 @@ internal val requiredMembers = setOf(
   "VkSubpassDependency.dstStageMask",
   "VkSubpassDependency2.srcStageMask",
   "VkSubpassDependency2.dstStageMask",
+  "vkCmdBindIndexBuffer.buffer",
+  "vkCmdBindIndexBuffer2.buffer",
+  "vkCmdPipelineBarrier.srcStageMask",
+  "vkCmdPipelineBarrier.dstStageMask",
+  "vkCmdResetEvent.stageMask",
+  "vkCmdResetEvent2.stageMask",
+  "vkCmdSetCullMode.cullMode",
+  "vkCmdSetEvent.stageMask",
+  "vkCmdWaitEvents.srcStageMask",
+  "vkCmdWaitEvents.dstStageMask",
+  "vkCmdWriteTimestamp2.stage",
 )
 
 /** Handles that have to be null in some cases, although the registry does not mark them as optional. */
@@ -207,6 +221,8 @@ internal val nullableHandles = setOf(
   "VkDescriptorImageInfo.imageView",
   "VkDescriptorUpdateTemplateCreateInfo.descriptorSetLayout",
   "VkDescriptorUpdateTemplateCreateInfo.pipelineLayout",
+  "vkFreeCommandBuffers.pCommandBuffers",
+  "vkFreeDescriptorSets.pDescriptorSets",
 )
 
 /** Handles that must not be null, although the registry leaves this to the text of the specification. */
@@ -218,23 +234,25 @@ internal val requiredHandles = setOf(
 /** Members with the index of a queue family, a subpass or an attachment, but not their number. */
 private val indexMember = Regex(".*(QueueFamily|Attachment)\\w*Ind(ex|ices)|.*Subpass", RegexOption.IGNORE_CASE)
 
-/** Fails if an index in the [structs] would silently become a plain number. */
-internal fun checkIndexMembers(structs: List<VulkanStruct>) {
-  val indices = structs.flatMap { struct ->
-    struct.members
-      .filter { it.typeName == "uint32_t" && indexMember.matches(it.name) }
-      .map { "${struct.name}.${it.name}" }
-  }
+/** Returns the members of the [structs] and the parameters of the [functions] by the names that the rules use. */
+internal fun membersByKey(structs: List<VulkanStruct>, functions: List<VulkanFunction>): Map<String, VulkanMember> {
+  val structMembers = structs.flatMap { struct -> struct.members.map { "${struct.name}.${it.name}" to it } }
+  val parameters = functions.flatMap { function -> function.parameters.map { "${function.name}.${it.name}" to it } }
+  return (structMembers + parameters).toMap()
+}
+
+/** Fails if an index would silently become a plain number. */
+internal fun checkIndexMembers(membersByKey: Map<String, VulkanMember>) {
+  val indices = membersByKey.filterValues { it.typeName == "uint32_t" && indexMember.matches(it.name) }.keys
   val unknown = indices - numberClasses.keys
   check(unknown.isEmpty()) { "The rules of the generator have no Kotlin type for the indices $unknown" }
 }
 
-/** Fails if a rule belongs to no member of the [structs], e.g. because of a typo. */
-internal fun checkStructMemberRules(structs: List<VulkanStruct>) {
-  val members = structs.flatMap { struct -> struct.members.map { "${struct.name}.${it.name}" } }.toSet()
+/** Fails if a rule belongs to no member or parameter, e.g. because of a typo. */
+internal fun checkMemberRules(membersByKey: Map<String, VulkanMember>) {
   val rules = numberClasses.keys + arrayClasses.keys + identifierClasses.keys +
     computedListSizes.keys + explicitCounts + emptyListConditions.keys + additionalComments.keys +
     additionalDefaults.keys + requiredMembers + nullableHandles + requiredHandles
-  val unknown = rules - members
-  check(unknown.isEmpty()) { "The Vulkan registry has no struct members $unknown, for which the generator has rules" }
+  val unknown = rules - membersByKey.keys
+  check(unknown.isEmpty()) { "The Vulkan registry has no members $unknown, for which the generator has rules" }
 }

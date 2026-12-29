@@ -139,15 +139,21 @@ internal class VulkanRegistry private constructor(root: Element) {
 
   private fun functionOf(name: String, version: String): VulkanFunction {
     val command = checkNotNull(commandsByName[name]) { "The Vulkan registry does not define the function $name" }
-    val firstParameter = command.children("param").firstOrNull()
-    checkNotNull(firstParameter) { "The function $name has no parameters" }
+    val parameters = command.children("param")
+    check(parameters.isNotEmpty()) { "The function $name has no parameters" }
 
     val coreVariant = VulkanFunctionVariant(name, setOf("VK_VERSION_${version.replace('.', '_')}"))
     val aliases = aliasNamesByCommand[name].orEmpty().map(::identifier)
     return VulkanFunction(
       name = name,
-      firstParameterType = identifier(firstParameter.children("type").single().textContent),
+      sinceVersion = version,
+      returnType = identifier(command.children("proto").single().children("type").single().textContent),
+      parameters = parameters.map(::memberOf),
       variants = listOf(coreVariant) + aliases.flatMap(::extensionVariants),
+      successCodes = command.resultCodes("successcodes"),
+      errorCodes = command.resultCodes("errorcodes"),
+      synchronizedObjects = parameters.mapNotNull(::synchronizedObject) +
+        command.children("implicitexternsyncparams").flatMap { it.children("param") }.map { it.textContent },
     )
   }
 
@@ -245,6 +251,20 @@ private fun memberOf(element: Element): VulkanMember {
     hasOwnRules = element.attribute("noautovalidity") == "true",
     comment = comment,
   )
+}
+
+private fun Element.resultCodes(attributeName: String): List<String> =
+  attribute(attributeName)?.split(',').orEmpty().map(::identifier)
+
+/** Returns `null` if several threads can use the parameter at the same time. */
+private fun synchronizedObject(parameter: Element): String? {
+  val name = parameter.children("name").single().textContent
+  return when (val synchronization = parameter.attribute("externsync")) {
+    "true" -> name
+    "maybe" -> "maybe:$name"
+    "false" -> null
+    else -> synchronization
+  }
 }
 
 /**

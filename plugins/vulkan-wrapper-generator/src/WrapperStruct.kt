@@ -15,8 +15,7 @@ internal data class WrapperStruct(
 )
 
 /** Returns what is generated for the [coreStructs] without a hand-written class. */
-internal fun wrapperStructs(registry: VulkanRegistry, coreStructs: List<VulkanStruct>): List<WrapperStruct> {
-  val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), coreStructs)
+internal fun wrapperStructs(mapper: StructMemberMapper, coreStructs: List<VulkanStruct>): List<WrapperStruct> {
   val generatedStructs = coreStructs.filter { it.name !in handWrittenTypes }
   val unsupported = generatedStructs.filterNot(mapper::isSupported).map { it.name }
   check(unsupported.isEmpty()) { "The generator does not support the structs $unsupported" }

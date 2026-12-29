@@ -525,7 +525,7 @@ class StructMemberMapperTest {
 
   @Test
   fun `a rule for an unknown member is rejected`() {
-    assertFailsWith<IllegalStateException> { checkStructMemberRules(listOf(extent)) }
+    assertFailsWith<IllegalStateException> { checkMemberRules(membersByKey(listOf(extent), emptyList())) }
   }
 
   @Test
@@ -533,18 +533,30 @@ class StructMemberMapperTest {
     listOf("dstQueueFamilyIndex", "pQueueFamilyIndices", "subpass", "depthInputAttachmentIndex").forEach { name ->
       val struct = struct("VkOuter", VulkanMember(name, "uint32_t"))
 
-      assertFailsWith<IllegalStateException>(name) { checkIndexMembers(listOf(struct)) }
+      assertFailsWith<IllegalStateException>(name) { checkIndexMembers(membersByKey(listOf(struct), emptyList())) }
     }
   }
 
   @Test
   fun `counts of indices and indices with a Kotlin type are accepted`() {
-    checkIndexMembers(
-      listOf(
-        struct("VkOuter", VulkanMember("queueFamilyIndexCount", "uint32_t"), VulkanMember("subpassCount", "uint32_t")),
-        struct("VkSubpassDependency", VulkanMember("srcSubpass", "uint32_t")),
-      ),
+    val structs = listOf(
+      struct("VkOuter", VulkanMember("queueFamilyIndexCount", "uint32_t"), VulkanMember("subpassCount", "uint32_t")),
+      struct("VkSubpassDependency", VulkanMember("srcSubpass", "uint32_t")),
     )
+
+    checkIndexMembers(membersByKey(structs, emptyList()))
+  }
+
+  @Test
+  fun `an index as parameter needs a Kotlin type too`() {
+    val index = VulkanMember("queueFamilyIndex", "uint32_t")
+    val function = VulkanFunction("vkGetDeviceQueue", "1.0", "void", listOf(index), emptyList())
+
+    checkIndexMembers(membersByKey(emptyList(), listOf(function)))
+    val failure = assertFailsWith<IllegalStateException> {
+      checkIndexMembers(membersByKey(emptyList(), listOf(function.copy(name = "vkGetNewQueue"))))
+    }
+    assertContains(failure.message.orEmpty(), "[vkGetNewQueue.queueFamilyIndex]")
   }
 
   private fun propertyOf(member: VulkanMember): StructProperty = propertiesOf(member).single()

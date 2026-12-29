@@ -4246,6 +4246,1023 @@ struct VkWriteDescriptorSetInlineUniformBlock: VK_STRUCTURE_TYPE_WRITE_DESCRIPTO
   @VulkanModuleApi writeChainElement
   @VulkanModuleApi writeTo
 
+function vkAllocateCommandBuffers: List<VulkanCommandBufferHandle>
+  device: VulkanDeviceHandle
+  allocateInfo: VulkanCommandBufferAllocateInfo
+
+function vkAllocateDescriptorSets: List<VulkanDescriptorSetHandle>
+  device: VulkanDeviceHandle
+  allocateInfo: VulkanDescriptorSetAllocateInfo
+
+function vkAllocateMemory: VulkanDeviceMemoryHandle
+  device: VulkanDeviceHandle
+  allocateInfo: VulkanMemoryAllocateInfo
+
+function vkBeginCommandBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  beginInfo: VulkanCommandBufferBeginInfo
+
+function vkBindBufferMemory
+  device: VulkanDeviceHandle
+  buffer: VulkanBufferHandle
+  memory: VulkanDeviceMemoryHandle
+  memoryOffset: ULong
+
+function vkBindBufferMemory2
+  device: VulkanDeviceHandle
+  bindInfos: List<VulkanBindBufferMemoryInfo>
+
+function vkBindImageMemory
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle
+  memory: VulkanDeviceMemoryHandle
+  memoryOffset: ULong
+
+function vkBindImageMemory2
+  device: VulkanDeviceHandle
+  bindInfos: List<VulkanBindImageMemoryInfo>
+
+function vkCmdBeginQuery
+  commandBuffer: VulkanCommandBufferHandle
+  queryPool: VulkanQueryPoolHandle
+  query: UInt
+  flags: VulkanQueryControlFlags = VulkanQueryControlFlags.None
+
+function vkCmdBeginRenderPass
+  commandBuffer: VulkanCommandBufferHandle
+  renderPassBegin: VulkanRenderPassBeginInfo
+  contents: VulkanSubpassContents
+
+function vkCmdBeginRenderPass2
+  commandBuffer: VulkanCommandBufferHandle
+  renderPassBegin: VulkanRenderPassBeginInfo
+  subpassBeginInfo: VulkanSubpassBeginInfo
+
+function vkCmdBeginRendering
+  commandBuffer: VulkanCommandBufferHandle
+  renderingInfo: VulkanRenderingInfo
+
+function vkCmdBindDescriptorSets
+  commandBuffer: VulkanCommandBufferHandle
+  pipelineBindPoint: VulkanPipelineBindPoint
+  layout: VulkanPipelineLayoutHandle
+  firstSet: UInt
+  descriptorSets: List<VulkanDescriptorSetHandle?>
+  dynamicOffsets: List<UInt> = emptyList()
+
+function vkCmdBindDescriptorSets2
+  commandBuffer: VulkanCommandBufferHandle
+  bindDescriptorSetsInfo: VulkanBindDescriptorSetsInfo
+
+function vkCmdBindIndexBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle?
+  offset: ULong
+  indexType: VulkanIndexType
+
+function vkCmdBindIndexBuffer2
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle?
+  offset: ULong
+  size: ULong
+  indexType: VulkanIndexType
+
+function vkCmdBindPipeline
+  commandBuffer: VulkanCommandBufferHandle
+  pipelineBindPoint: VulkanPipelineBindPoint
+  pipeline: VulkanPipelineHandle
+
+function vkCmdBindVertexBuffers
+  commandBuffer: VulkanCommandBufferHandle
+  firstBinding: UInt
+  buffers: List<VulkanBufferHandle?>
+  offsets: List<ULong>
+
+function vkCmdBindVertexBuffers2
+  commandBuffer: VulkanCommandBufferHandle
+  firstBinding: UInt
+  buffers: List<VulkanBufferHandle?>
+  offsets: List<ULong>
+  sizes: List<ULong> = emptyList()
+  strides: List<ULong> = emptyList()
+
+function vkCmdBlitImage
+  commandBuffer: VulkanCommandBufferHandle
+  srcImage: VulkanImageHandle
+  srcImageLayout: VulkanImageLayout
+  dstImage: VulkanImageHandle
+  dstImageLayout: VulkanImageLayout
+  regions: List<VulkanImageBlit>
+  filter: VulkanFilter
+
+function vkCmdBlitImage2
+  commandBuffer: VulkanCommandBufferHandle
+  blitImageInfo: VulkanBlitImageInfo2
+
+function vkCmdClearAttachments
+  commandBuffer: VulkanCommandBufferHandle
+  attachments: List<VulkanClearAttachment>
+  rects: List<VulkanClearRect>
+
+function vkCmdClearColorImage
+  commandBuffer: VulkanCommandBufferHandle
+  image: VulkanImageHandle
+  imageLayout: VulkanImageLayout
+  color: VulkanClearColorValue
+  ranges: List<VulkanImageSubresourceRange>
+
+function vkCmdClearDepthStencilImage
+  commandBuffer: VulkanCommandBufferHandle
+  image: VulkanImageHandle
+  imageLayout: VulkanImageLayout
+  depthStencil: VulkanClearDepthStencilValue
+  ranges: List<VulkanImageSubresourceRange>
+
+function vkCmdCopyBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  srcBuffer: VulkanBufferHandle
+  dstBuffer: VulkanBufferHandle
+  regions: List<VulkanBufferCopy>
+
+function vkCmdCopyBuffer2
+  commandBuffer: VulkanCommandBufferHandle
+  copyBufferInfo: VulkanCopyBufferInfo2
+
+function vkCmdCopyBufferToImage
+  commandBuffer: VulkanCommandBufferHandle
+  srcBuffer: VulkanBufferHandle
+  dstImage: VulkanImageHandle
+  dstImageLayout: VulkanImageLayout
+  regions: List<VulkanBufferImageCopy>
+
+function vkCmdCopyBufferToImage2
+  commandBuffer: VulkanCommandBufferHandle
+  copyBufferToImageInfo: VulkanCopyBufferToImageInfo2
+
+function vkCmdCopyImage
+  commandBuffer: VulkanCommandBufferHandle
+  srcImage: VulkanImageHandle
+  srcImageLayout: VulkanImageLayout
+  dstImage: VulkanImageHandle
+  dstImageLayout: VulkanImageLayout
+  regions: List<VulkanImageCopy>
+
+function vkCmdCopyImage2
+  commandBuffer: VulkanCommandBufferHandle
+  copyImageInfo: VulkanCopyImageInfo2
+
+function vkCmdCopyImageToBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  srcImage: VulkanImageHandle
+  srcImageLayout: VulkanImageLayout
+  dstBuffer: VulkanBufferHandle
+  regions: List<VulkanBufferImageCopy>
+
+function vkCmdCopyImageToBuffer2
+  commandBuffer: VulkanCommandBufferHandle
+  copyImageToBufferInfo: VulkanCopyImageToBufferInfo2
+
+function vkCmdCopyQueryPoolResults
+  commandBuffer: VulkanCommandBufferHandle
+  queryPool: VulkanQueryPoolHandle
+  firstQuery: UInt
+  queryCount: UInt
+  dstBuffer: VulkanBufferHandle
+  dstOffset: ULong
+  stride: ULong
+  flags: VulkanQueryResultFlags = VulkanQueryResultFlags.None
+
+function vkCmdDispatch
+  commandBuffer: VulkanCommandBufferHandle
+  groupCountX: UInt
+  groupCountY: UInt
+  groupCountZ: UInt
+
+function vkCmdDispatchBase
+  commandBuffer: VulkanCommandBufferHandle
+  baseGroupX: UInt
+  baseGroupY: UInt
+  baseGroupZ: UInt
+  groupCountX: UInt
+  groupCountY: UInt
+  groupCountZ: UInt
+
+function vkCmdDispatchIndirect
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle
+  offset: ULong
+
+function vkCmdDraw
+  commandBuffer: VulkanCommandBufferHandle
+  vertexCount: UInt
+  instanceCount: UInt
+  firstVertex: UInt
+  firstInstance: UInt
+
+function vkCmdDrawIndexed
+  commandBuffer: VulkanCommandBufferHandle
+  indexCount: UInt
+  instanceCount: UInt
+  firstIndex: UInt
+  vertexOffset: Int
+  firstInstance: UInt
+
+function vkCmdDrawIndexedIndirect
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle
+  offset: ULong
+  drawCount: UInt
+  stride: UInt
+
+function vkCmdDrawIndexedIndirectCount
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle
+  offset: ULong
+  countBuffer: VulkanBufferHandle
+  countBufferOffset: ULong
+  maxDrawCount: UInt
+  stride: UInt
+
+function vkCmdDrawIndirect
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle
+  offset: ULong
+  drawCount: UInt
+  stride: UInt
+
+function vkCmdDrawIndirectCount
+  commandBuffer: VulkanCommandBufferHandle
+  buffer: VulkanBufferHandle
+  offset: ULong
+  countBuffer: VulkanBufferHandle
+  countBufferOffset: ULong
+  maxDrawCount: UInt
+  stride: UInt
+
+function vkCmdEndQuery
+  commandBuffer: VulkanCommandBufferHandle
+  queryPool: VulkanQueryPoolHandle
+  query: UInt
+
+function vkCmdEndRenderPass
+  commandBuffer: VulkanCommandBufferHandle
+
+function vkCmdEndRenderPass2
+  commandBuffer: VulkanCommandBufferHandle
+  subpassEndInfo: VulkanSubpassEndInfo
+
+function vkCmdEndRendering
+  commandBuffer: VulkanCommandBufferHandle
+
+function vkCmdExecuteCommands
+  commandBuffer: VulkanCommandBufferHandle
+  commandBuffers: List<VulkanCommandBufferHandle>
+
+function vkCmdFillBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  dstBuffer: VulkanBufferHandle
+  dstOffset: ULong
+  size: ULong
+  data: UInt
+
+function vkCmdNextSubpass
+  commandBuffer: VulkanCommandBufferHandle
+  contents: VulkanSubpassContents
+
+function vkCmdNextSubpass2
+  commandBuffer: VulkanCommandBufferHandle
+  subpassBeginInfo: VulkanSubpassBeginInfo
+  subpassEndInfo: VulkanSubpassEndInfo
+
+function vkCmdPipelineBarrier
+  commandBuffer: VulkanCommandBufferHandle
+  srcStageMask: VulkanPipelineStageFlags
+  dstStageMask: VulkanPipelineStageFlags
+  dependencyFlags: VulkanDependencyFlags = VulkanDependencyFlags.None
+  memoryBarriers: List<VulkanMemoryBarrier> = emptyList()
+  bufferMemoryBarriers: List<VulkanBufferMemoryBarrier> = emptyList()
+  imageMemoryBarriers: List<VulkanImageMemoryBarrier> = emptyList()
+
+function vkCmdPipelineBarrier2
+  commandBuffer: VulkanCommandBufferHandle
+  dependencyInfo: VulkanDependencyInfo
+
+function vkCmdPushConstants2
+  commandBuffer: VulkanCommandBufferHandle
+  pushConstantsInfo: VulkanPushConstantsInfo
+
+function vkCmdPushDescriptorSet
+  commandBuffer: VulkanCommandBufferHandle
+  pipelineBindPoint: VulkanPipelineBindPoint
+  layout: VulkanPipelineLayoutHandle
+  set: UInt
+  descriptorWrites: List<VulkanWriteDescriptorSet>
+
+function vkCmdPushDescriptorSet2
+  commandBuffer: VulkanCommandBufferHandle
+  pushDescriptorSetInfo: VulkanPushDescriptorSetInfo
+
+function vkCmdPushDescriptorSetWithTemplate2
+  commandBuffer: VulkanCommandBufferHandle
+  pushDescriptorSetWithTemplateInfo: VulkanPushDescriptorSetWithTemplateInfo
+
+function vkCmdResetEvent
+  commandBuffer: VulkanCommandBufferHandle
+  event: VulkanEventHandle
+  stageMask: VulkanPipelineStageFlags
+
+function vkCmdResetEvent2
+  commandBuffer: VulkanCommandBufferHandle
+  event: VulkanEventHandle
+  stageMask: VulkanPipelineStageFlags2
+
+function vkCmdResetQueryPool
+  commandBuffer: VulkanCommandBufferHandle
+  queryPool: VulkanQueryPoolHandle
+  firstQuery: UInt
+  queryCount: UInt
+
+function vkCmdResolveImage
+  commandBuffer: VulkanCommandBufferHandle
+  srcImage: VulkanImageHandle
+  srcImageLayout: VulkanImageLayout
+  dstImage: VulkanImageHandle
+  dstImageLayout: VulkanImageLayout
+  regions: List<VulkanImageResolve>
+
+function vkCmdResolveImage2
+  commandBuffer: VulkanCommandBufferHandle
+  resolveImageInfo: VulkanResolveImageInfo2
+
+function vkCmdSetBlendConstants
+  commandBuffer: VulkanCommandBufferHandle
+  blendConstants: VulkanBlendConstants
+
+function vkCmdSetCullMode
+  commandBuffer: VulkanCommandBufferHandle
+  cullMode: VulkanCullModeFlags
+
+function vkCmdSetDepthBias
+  commandBuffer: VulkanCommandBufferHandle
+  depthBiasConstantFactor: Float
+  depthBiasClamp: Float
+  depthBiasSlopeFactor: Float
+
+function vkCmdSetDepthBiasEnable
+  commandBuffer: VulkanCommandBufferHandle
+  depthBiasEnable: Boolean
+
+function vkCmdSetDepthBounds
+  commandBuffer: VulkanCommandBufferHandle
+  minDepthBounds: Float
+  maxDepthBounds: Float
+
+function vkCmdSetDepthBoundsTestEnable
+  commandBuffer: VulkanCommandBufferHandle
+  depthBoundsTestEnable: Boolean
+
+function vkCmdSetDepthCompareOp
+  commandBuffer: VulkanCommandBufferHandle
+  depthCompareOp: VulkanCompareOp
+
+function vkCmdSetDepthTestEnable
+  commandBuffer: VulkanCommandBufferHandle
+  depthTestEnable: Boolean
+
+function vkCmdSetDepthWriteEnable
+  commandBuffer: VulkanCommandBufferHandle
+  depthWriteEnable: Boolean
+
+function vkCmdSetDeviceMask
+  commandBuffer: VulkanCommandBufferHandle
+  deviceMask: UInt
+
+function vkCmdSetEvent
+  commandBuffer: VulkanCommandBufferHandle
+  event: VulkanEventHandle
+  stageMask: VulkanPipelineStageFlags
+
+function vkCmdSetEvent2
+  commandBuffer: VulkanCommandBufferHandle
+  event: VulkanEventHandle
+  dependencyInfo: VulkanDependencyInfo
+
+function vkCmdSetFrontFace
+  commandBuffer: VulkanCommandBufferHandle
+  frontFace: VulkanFrontFace
+
+function vkCmdSetLineStipple
+  commandBuffer: VulkanCommandBufferHandle
+  lineStippleFactor: UInt
+  lineStipplePattern: UShort
+
+function vkCmdSetLineWidth
+  commandBuffer: VulkanCommandBufferHandle
+  lineWidth: Float
+
+function vkCmdSetPrimitiveRestartEnable
+  commandBuffer: VulkanCommandBufferHandle
+  primitiveRestartEnable: Boolean
+
+function vkCmdSetPrimitiveTopology
+  commandBuffer: VulkanCommandBufferHandle
+  primitiveTopology: VulkanPrimitiveTopology
+
+function vkCmdSetRasterizerDiscardEnable
+  commandBuffer: VulkanCommandBufferHandle
+  rasterizerDiscardEnable: Boolean
+
+function vkCmdSetRenderingAttachmentLocations
+  commandBuffer: VulkanCommandBufferHandle
+  locationInfo: VulkanRenderingAttachmentLocationInfo
+
+function vkCmdSetRenderingInputAttachmentIndices
+  commandBuffer: VulkanCommandBufferHandle
+  inputAttachmentIndexInfo: VulkanRenderingInputAttachmentIndexInfo
+
+function vkCmdSetScissor
+  commandBuffer: VulkanCommandBufferHandle
+  firstScissor: UInt
+  scissors: List<VulkanRect2D>
+
+function vkCmdSetScissorWithCount
+  commandBuffer: VulkanCommandBufferHandle
+  scissors: List<VulkanRect2D>
+
+function vkCmdSetStencilCompareMask
+  commandBuffer: VulkanCommandBufferHandle
+  faceMask: VulkanStencilFaceFlags
+  compareMask: UInt
+
+function vkCmdSetStencilOp
+  commandBuffer: VulkanCommandBufferHandle
+  faceMask: VulkanStencilFaceFlags
+  failOp: VulkanStencilOp
+  passOp: VulkanStencilOp
+  depthFailOp: VulkanStencilOp
+  compareOp: VulkanCompareOp
+
+function vkCmdSetStencilReference
+  commandBuffer: VulkanCommandBufferHandle
+  faceMask: VulkanStencilFaceFlags
+  reference: UInt
+
+function vkCmdSetStencilTestEnable
+  commandBuffer: VulkanCommandBufferHandle
+  stencilTestEnable: Boolean
+
+function vkCmdSetStencilWriteMask
+  commandBuffer: VulkanCommandBufferHandle
+  faceMask: VulkanStencilFaceFlags
+  writeMask: UInt
+
+function vkCmdSetViewport
+  commandBuffer: VulkanCommandBufferHandle
+  firstViewport: UInt
+  viewports: List<VulkanViewport>
+
+function vkCmdSetViewportWithCount
+  commandBuffer: VulkanCommandBufferHandle
+  viewports: List<VulkanViewport>
+
+function vkCmdWaitEvents
+  commandBuffer: VulkanCommandBufferHandle
+  events: List<VulkanEventHandle>
+  srcStageMask: VulkanPipelineStageFlags
+  dstStageMask: VulkanPipelineStageFlags
+  memoryBarriers: List<VulkanMemoryBarrier> = emptyList()
+  bufferMemoryBarriers: List<VulkanBufferMemoryBarrier> = emptyList()
+  imageMemoryBarriers: List<VulkanImageMemoryBarrier> = emptyList()
+
+function vkCmdWaitEvents2
+  commandBuffer: VulkanCommandBufferHandle
+  events: List<VulkanEventHandle>
+  dependencyInfos: List<VulkanDependencyInfo>
+
+function vkCmdWriteTimestamp
+  commandBuffer: VulkanCommandBufferHandle
+  pipelineStage: VulkanPipelineStageFlags
+  queryPool: VulkanQueryPoolHandle
+  query: UInt
+
+function vkCmdWriteTimestamp2
+  commandBuffer: VulkanCommandBufferHandle
+  stage: VulkanPipelineStageFlags2
+  queryPool: VulkanQueryPoolHandle
+  query: UInt
+
+function vkCopyImageToImage
+  device: VulkanDeviceHandle
+  copyImageToImageInfo: VulkanCopyImageToImageInfo
+
+function vkCopyImageToMemory
+  device: VulkanDeviceHandle
+  copyImageToMemoryInfo: VulkanCopyImageToMemoryInfo
+
+function vkCopyMemoryToImage
+  device: VulkanDeviceHandle
+  copyMemoryToImageInfo: VulkanCopyMemoryToImageInfo
+
+function vkCreateBuffer: VulkanBufferHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanBufferCreateInfo
+
+function vkCreateBufferView: VulkanBufferViewHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanBufferViewCreateInfo
+
+function vkCreateCommandPool: VulkanCommandPoolHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanCommandPoolCreateInfo
+
+function vkCreateDescriptorPool: VulkanDescriptorPoolHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanDescriptorPoolCreateInfo
+
+function vkCreateDescriptorSetLayout: VulkanDescriptorSetLayoutHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanDescriptorSetLayoutCreateInfo
+
+function vkCreateDescriptorUpdateTemplate: VulkanDescriptorUpdateTemplateHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanDescriptorUpdateTemplateCreateInfo
+
+function vkCreateEvent: VulkanEventHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanEventCreateInfo
+
+function vkCreateFence: VulkanFenceHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanFenceCreateInfo
+
+function vkCreateFramebuffer: VulkanFramebufferHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanFramebufferCreateInfo
+
+function vkCreateImage: VulkanImageHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanImageCreateInfo
+
+function vkCreateImageView: VulkanImageViewHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanImageViewCreateInfo
+
+function vkCreatePipelineCache: VulkanPipelineCacheHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanPipelineCacheCreateInfo
+
+function vkCreatePipelineLayout: VulkanPipelineLayoutHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanPipelineLayoutCreateInfo
+
+function vkCreatePrivateDataSlot: VulkanPrivateDataSlotHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanPrivateDataSlotCreateInfo
+
+function vkCreateQueryPool: VulkanQueryPoolHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanQueryPoolCreateInfo
+
+function vkCreateRenderPass: VulkanRenderPassHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanRenderPassCreateInfo
+
+function vkCreateRenderPass2: VulkanRenderPassHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanRenderPassCreateInfo2
+
+function vkCreateSampler: VulkanSamplerHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanSamplerCreateInfo
+
+function vkCreateSamplerYcbcrConversion: VulkanSamplerYcbcrConversionHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanSamplerYcbcrConversionCreateInfo
+
+function vkCreateSemaphore: VulkanSemaphoreHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanSemaphoreCreateInfo
+
+function vkCreateShaderModule: VulkanShaderModuleHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanShaderModuleCreateInfo
+
+function vkDestroyBuffer
+  device: VulkanDeviceHandle
+  buffer: VulkanBufferHandle?
+
+function vkDestroyBufferView
+  device: VulkanDeviceHandle
+  bufferView: VulkanBufferViewHandle?
+
+function vkDestroyCommandPool
+  device: VulkanDeviceHandle
+  commandPool: VulkanCommandPoolHandle?
+
+function vkDestroyDescriptorPool
+  device: VulkanDeviceHandle
+  descriptorPool: VulkanDescriptorPoolHandle?
+
+function vkDestroyDescriptorSetLayout
+  device: VulkanDeviceHandle
+  descriptorSetLayout: VulkanDescriptorSetLayoutHandle?
+
+function vkDestroyDescriptorUpdateTemplate
+  device: VulkanDeviceHandle
+  descriptorUpdateTemplate: VulkanDescriptorUpdateTemplateHandle?
+
+function vkDestroyDevice
+  device: VulkanDeviceHandle
+
+function vkDestroyEvent
+  device: VulkanDeviceHandle
+  event: VulkanEventHandle?
+
+function vkDestroyFence
+  device: VulkanDeviceHandle
+  fence: VulkanFenceHandle?
+
+function vkDestroyFramebuffer
+  device: VulkanDeviceHandle
+  framebuffer: VulkanFramebufferHandle?
+
+function vkDestroyImage
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle?
+
+function vkDestroyImageView
+  device: VulkanDeviceHandle
+  imageView: VulkanImageViewHandle?
+
+function vkDestroyInstance
+  instance: VulkanInstanceHandle
+
+function vkDestroyPipeline
+  device: VulkanDeviceHandle
+  pipeline: VulkanPipelineHandle?
+
+function vkDestroyPipelineCache
+  device: VulkanDeviceHandle
+  pipelineCache: VulkanPipelineCacheHandle?
+
+function vkDestroyPipelineLayout
+  device: VulkanDeviceHandle
+  pipelineLayout: VulkanPipelineLayoutHandle?
+
+function vkDestroyPrivateDataSlot
+  device: VulkanDeviceHandle
+  privateDataSlot: VulkanPrivateDataSlotHandle?
+
+function vkDestroyQueryPool
+  device: VulkanDeviceHandle
+  queryPool: VulkanQueryPoolHandle?
+
+function vkDestroyRenderPass
+  device: VulkanDeviceHandle
+  renderPass: VulkanRenderPassHandle?
+
+function vkDestroySampler
+  device: VulkanDeviceHandle
+  sampler: VulkanSamplerHandle?
+
+function vkDestroySamplerYcbcrConversion
+  device: VulkanDeviceHandle
+  ycbcrConversion: VulkanSamplerYcbcrConversionHandle?
+
+function vkDestroySemaphore
+  device: VulkanDeviceHandle
+  semaphore: VulkanSemaphoreHandle?
+
+function vkDestroyShaderModule
+  device: VulkanDeviceHandle
+  shaderModule: VulkanShaderModuleHandle?
+
+function vkDeviceWaitIdle
+  device: VulkanDeviceHandle
+
+function vkEndCommandBuffer
+  commandBuffer: VulkanCommandBufferHandle
+
+function vkEnumerateDeviceExtensionProperties: List<VulkanExtensionProperties>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  layerName: String? = null
+
+function vkEnumerateDeviceLayerProperties: List<VulkanLayerProperties>
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkEnumerateInstanceExtensionProperties: List<VulkanExtensionProperties>
+  loader: VulkanLoader
+  layerName: String? = null
+
+function vkEnumerateInstanceLayerProperties: List<VulkanLayerProperties>
+  loader: VulkanLoader
+
+function vkEnumeratePhysicalDevices: List<VulkanPhysicalDeviceHandle>
+  instance: VulkanInstanceHandle
+
+function vkFlushMappedMemoryRanges
+  device: VulkanDeviceHandle
+  memoryRanges: List<VulkanMappedMemoryRange>
+
+function vkFreeCommandBuffers
+  device: VulkanDeviceHandle
+  commandPool: VulkanCommandPoolHandle
+  commandBuffers: List<VulkanCommandBufferHandle?>
+
+function vkFreeDescriptorSets
+  device: VulkanDeviceHandle
+  descriptorPool: VulkanDescriptorPoolHandle
+  descriptorSets: List<VulkanDescriptorSetHandle?>
+
+function vkFreeMemory
+  device: VulkanDeviceHandle
+  memory: VulkanDeviceMemoryHandle?
+
+function vkGetBufferDeviceAddress: ULong
+  device: VulkanDeviceHandle
+  info: VulkanBufferDeviceAddressInfo
+
+function vkGetBufferMemoryRequirements: VulkanMemoryRequirements
+  device: VulkanDeviceHandle
+  buffer: VulkanBufferHandle
+
+function vkGetBufferMemoryRequirements2: VulkanMemoryRequirements2
+  device: VulkanDeviceHandle
+  info: VulkanBufferMemoryRequirementsInfo2
+  vararg next: VulkanChainKey<VulkanMemoryRequirements2Extension>
+
+function vkGetBufferOpaqueCaptureAddress: ULong
+  device: VulkanDeviceHandle
+  info: VulkanBufferDeviceAddressInfo
+
+function vkGetDescriptorSetLayoutSupport: VulkanDescriptorSetLayoutSupport
+  device: VulkanDeviceHandle
+  createInfo: VulkanDescriptorSetLayoutCreateInfo
+  vararg next: VulkanChainKey<VulkanDescriptorSetLayoutSupportExtension>
+
+function vkGetDeviceBufferMemoryRequirements: VulkanMemoryRequirements2
+  device: VulkanDeviceHandle
+  info: VulkanDeviceBufferMemoryRequirements
+  vararg next: VulkanChainKey<VulkanMemoryRequirements2Extension>
+
+function vkGetDeviceGroupPeerMemoryFeatures: VulkanPeerMemoryFeatureFlags
+  device: VulkanDeviceHandle
+  heapIndex: UInt
+  localDeviceIndex: UInt
+  remoteDeviceIndex: UInt
+
+function vkGetDeviceImageMemoryRequirements: VulkanMemoryRequirements2
+  device: VulkanDeviceHandle
+  info: VulkanDeviceImageMemoryRequirements
+  vararg next: VulkanChainKey<VulkanMemoryRequirements2Extension>
+
+function vkGetDeviceImageSparseMemoryRequirements: List<VulkanSparseImageMemoryRequirements2>
+  device: VulkanDeviceHandle
+  info: VulkanDeviceImageMemoryRequirements
+
+function vkGetDeviceImageSubresourceLayout: VulkanSubresourceLayout2
+  device: VulkanDeviceHandle
+  info: VulkanDeviceImageSubresourceInfo
+  vararg next: VulkanChainKey<VulkanSubresourceLayout2Extension>
+
+function vkGetDeviceMemoryCommitment: ULong
+  device: VulkanDeviceHandle
+  memory: VulkanDeviceMemoryHandle
+
+function vkGetDeviceMemoryOpaqueCaptureAddress: ULong
+  device: VulkanDeviceHandle
+  info: VulkanDeviceMemoryOpaqueCaptureAddressInfo
+
+function vkGetDeviceQueue: VulkanQueueHandle
+  device: VulkanDeviceHandle
+  queueFamilyIndex: VulkanQueueFamilyIndex
+  queueIndex: UInt
+
+function vkGetDeviceQueue2: VulkanQueueHandle
+  device: VulkanDeviceHandle
+  queueInfo: VulkanDeviceQueueInfo2
+
+function vkGetEventStatus: VulkanResult
+  device: VulkanDeviceHandle
+  event: VulkanEventHandle
+
+function vkGetFenceStatus: VulkanResult
+  device: VulkanDeviceHandle
+  fence: VulkanFenceHandle
+
+function vkGetImageMemoryRequirements: VulkanMemoryRequirements
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle
+
+function vkGetImageMemoryRequirements2: VulkanMemoryRequirements2
+  device: VulkanDeviceHandle
+  info: VulkanImageMemoryRequirementsInfo2
+  vararg next: VulkanChainKey<VulkanMemoryRequirements2Extension>
+
+function vkGetImageSparseMemoryRequirements: List<VulkanSparseImageMemoryRequirements>
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle
+
+function vkGetImageSparseMemoryRequirements2: List<VulkanSparseImageMemoryRequirements2>
+  device: VulkanDeviceHandle
+  info: VulkanImageSparseMemoryRequirementsInfo2
+
+function vkGetImageSubresourceLayout: VulkanSubresourceLayout
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle
+  subresource: VulkanImageSubresource
+
+function vkGetImageSubresourceLayout2: VulkanSubresourceLayout2
+  device: VulkanDeviceHandle
+  image: VulkanImageHandle
+  subresource: VulkanImageSubresource2
+  vararg next: VulkanChainKey<VulkanSubresourceLayout2Extension>
+
+function vkGetPhysicalDeviceExternalBufferProperties: VulkanExternalBufferProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+  externalBufferInfo: VulkanPhysicalDeviceExternalBufferInfo
+
+function vkGetPhysicalDeviceExternalFenceProperties: VulkanExternalFenceProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+  externalFenceInfo: VulkanPhysicalDeviceExternalFenceInfo
+
+function vkGetPhysicalDeviceExternalSemaphoreProperties: VulkanExternalSemaphoreProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+  externalSemaphoreInfo: VulkanPhysicalDeviceExternalSemaphoreInfo
+
+function vkGetPhysicalDeviceFeatures: VulkanPhysicalDeviceFeatures
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkGetPhysicalDeviceFeatures2: VulkanPhysicalDeviceFeatures2
+  physicalDevice: VulkanPhysicalDeviceHandle
+  vararg next: VulkanChainKey<VulkanPhysicalDeviceFeatures2Extension>
+
+function vkGetPhysicalDeviceFormatProperties: VulkanFormatProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+  format: VulkanFormat
+
+function vkGetPhysicalDeviceFormatProperties2: VulkanFormatProperties2
+  physicalDevice: VulkanPhysicalDeviceHandle
+  format: VulkanFormat
+  vararg next: VulkanChainKey<VulkanFormatProperties2Extension>
+
+function vkGetPhysicalDeviceImageFormatProperties: VulkanImageFormatProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+  format: VulkanFormat
+  type: VulkanImageType
+  tiling: VulkanImageTiling
+  usage: VulkanImageUsageFlags
+  flags: VulkanImageCreateFlags = VulkanImageCreateFlags.None
+
+function vkGetPhysicalDeviceImageFormatProperties2: VulkanImageFormatProperties2
+  physicalDevice: VulkanPhysicalDeviceHandle
+  imageFormatInfo: VulkanPhysicalDeviceImageFormatInfo2
+  vararg next: VulkanChainKey<VulkanImageFormatProperties2Extension>
+
+function vkGetPhysicalDeviceMemoryProperties: VulkanPhysicalDeviceMemoryProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkGetPhysicalDeviceMemoryProperties2: VulkanPhysicalDeviceMemoryProperties2
+  physicalDevice: VulkanPhysicalDeviceHandle
+  vararg next: VulkanChainKey<VulkanPhysicalDeviceMemoryProperties2Extension>
+
+function vkGetPhysicalDeviceProperties: VulkanPhysicalDeviceProperties
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkGetPhysicalDeviceProperties2: VulkanPhysicalDeviceProperties2
+  physicalDevice: VulkanPhysicalDeviceHandle
+  vararg next: VulkanChainKey<VulkanPhysicalDeviceProperties2Extension>
+
+function vkGetPhysicalDeviceQueueFamilyProperties: List<VulkanQueueFamilyProperties>
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkGetPhysicalDeviceQueueFamilyProperties2: List<VulkanQueueFamilyProperties2>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  vararg next: VulkanChainKey<VulkanQueueFamilyProperties2Extension>
+
+function vkGetPhysicalDeviceSparseImageFormatProperties: List<VulkanSparseImageFormatProperties>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  format: VulkanFormat
+  type: VulkanImageType
+  samples: VulkanSampleCountFlags
+  usage: VulkanImageUsageFlags
+  tiling: VulkanImageTiling
+
+function vkGetPhysicalDeviceSparseImageFormatProperties2: List<VulkanSparseImageFormatProperties2>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  formatInfo: VulkanPhysicalDeviceSparseImageFormatInfo2
+
+function vkGetPhysicalDeviceToolProperties: List<VulkanPhysicalDeviceToolProperties>
+  physicalDevice: VulkanPhysicalDeviceHandle
+
+function vkGetRenderAreaGranularity: VulkanExtent2D
+  device: VulkanDeviceHandle
+  renderPass: VulkanRenderPassHandle
+
+function vkGetRenderingAreaGranularity: VulkanExtent2D
+  device: VulkanDeviceHandle
+  renderingAreaInfo: VulkanRenderingAreaInfo
+
+function vkGetSemaphoreCounterValue: ULong
+  device: VulkanDeviceHandle
+  semaphore: VulkanSemaphoreHandle
+
+function vkInvalidateMappedMemoryRanges
+  device: VulkanDeviceHandle
+  memoryRanges: List<VulkanMappedMemoryRange>
+
+function vkMergePipelineCaches
+  device: VulkanDeviceHandle
+  dstCache: VulkanPipelineCacheHandle
+  srcCaches: List<VulkanPipelineCacheHandle>
+
+function vkQueueBindSparse
+  queue: VulkanQueueHandle
+  bindInfo: List<VulkanBindSparseInfo> = emptyList()
+  fence: VulkanFenceHandle? = null
+
+function vkQueueSubmit
+  queue: VulkanQueueHandle
+  submits: List<VulkanSubmitInfo> = emptyList()
+  fence: VulkanFenceHandle? = null
+
+function vkQueueSubmit2
+  queue: VulkanQueueHandle
+  submits: List<VulkanSubmitInfo2> = emptyList()
+  fence: VulkanFenceHandle? = null
+
+function vkQueueWaitIdle
+  queue: VulkanQueueHandle
+
+function vkResetCommandBuffer
+  commandBuffer: VulkanCommandBufferHandle
+  flags: VulkanCommandBufferResetFlags = VulkanCommandBufferResetFlags.None
+
+function vkResetCommandPool
+  device: VulkanDeviceHandle
+  commandPool: VulkanCommandPoolHandle
+  flags: VulkanCommandPoolResetFlags = VulkanCommandPoolResetFlags.None
+
+function vkResetDescriptorPool
+  device: VulkanDeviceHandle
+  descriptorPool: VulkanDescriptorPoolHandle
+  flags: VulkanDescriptorPoolResetFlags = VulkanDescriptorPoolResetFlags.None
+
+function vkResetEvent
+  device: VulkanDeviceHandle
+  event: VulkanEventHandle
+
+function vkResetFences
+  device: VulkanDeviceHandle
+  fences: List<VulkanFenceHandle>
+
+function vkResetQueryPool
+  device: VulkanDeviceHandle
+  queryPool: VulkanQueryPoolHandle
+  firstQuery: UInt
+  queryCount: UInt
+
+function vkSetEvent
+  device: VulkanDeviceHandle
+  event: VulkanEventHandle
+
+function vkSignalSemaphore
+  device: VulkanDeviceHandle
+  signalInfo: VulkanSemaphoreSignalInfo
+
+function vkTransitionImageLayout
+  device: VulkanDeviceHandle
+  transitions: List<VulkanHostImageLayoutTransitionInfo>
+
+function vkTrimCommandPool
+  device: VulkanDeviceHandle
+  commandPool: VulkanCommandPoolHandle
+  flags: VulkanCommandPoolTrimFlags = VulkanCommandPoolTrimFlags.None
+
+function vkUnmapMemory
+  device: VulkanDeviceHandle
+  memory: VulkanDeviceMemoryHandle
+
+function vkUnmapMemory2
+  device: VulkanDeviceHandle
+  memoryUnmapInfo: VulkanMemoryUnmapInfo
+
+function vkUpdateDescriptorSets
+  device: VulkanDeviceHandle
+  descriptorWrites: List<VulkanWriteDescriptorSet> = emptyList()
+  descriptorCopies: List<VulkanCopyDescriptorSet> = emptyList()
+
+function vkWaitForFences: VulkanResult
+  device: VulkanDeviceHandle
+  fences: List<VulkanFenceHandle>
+  waitAll: Boolean
+  timeout: ULong
+
+function vkWaitSemaphores: VulkanResult
+  device: VulkanDeviceHandle
+  waitInfo: VulkanSemaphoreWaitInfo
+  timeout: ULong
+
 functions in VulkanGlobalFunctions
   vkCreateInstance: VK_VERSION_1_0
   vkEnumerateInstanceExtensionProperties: VK_VERSION_1_0
@@ -4524,3 +5541,23 @@ types without a wrapper
   VkPipelineCreationFeedbackCreateInfo
   VkStructureType
   VkSystemAllocationScope
+
+functions written by hand
+  vkCreateDevice
+  vkCreateInstance
+  vkEnumerateInstanceVersion
+  vkEnumeratePhysicalDeviceGroups
+  vkGetPrivateData
+  vkSetPrivateData
+
+functions that are missing
+  vkCmdPushConstants
+  vkCmdPushDescriptorSetWithTemplate
+  vkCmdUpdateBuffer
+  vkCreateComputePipelines
+  vkCreateGraphicsPipelines
+  vkGetPipelineCacheData
+  vkGetQueryPoolResults
+  vkMapMemory
+  vkMapMemory2
+  vkUpdateDescriptorSetWithTemplate

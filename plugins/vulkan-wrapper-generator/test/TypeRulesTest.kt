@@ -78,7 +78,7 @@ class TypeRulesTest {
       "VkShaderModuleCreateInfo" to """<type category="struct" name="VkShaderModuleCreateInfo"/>""",
     )
 
-    assertEquals(listOf("VkExtent2D"), wrapperStructs(registry, registry.coreStructs()).map { it.struct.name })
+    assertEquals(listOf("VkExtent2D"), wrapperStructsOf(registry).map { it.struct.name })
   }
 
   @Test
@@ -91,7 +91,7 @@ class TypeRulesTest {
       """,
     )
 
-    val failure = assertFailsWith<IllegalStateException> { wrapperStructs(registry, registry.coreStructs()) }
+    val failure = assertFailsWith<IllegalStateException> { wrapperStructsOf(registry) }
     assertContains(failure.message.orEmpty(), "VkCallbacks")
   }
 
@@ -102,6 +102,11 @@ class TypeRulesTest {
     assertEquals(sources.toMap(), uniqueByClass(sources))
     val failure = assertFailsWith<IllegalStateException> { uniqueByClass(sources + ("VulkanBufferHandle" to "struct")) }
     assertContains(failure.message.orEmpty(), "[VulkanBufferHandle]")
+  }
+
+  private fun wrapperStructsOf(registry: VulkanRegistry): List<WrapperStruct> {
+    val structs = registry.coreStructs()
+    return wrapperStructs(StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs), structs)
   }
 
   private fun handle(name: String, macro: String) =

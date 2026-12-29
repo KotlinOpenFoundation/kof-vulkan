@@ -1,7 +1,7 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is done, and of step 2 the loader and the loading of functions.
-The functions themselves are missing.
+Status: step 1 is done, and of step 2 the loader and the functions of the core,
+except for pipelines, mapped memory and the functions with `void*` data.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -309,8 +309,8 @@ With a size, e.g. in `vkCmdPushConstants`, it is a `ByteArray`, or a pointer in 
 Without a size the wrapper cannot copy it, so there is only the opt-in pointer:
 this concerns descriptor updates with templates, `VkMemoryToImageCopy` and `VkImageToMemoryCopy`.
 
-Functions returning a `VulkanResult` are generated into files marked with `@MustUseReturnValues`,
-so the compiler warns applications that ignore e.g. the timeout of `vkWaitForFences`.
+All functions are in files marked with `@MustUseReturnValues`,
+so the compiler warns applications that ignore e.g. the timeout of `vkWaitForFences` or lose a created object.
 
 `vkGetQueryPoolResults` returns the data together with the `VulkanResult`,
 as with `VK_NOT_READY` a part of the results can be available.
@@ -466,7 +466,8 @@ Its lists and tables name the hand-written items and the mappings the registry d
 It fails for a type of the core that it can neither generate nor find in them, for an index without a Kotlin type,
 for two types with the same Kotlin name, and for entries that match nothing in the registry.
 Hand-written are the clear values, `VkWriteDescriptorSet`, `VkShaderModuleCreateInfo`,
-`VkPhysicalDeviceGroupProperties`, the loader, debug messages, mapped memory, swapchains, pipelines
+`VkPhysicalDeviceGroupProperties` and the function that returns it, the loader,
+the creation of instances and devices, private data, debug messages, mapped memory, swapchains, pipelines
 and the functions with `void*` data.
 
 KDoc is generated from the registry: the comment if there is one, the Vulkan version or extension,
