@@ -1,7 +1,7 @@
 # Design of the Vulkan wrapper
 
 Status: step 1 is done, and of step 2 the loader and the functions of the core,
-except for pipelines, mapped memory and the functions with `void*` data.
+except for the functions with `void*` data.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -340,12 +340,14 @@ If the call fails, the wrapper destroys the pipelines that were created before i
 Pipelines can also be missing because they would have to be compiled (`VK_PIPELINE_COMPILE_REQUIRED`),
 but only if the application requested this with a flag.
 `vkCreateGraphicsPipelines` and `vkCreateComputePipelines` return handles that are not null and treat it as an error.
-Separate functions for this case return a list with `null` for the missing pipelines.
+`vkCreateGraphicsPipelinesOrNulls` and `vkCreateComputePipelinesOrNulls` return `null` for the missing pipelines.
 
 ### Mapped memory
 
-`vkMapMemory` returns an object that copies arrays to and from the mapped range and checks its bounds.
-It therefore needs an explicit size instead of `VK_WHOLE_SIZE`.
+`vkMapMemory` and `vkMapMemory2` return a `VulkanMappedMemory`,
+which copies arrays or parts of them to and from the mapped range and checks its bounds.
+They therefore need an explicit size and reject `VK_WHOLE_SIZE`.
+The object does not know when the memory is unmapped, as the wrapper does not track lifetimes.
 
 ### Opt-in annotations
 

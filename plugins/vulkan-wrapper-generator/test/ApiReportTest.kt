@@ -109,7 +109,7 @@ class ApiReportTest {
 
   @Test
   fun `functions that are not generated are listed`() {
-    assertContains(reportOf(), "functions written by hand\n  vkCreateDevice\n")
+    assertContains(reportOf(), "functions written by hand\n  vkCreateComputePipelines\n")
     assertContains(reportOf(), "functions that are missing\n  vkCmdPushConstants\n")
   }
 
