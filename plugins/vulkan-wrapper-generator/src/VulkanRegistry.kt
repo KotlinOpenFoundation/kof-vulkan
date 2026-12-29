@@ -17,6 +17,9 @@ internal class VulkanRegistry private constructor(root: Element) {
     .mapNotNull { type -> type.typeName()?.let { it to type } }
     .toMap()
 
+  private val extendedStructNames: Set<String> =
+    typesByName.values.filter { it.attribute("alias") == null }.flatMap { it.extendedStructs() }.toSet()
+
   private val enumsByName = root.children("enums").associateBy { it.requiredAttribute("name") }
 
   private val addedConstantsByEnum: Map<String, List<VersionedElement>> =
@@ -63,7 +66,25 @@ internal class VulkanRegistry private constructor(root: Element) {
     if (type.attribute("alias") != null) return null
 
     val isReturnedOnly = type.attribute("returnedonly") == "true"
-    return VulkanStruct(name, version, isReturnedOnly, type.children("member").map(::memberOf))
+    val members = type.children("member")
+    val chain = chainOf(name, type, members)
+      ?: return VulkanStruct(name, version, isReturnedOnly, members.map(::memberOf))
+    return VulkanStruct(name, version, isReturnedOnly, members.drop(2).map(::memberOf), chain)
+  }
+
+  /** Returns `null` if the struct has no chain, or no own `sType` like `VkBaseInStructure`. */
+  private fun chainOf(name: String, type: Element, members: List<Element>): VulkanChain? {
+    val structureType = members.firstOrNull()?.attribute("values") ?: return null
+    val (typeMember, nextMember) = members.take(2).map(::memberOf)
+    check(typeMember.name == "sType" && nextMember.name == "pNext") {
+      "The struct $name does not start with the members sType and pNext"
+    }
+    return VulkanChain(
+      structureType = identifier(structureType),
+      isFilledByVulkan = nextMember.isWrittenByVulkan,
+      isExtensible = name in extendedStructNames,
+      extendedStructs = type.extendedStructs().map(::identifier),
+    )
   }
 
   private fun requiredByFeatures(tagName: String): List<VersionedElement> =
@@ -135,12 +156,14 @@ private fun constantOf(constant: VersionedElement) = VulkanConstant(
 private fun memberOf(element: Element): VulkanMember {
   val comment = element.children("comment").singleOrNull()?.textContent
   val declaration = element.textContent.removeSuffix(comment.orEmpty())
+  val isPointer = '*' in declaration
   return VulkanMember(
     name = identifier(element.children("name").single().textContent),
     typeName = identifier(element.children("type").single().textContent),
-    isPointer = '*' in declaration,
+    isPointer = isPointer,
     arraySize = arraySize.find(declaration)?.groupValues?.get(1),
     length = element.attribute("len")?.substringBefore(','),
+    isWrittenByVulkan = isPointer && !declaration.trimStart().startsWith("const "),
     isOptional = element.attribute("optional")?.substringBefore(',') == "true",
     hasOwnRules = element.attribute("noautovalidity") == "true",
     comment = comment,
@@ -155,6 +178,8 @@ private fun identifier(name: String): String {
 
 /** Types defined with C code have their name in an element inside of it. */
 private fun Element.typeName(): String? = attribute("name") ?: children("name").firstOrNull()?.textContent
+
+private fun Element.extendedStructs(): List<String> = attribute("structextends")?.split(',').orEmpty()
 
 private fun Element.isNegative(): Boolean = attribute("dir") == "-" || attribute("value").orEmpty().startsWith("-")
 

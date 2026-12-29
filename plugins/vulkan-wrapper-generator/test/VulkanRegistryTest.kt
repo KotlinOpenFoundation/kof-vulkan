@@ -258,6 +258,56 @@ class VulkanRegistryTest {
   }
 
   @Test
+  fun `the chain of a struct is not part of its members`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkOutput" returnedonly="true">
+          <member values="VK_STRUCTURE_TYPE_OUTPUT"><type>VkStructureType</type> <name>sType</name></member>
+          <member optional="true"><type>void</type>* <name>pNext</name></member>
+          <member><type>VkResult</type>* <name>pResult</name></member>
+        </type>
+        <type category="struct" name="VkInput" structextends="VkOutput,VkOther">
+          <member values="VK_STRUCTURE_TYPE_INPUT"><type>VkStructureType</type> <name>sType</name></member>
+          <member optional="true">const <type>void</type>* <name>pNext</name></member>
+        </type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0">
+        <require><type name="VkOutput"/><type name="VkInput"/></require>
+      </feature>
+      """,
+    )
+
+    val (output, input) = registry.coreStructs()
+
+    assertEquals(VulkanChain("VK_STRUCTURE_TYPE_OUTPUT", isFilledByVulkan = true, isExtensible = true), output.chain)
+    assertEquals(
+      listOf(VulkanMember("pResult", "VkResult", isPointer = true, isWrittenByVulkan = true)),
+      output.members,
+    )
+    assertEquals(VulkanChain("VK_STRUCTURE_TYPE_INPUT", extendedStructs = listOf("VkOutput", "VkOther")), input.chain)
+    assertEquals(emptyList(), input.members)
+  }
+
+  @Test
+  fun `a struct is extensible if only an extension extends it`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkInput">
+          <member values="VK_STRUCTURE_TYPE_INPUT"><type>VkStructureType</type> <name>sType</name></member>
+          <member optional="true">const <type>void</type>* <name>pNext</name></member>
+        </type>
+        <type category="struct" name="VkInputEXT" structextends="VkInput"/>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkInput"/></require></feature>
+      """,
+    )
+
+    assertEquals(true, registry.coreStructs().single().chain?.isExtensible)
+  }
+
+  @Test
   fun `aliases of structs and unions are left out`() {
     val registry = registry(
       """

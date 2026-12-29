@@ -4,6 +4,7 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.memory
 
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.NativeFreeablePlacement
 import kotlinx.cinterop.NativePlacement
@@ -43,12 +44,17 @@ class ScratchBuffer internal constructor(
 
   private val heapAllocations = ArrayList<NativePtr>()
 
+  private val usedStructs = ArrayList<COpaquePointer>()
+
   @PublishedApi
   internal var usedSize: Long = 0
     private set
 
   @PublishedApi
   internal val heapAllocationCount: Int get() = heapAllocations.size
+
+  @PublishedApi
+  internal val usedStructCount: Int get() = usedStructs.size
 
   /** Returns zeroed memory, which is valid until the [withScratchBuffer] call around it returns. */
   override fun alloc(size: Long, align: Int): NativePointed {
@@ -66,12 +72,27 @@ class ScratchBuffer internal constructor(
     return interpretOpaquePointed(pointer)
   }
 
-  /** Releases all memory taken since [usedSize] and [heapAllocationCount] had these values. */
+  /**
+   * Fails if the [struct] of the application was already used in the current call or in one around it.
+   *
+   * The wrapper links such a struct by changing it, so using it again would change the other chain.
+   */
+  fun useOnce(struct: COpaquePointer) {
+    require(struct !in usedStructs) {
+      "The raw struct at $struct is used twice in a call, but can only be in one chain"
+    }
+    usedStructs += struct
+  }
+
+  /** Releases everything taken since [usedSize], [heapAllocationCount] and [usedStructCount] had these values. */
   @PublishedApi
-  internal fun releaseTo(usedSize: Long, heapAllocationCount: Int) {
+  internal fun releaseTo(usedSize: Long, heapAllocationCount: Int, usedStructCount: Int) {
     this.usedSize = usedSize
     while (heapAllocations.size > heapAllocationCount) {
       heap.free(heapAllocations.removeAt(heapAllocations.lastIndex))
+    }
+    while (usedStructs.size > usedStructCount) {
+      usedStructs.removeAt(usedStructs.lastIndex)
     }
   }
 }
@@ -79,8 +100,8 @@ class ScratchBuffer internal constructor(
 private class HeapMemory(val pointer: NativePtr, val heap: NativeFreeablePlacement)
 
 /**
- * Runs [block] with the scratch buffer of the current thread and releases the memory that it took,
- * also if it throws. Calls can be nested: the memory of the outer call stays intact.
+ * Runs [block] with the scratch buffer of the current thread and releases the memory that it took, also if it throws.
+ * Calls can be nested: the memory of the outer call stays intact.
  *
  * The memory must not be used after [block] returned, or by functions that keep it, such as deferred operations.
  */
@@ -90,9 +111,10 @@ inline fun <T> withScratchBuffer(crossinline block: (ScratchBuffer) -> T): T {
   val scratchBuffer = threadScratchBuffer
   val usedSize = scratchBuffer.usedSize
   val heapAllocationCount = scratchBuffer.heapAllocationCount
+  val usedStructCount = scratchBuffer.usedStructCount
   try {
     return block(scratchBuffer)
   } finally {
-    scratchBuffer.releaseTo(usedSize, heapAllocationCount)
+    scratchBuffer.releaseTo(usedSize, heapAllocationCount, usedStructCount)
   }
 }

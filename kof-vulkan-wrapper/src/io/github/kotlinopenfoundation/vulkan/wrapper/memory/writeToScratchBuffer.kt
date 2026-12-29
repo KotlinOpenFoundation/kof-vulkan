@@ -5,7 +5,6 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.memory
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
-import kotlinx.cinterop.CStructVar
 import kotlinx.cinterop.CVariable
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -46,10 +45,24 @@ fun ScratchBuffer.writeBytes(bytes: ByteArray): CPointer<ByteVar>? {
   return array
 }
 
-/** Returns a C struct that is filled by [write]. */
+/** Copies [text] to a C string. A zero character is rejected, as Vulkan would not read what follows it. */
 @VulkanModuleApi
-inline fun <reified N : CStructVar> ScratchBuffer.writeStruct(write: (N) -> Unit): CPointer<N> {
-  val struct = alloc<N>()
-  write(struct)
-  return struct.ptr
+fun ScratchBuffer.writeString(text: String): CPointer<ByteVar> {
+  require('\u0000' !in text) { "The text '$text' contains a zero character at index ${text.indexOf('\u0000')}" }
+
+  val bytes = text.encodeToByteArray()
+  // the memory is zeroed, so the text is terminated
+  val array = allocArray<ByteVar>(bytes.size + 1)
+  if (bytes.isNotEmpty()) {
+    bytes.usePinned { memcpy(array, it.addressOf(0), bytes.size.convert()) }
+  }
+  return array
+}
+
+/** Returns a C struct or number that is filled by [write]. */
+@VulkanModuleApi
+inline fun <reified N : CVariable> ScratchBuffer.writeVariable(write: (N) -> Unit): CPointer<N> {
+  val variable = alloc<N>()
+  write(variable)
+  return variable.ptr
 }

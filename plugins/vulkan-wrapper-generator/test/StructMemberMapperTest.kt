@@ -221,6 +221,72 @@ class StructMemberMapperTest {
   }
 
   @Test
+  fun `a pointer to a required struct is not nullable`() {
+    val property = propertyOf(VulkanMember("pExtent", "VkExtent2D", isPointer = true))
+
+    assertEquals("VulkanExtent2D", property.type)
+    assertNull(property.defaultValue)
+    val expected = "native.pExtent = extent.let " +
+      "{ value -> scratch.writeVariable { variable -> value.writeTo(variable, scratch) } }"
+    assertEquals(listOf(expected), property.writeStatements)
+  }
+
+  @Test
+  fun `an optional pointer to a number is a nullable number`() {
+    val property = propertyOf(VulkanMember("pIndex", "uint32_t", isPointer = true, isOptional = true))
+
+    assertEquals("UInt?", property.type)
+    assertEquals("null", property.defaultValue)
+    assertContains(property.writeStatements.single(), "variable.value = value")
+  }
+
+  @Test
+  fun `text for Vulkan is copied to a C string`() {
+    val required = propertyOf(VulkanMember("pName", "char", isPointer = true, length = "null-terminated"))
+    val optional =
+      propertyOf(VulkanMember("pName", "char", isPointer = true, length = "null-terminated", isOptional = true))
+
+    assertEquals("String", required.type)
+    assertEquals(listOf("native.pName = scratch.writeString(name)"), required.writeStatements)
+    assertEquals("String?", optional.type)
+    assertEquals(listOf("native.pName = name?.let { scratch.writeString(it) }"), optional.writeStatements)
+  }
+
+  @Test
+  fun `a list of text has a C string for each element`() {
+    val property = propertiesOf(
+      VulkanMember("nameCount", "uint32_t"),
+      VulkanMember("ppNames", "char", isPointer = true, length = "nameCount"),
+    ).single()
+
+    assertEquals("names", property.name)
+    assertEquals("List<String>", property.type)
+    assertContains(property.writeStatements.last(), "variable.value = scratch.writeString(value)")
+  }
+
+  @Test
+  fun `dispatchable handles are written but not read`() {
+    val property = propertyOf(VulkanMember("queue", "VkQueue"))
+
+    assertEquals(listOf("native.queue = queue.nativePointer"), property.writeStatements)
+    assertNull(property.readExpression)
+  }
+
+  @Test
+  fun `a returned struct that cannot be read is not supported`() {
+    val returned = struct("VkReturned", VulkanMember("queue", "VkQueue")).copy(isReturnedOnly = true)
+
+    assertFalse(mapper.isSupported(returned))
+  }
+
+  @Test
+  fun `a struct is readable unless Vulkan never fills its chain`() {
+    assertTrue(mapper.isReadable(extent))
+    assertTrue(mapper.isReadable(extent.copy(chain = VulkanChain("VK_STRUCTURE_TYPE", isFilledByVulkan = true))))
+    assertFalse(mapper.isReadable(extent.copy(chain = VulkanChain("VK_STRUCTURE_TYPE", isFilledByVulkan = false))))
+  }
+
+  @Test
   fun `text of a returned struct is read up to the size of its array`() {
     val name = VulkanMember("name", "char", arraySize = "VK_NAME_SIZE", length = "null-terminated")
     val property = mapper.propertiesOf(struct("VkReturned", name).copy(isReturnedOnly = true)).single()
@@ -266,6 +332,21 @@ class StructMemberMapperTest {
   }
 
   @Test
+  fun `a LUID is read as a number`() {
+    val luid = VulkanMember("deviceLUID", "uint8_t", arraySize = "VK_LUID_SIZE")
+    val returned = struct("VkPhysicalDeviceIDProperties", luid).copy(isReturnedOnly = true)
+
+    assertEquals("VulkanDeviceLuid(deviceLUID.readLuid())", mapper.propertiesOf(returned).single().readExpression)
+  }
+
+  @Test
+  fun `a default value can be a Kotlin expression`() {
+    val application = struct("VkApplicationInfo", VulkanMember("engineVersion", "uint32_t"))
+
+    assertEquals("0u", mapper.propertiesOf(application).single().defaultValue)
+  }
+
+  @Test
   fun `an array of fixed size without a rule is rejected`() {
     assertFailsWith<IllegalStateException> { propertyOf(VulkanMember("values", "uint32_t", arraySize = "2")) }
   }
@@ -280,12 +361,12 @@ class StructMemberMapperTest {
   }
 
   @Test
-  fun `chains, text for Vulkan, single pointers, dispatchable handles and unknown types are not supported`() {
+  fun `memory written by Vulkan, data or numbers of unknown size and unknown types are not supported`() {
     val unsupported = listOf(
-      VulkanMember("pNext", "void", isPointer = true, isOptional = true),
-      VulkanMember("pName", "char", isPointer = true, length = "null-terminated"),
+      VulkanMember("pResult", "VkImageLayout", isPointer = true, isWrittenByVulkan = true),
+      VulkanMember("pData", "void", isPointer = true),
+      VulkanMember("pCode", "uint32_t", isPointer = true, length = "latexmath"),
       VulkanMember("pointer", "uint32_t", isPointer = true),
-      VulkanMember("queue", "VkQueue"),
       VulkanMember("callback", "PFN_vkFreeFunction"),
     )
 
