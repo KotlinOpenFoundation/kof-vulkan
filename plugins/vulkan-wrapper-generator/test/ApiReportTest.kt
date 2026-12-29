@@ -91,6 +91,22 @@ class ApiReportTest {
   }
 
   @Test
+  fun `functions are listed with what they need`() {
+    val variants = listOf(
+      VulkanFunctionVariant("vkTrim", setOf("VK_VERSION_1_1")),
+      VulkanFunctionVariant("vkTrimKHR", setOf("VK_KHR_maintenance1", "VK_KHR_other")),
+    )
+
+    val report = reportOf(functions = listOf(VulkanFunction("vkTrim", "VkDevice", variants)))
+
+    assertContains(
+      report,
+      "functions in VulkanDeviceFunctions\n" +
+        "  vkTrim: VK_VERSION_1_1 or vkTrimKHR with VK_KHR_maintenance1 + VK_KHR_other\n",
+    )
+  }
+
+  @Test
   fun `the report does not depend on the order in the registry`() {
     val extent = structNamed("VkExtent2D", width, height)
     val offset = structNamed("VkOffset2D", width)
@@ -103,12 +119,14 @@ class ApiReportTest {
     enumTypes: List<VulkanEnumType> = emptyList(),
     handles: List<VulkanHandle> = emptyList(),
     handWrittenStructs: List<VulkanStruct> = emptyList(),
+    functions: List<VulkanFunction> = emptyList(),
     source: String = "",
   ): String = apiReport(
     enumTypes,
     handles,
     structs.toList(),
     coreStructs = structs.map { it.struct } + handWrittenStructs,
+    functions,
     sourcesByClass = structs.associate { it.struct.wrapperName to source },
   )
 

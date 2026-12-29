@@ -28,6 +28,13 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion
         final fun of(kotlin/UInt, kotlin/UInt, kotlin/UInt = ..., kotlin/UInt = ...): io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion
     }
 }
+final class io.github.kotlinopenfoundation.vulkan.wrapper/VulkanException : kotlin/RuntimeException {
+    final val functionName
+        final fun <get-functionName>(): kotlin/String
+    final val result
+        final fun <get-result>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult
+    constructor <init>(kotlin/String, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult)
+}
 open annotation class io.github.kotlinopenfoundation.vulkan.wrapper/VulkanModuleApi : kotlin/Annotation {
     constructor <init>()
 }
@@ -3634,6 +3641,502 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanVert
             final fun <get-Vertex>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanVertexInputRate
     }
 }
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanDeviceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkAllocateCommandBuffers
+        final fun <get-vkAllocateCommandBuffers>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCommandBufferAllocateInfo>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>>>?, kotlin/Int>>>?
+    final val vkAllocateDescriptorSets
+        final fun <get-vkAllocateDescriptorSets>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorSetAllocateInfo>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSet_T>>>?, kotlin/Int>>>?
+    final val vkAllocateMemory
+        final fun <get-vkAllocateMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryAllocateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>>>?, kotlin/Int>>>?
+    final val vkBeginCommandBuffer
+        final fun <get-vkBeginCommandBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCommandBufferBeginInfo>?, kotlin/Int>>>?
+    final val vkBindBufferMemory
+        final fun <get-vkBindBufferMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlin/ULong, kotlin/Int>>>?
+    final val vkBindBufferMemory2
+        final fun <get-vkBindBufferMemory2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBindBufferMemoryInfo>?, kotlin/Int>>>?
+    final val vkBindImageMemory
+        final fun <get-vkBindImageMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlin/ULong, kotlin/Int>>>?
+    final val vkBindImageMemory2
+        final fun <get-vkBindImageMemory2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBindImageMemoryInfo>?, kotlin/Int>>>?
+    final val vkCmdBeginQuery
+        final fun <get-vkCmdBeginQuery>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdBeginRenderPass
+        final fun <get-vkCmdBeginRenderPass>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderPassBeginInfo>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdBeginRenderPass2
+        final fun <get-vkCmdBeginRenderPass2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderPassBeginInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubpassBeginInfo>?, kotlin/Unit>>>?
+    final val vkCmdBeginRendering
+        final fun <get-vkCmdBeginRendering>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderingInfo>?, kotlin/Unit>>>?
+    final val vkCmdBindDescriptorSets
+        final fun <get-vkCmdBindDescriptorSets>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function8<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSet_T>>>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Unit>>>?
+    final val vkCmdBindDescriptorSets2
+        final fun <get-vkCmdBindDescriptorSets2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBindDescriptorSetsInfo>?, kotlin/Unit>>>?
+    final val vkCmdBindIndexBuffer
+        final fun <get-vkCmdBindIndexBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdBindIndexBuffer2
+        final fun <get-vkCmdBindIndexBuffer2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/ULong, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdBindPipeline
+        final fun <get-vkCmdBindPipeline>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkPipeline_T>?, kotlin/Unit>>>?
+    final val vkCmdBindVertexBuffers
+        final fun <get-vkCmdBindVertexBuffers>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlin/Unit>>>?
+    final val vkCmdBindVertexBuffers2
+        final fun <get-vkCmdBindVertexBuffers2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlin/Unit>>>?
+    final val vkCmdBlitImage
+        final fun <get-vkCmdBlitImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function8<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageBlit>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdBlitImage2
+        final fun <get-vkCmdBlitImage2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBlitImageInfo2>?, kotlin/Unit>>>?
+    final val vkCmdClearAttachments
+        final fun <get-vkCmdClearAttachments>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkClearAttachment>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkClearRect>?, kotlin/Unit>>>?
+    final val vkCmdClearColorImage
+        final fun <get-vkCmdClearColorImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkClearColorValue>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSubresourceRange>?, kotlin/Unit>>>?
+    final val vkCmdClearDepthStencilImage
+        final fun <get-vkCmdClearDepthStencilImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkClearDepthStencilValue>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSubresourceRange>?, kotlin/Unit>>>?
+    final val vkCmdCopyBuffer
+        final fun <get-vkCmdCopyBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferCopy>?, kotlin/Unit>>>?
+    final val vkCmdCopyBuffer2
+        final fun <get-vkCmdCopyBuffer2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyBufferInfo2>?, kotlin/Unit>>>?
+    final val vkCmdCopyBufferToImage
+        final fun <get-vkCmdCopyBufferToImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferImageCopy>?, kotlin/Unit>>>?
+    final val vkCmdCopyBufferToImage2
+        final fun <get-vkCmdCopyBufferToImage2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyBufferToImageInfo2>?, kotlin/Unit>>>?
+    final val vkCmdCopyImage
+        final fun <get-vkCmdCopyImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageCopy>?, kotlin/Unit>>>?
+    final val vkCmdCopyImage2
+        final fun <get-vkCmdCopyImage2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyImageInfo2>?, kotlin/Unit>>>?
+    final val vkCmdCopyImageToBuffer
+        final fun <get-vkCmdCopyImageToBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferImageCopy>?, kotlin/Unit>>>?
+    final val vkCmdCopyImageToBuffer2
+        final fun <get-vkCmdCopyImageToBuffer2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyImageToBufferInfo2>?, kotlin/Unit>>>?
+    final val vkCmdCopyQueryPoolResults
+        final fun <get-vkCmdCopyQueryPoolResults>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function8<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/ULong, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDispatch
+        final fun <get-vkCmdDispatch>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDispatchBase
+        final fun <get-vkCmdDispatchBase>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDispatchIndirect
+        final fun <get-vkCmdDispatchIndirect>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/Unit>>>?
+    final val vkCmdDraw
+        final fun <get-vkCmdDraw>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDrawIndexed
+        final fun <get-vkCmdDrawIndexed>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/Int, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDrawIndexedIndirect
+        final fun <get-vkCmdDrawIndexedIndirect>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDrawIndexedIndirectCount
+        final fun <get-vkCmdDrawIndexedIndirectCount>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDrawIndirect
+        final fun <get-vkCmdDrawIndirect>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdDrawIndirectCount
+        final fun <get-vkCmdDrawIndirectCount>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdEndQuery
+        final fun <get-vkCmdEndQuery>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdEndRenderPass
+        final fun <get-vkCmdEndRenderPass>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Unit>>>?
+    final val vkCmdEndRenderPass2
+        final fun <get-vkCmdEndRenderPass2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubpassEndInfo>?, kotlin/Unit>>>?
+    final val vkCmdEndRendering
+        final fun <get-vkCmdEndRendering>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Unit>>>?
+    final val vkCmdExecuteCommands
+        final fun <get-vkCmdExecuteCommands>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>>>?, kotlin/Unit>>>?
+    final val vkCmdFillBuffer
+        final fun <get-vkCmdFillBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/ULong, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdNextSubpass
+        final fun <get-vkCmdNextSubpass>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdNextSubpass2
+        final fun <get-vkCmdNextSubpass2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubpassBeginInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubpassEndInfo>?, kotlin/Unit>>>?
+    final val vkCmdPipelineBarrier
+        final fun <get-vkCmdPipelineBarrier>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function10<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryBarrier>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferMemoryBarrier>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageMemoryBarrier>?, kotlin/Unit>>>?
+    final val vkCmdPipelineBarrier2
+        final fun <get-vkCmdPipelineBarrier2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDependencyInfo>?, kotlin/Unit>>>?
+    final val vkCmdPushConstants
+        final fun <get-vkCmdPushConstants>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/Unit>>>?
+    final val vkCmdPushConstants2
+        final fun <get-vkCmdPushConstants2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPushConstantsInfo>?, kotlin/Unit>>>?
+    final val vkCmdPushDescriptorSet
+        final fun <get-vkCmdPushDescriptorSet>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkWriteDescriptorSet>?, kotlin/Unit>>>?
+    final val vkCmdPushDescriptorSet2
+        final fun <get-vkCmdPushDescriptorSet2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPushDescriptorSetInfo>?, kotlin/Unit>>>?
+    final val vkCmdPushDescriptorSetWithTemplate
+        final fun <get-vkCmdPushDescriptorSetWithTemplate>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorUpdateTemplate_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/Unit>>>?
+    final val vkCmdPushDescriptorSetWithTemplate2
+        final fun <get-vkCmdPushDescriptorSetWithTemplate2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPushDescriptorSetWithTemplateInfo>?, kotlin/Unit>>>?
+    final val vkCmdResetEvent
+        final fun <get-vkCmdResetEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdResetEvent2
+        final fun <get-vkCmdResetEvent2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/ULong, kotlin/Unit>>>?
+    final val vkCmdResetQueryPool
+        final fun <get-vkCmdResetQueryPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdResolveImage
+        final fun <get-vkCmdResolveImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageResolve>?, kotlin/Unit>>>?
+    final val vkCmdResolveImage2
+        final fun <get-vkCmdResolveImage2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkResolveImageInfo2>?, kotlin/Unit>>>?
+    final val vkCmdSetBlendConstants
+        final fun <get-vkCmdSetBlendConstants>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/FloatVarOf<kotlin/Float>>?, kotlin/Unit>>>?
+    final val vkCmdSetCullMode
+        final fun <get-vkCmdSetCullMode>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDepthBias
+        final fun <get-vkCmdSetDepthBias>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Float, kotlin/Float, kotlin/Float, kotlin/Unit>>>?
+    final val vkCmdSetDepthBiasEnable
+        final fun <get-vkCmdSetDepthBiasEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDepthBounds
+        final fun <get-vkCmdSetDepthBounds>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Float, kotlin/Float, kotlin/Unit>>>?
+    final val vkCmdSetDepthBoundsTestEnable
+        final fun <get-vkCmdSetDepthBoundsTestEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDepthCompareOp
+        final fun <get-vkCmdSetDepthCompareOp>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDepthTestEnable
+        final fun <get-vkCmdSetDepthTestEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDepthWriteEnable
+        final fun <get-vkCmdSetDepthWriteEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetDeviceMask
+        final fun <get-vkCmdSetDeviceMask>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetEvent
+        final fun <get-vkCmdSetEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetEvent2
+        final fun <get-vkCmdSetEvent2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDependencyInfo>?, kotlin/Unit>>>?
+    final val vkCmdSetFrontFace
+        final fun <get-vkCmdSetFrontFace>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetLineStipple
+        final fun <get-vkCmdSetLineStipple>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UShort, kotlin/Unit>>>?
+    final val vkCmdSetLineWidth
+        final fun <get-vkCmdSetLineWidth>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Float, kotlin/Unit>>>?
+    final val vkCmdSetPrimitiveRestartEnable
+        final fun <get-vkCmdSetPrimitiveRestartEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetPrimitiveTopology
+        final fun <get-vkCmdSetPrimitiveTopology>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetRasterizerDiscardEnable
+        final fun <get-vkCmdSetRasterizerDiscardEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetRenderingAttachmentLocations
+        final fun <get-vkCmdSetRenderingAttachmentLocations>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderingAttachmentLocationInfo>?, kotlin/Unit>>>?
+    final val vkCmdSetRenderingInputAttachmentIndices
+        final fun <get-vkCmdSetRenderingInputAttachmentIndices>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderingInputAttachmentIndexInfo>?, kotlin/Unit>>>?
+    final val vkCmdSetScissor
+        final fun <get-vkCmdSetScissor>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRect2D>?, kotlin/Unit>>>?
+    final val vkCmdSetScissorWithCount
+        final fun <get-vkCmdSetScissorWithCount>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRect2D>?, kotlin/Unit>>>?
+    final val vkCmdSetStencilCompareMask
+        final fun <get-vkCmdSetStencilCompareMask>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetStencilOp
+        final fun <get-vkCmdSetStencilOp>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetStencilReference
+        final fun <get-vkCmdSetStencilReference>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetStencilTestEnable
+        final fun <get-vkCmdSetStencilTestEnable>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetStencilWriteMask
+        final fun <get-vkCmdSetStencilWriteMask>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdSetViewport
+        final fun <get-vkCmdSetViewport>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkViewport>?, kotlin/Unit>>>?
+    final val vkCmdSetViewportWithCount
+        final fun <get-vkCmdSetViewportWithCount>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkViewport>?, kotlin/Unit>>>?
+    final val vkCmdUpdateBuffer
+        final fun <get-vkCmdUpdateBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlin/ULong, kotlin/ULong, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/Unit>>>?
+    final val vkCmdWaitEvents
+        final fun <get-vkCmdWaitEvents>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function11<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>>>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryBarrier>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferMemoryBarrier>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageMemoryBarrier>?, kotlin/Unit>>>?
+    final val vkCmdWaitEvents2
+        final fun <get-vkCmdWaitEvents2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDependencyInfo>?, kotlin/Unit>>>?
+    final val vkCmdWriteTimestamp
+        final fun <get-vkCmdWriteTimestamp>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCmdWriteTimestamp2
+        final fun <get-vkCmdWriteTimestamp2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkCopyImageToImage
+        final fun <get-vkCopyImageToImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyImageToImageInfo>?, kotlin/Int>>>?
+    final val vkCopyImageToMemory
+        final fun <get-vkCopyImageToMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyImageToMemoryInfo>?, kotlin/Int>>>?
+    final val vkCopyMemoryToImage
+        final fun <get-vkCopyMemoryToImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyMemoryToImageInfo>?, kotlin/Int>>>?
+    final val vkCreateBuffer
+        final fun <get-vkCreateBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>>>?, kotlin/Int>>>?
+    final val vkCreateBufferView
+        final fun <get-vkCreateBufferView>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferViewCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkBufferView_T>>>?, kotlin/Int>>>?
+    final val vkCreateCommandPool
+        final fun <get-vkCreateCommandPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCommandPoolCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkCommandPool_T>>>?, kotlin/Int>>>?
+    final val vkCreateComputePipelines
+        final fun <get-vkCreateComputePipelines>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkComputePipelineCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPipeline_T>>>?, kotlin/Int>>>?
+    final val vkCreateDescriptorPool
+        final fun <get-vkCreateDescriptorPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorPoolCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorPool_T>>>?, kotlin/Int>>>?
+    final val vkCreateDescriptorSetLayout
+        final fun <get-vkCreateDescriptorSetLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorSetLayoutCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSetLayout_T>>>?, kotlin/Int>>>?
+    final val vkCreateDescriptorUpdateTemplate
+        final fun <get-vkCreateDescriptorUpdateTemplate>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorUpdateTemplateCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorUpdateTemplate_T>>>?, kotlin/Int>>>?
+    final val vkCreateEvent
+        final fun <get-vkCreateEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkEventCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>>>?, kotlin/Int>>>?
+    final val vkCreateFence
+        final fun <get-vkCreateFence>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkFenceCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>>>?, kotlin/Int>>>?
+    final val vkCreateFramebuffer
+        final fun <get-vkCreateFramebuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkFramebufferCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkFramebuffer_T>>>?, kotlin/Int>>>?
+    final val vkCreateGraphicsPipelines
+        final fun <get-vkCreateGraphicsPipelines>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkGraphicsPipelineCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPipeline_T>>>?, kotlin/Int>>>?
+    final val vkCreateImage
+        final fun <get-vkCreateImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>>>?, kotlin/Int>>>?
+    final val vkCreateImageView
+        final fun <get-vkCreateImageView>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageViewCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkImageView_T>>>?, kotlin/Int>>>?
+    final val vkCreatePipelineCache
+        final fun <get-vkCreatePipelineCache>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPipelineCacheCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>>>?, kotlin/Int>>>?
+    final val vkCreatePipelineLayout
+        final fun <get-vkCreatePipelineLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPipelineLayoutCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>>>?, kotlin/Int>>>?
+    final val vkCreatePrivateDataSlot
+        final fun <get-vkCreatePrivateDataSlot>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPrivateDataSlotCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPrivateDataSlot_T>>>?, kotlin/Int>>>?
+    final val vkCreateQueryPool
+        final fun <get-vkCreateQueryPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkQueryPoolCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>>>?, kotlin/Int>>>?
+    final val vkCreateRenderPass
+        final fun <get-vkCreateRenderPass>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderPassCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkRenderPass_T>>>?, kotlin/Int>>>?
+    final val vkCreateRenderPass2
+        final fun <get-vkCreateRenderPass2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderPassCreateInfo2>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkRenderPass_T>>>?, kotlin/Int>>>?
+    final val vkCreateSampler
+        final fun <get-vkCreateSampler>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSamplerCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkSampler_T>>>?, kotlin/Int>>>?
+    final val vkCreateSamplerYcbcrConversion
+        final fun <get-vkCreateSamplerYcbcrConversion>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSamplerYcbcrConversionCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkSamplerYcbcrConversion_T>>>?, kotlin/Int>>>?
+    final val vkCreateSemaphore
+        final fun <get-vkCreateSemaphore>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSemaphoreCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkSemaphore_T>>>?, kotlin/Int>>>?
+    final val vkCreateShaderModule
+        final fun <get-vkCreateShaderModule>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkShaderModuleCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkShaderModule_T>>>?, kotlin/Int>>>?
+    final val vkDestroyBuffer
+        final fun <get-vkDestroyBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyBufferView
+        final fun <get-vkDestroyBufferView>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBufferView_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyCommandPool
+        final fun <get-vkDestroyCommandPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkCommandPool_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyDescriptorPool
+        final fun <get-vkDestroyDescriptorPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorPool_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyDescriptorSetLayout
+        final fun <get-vkDestroyDescriptorSetLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSetLayout_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyDescriptorUpdateTemplate
+        final fun <get-vkDestroyDescriptorUpdateTemplate>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorUpdateTemplate_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyDevice
+        final fun <get-vkDestroyDevice>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyEvent
+        final fun <get-vkDestroyEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyFence
+        final fun <get-vkDestroyFence>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyFramebuffer
+        final fun <get-vkDestroyFramebuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkFramebuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyImage
+        final fun <get-vkDestroyImage>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyImageView
+        final fun <get-vkDestroyImageView>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImageView_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyPipeline
+        final fun <get-vkDestroyPipeline>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipeline_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyPipelineCache
+        final fun <get-vkDestroyPipelineCache>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyPipelineLayout
+        final fun <get-vkDestroyPipelineLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineLayout_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyPrivateDataSlot
+        final fun <get-vkDestroyPrivateDataSlot>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPrivateDataSlot_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyQueryPool
+        final fun <get-vkDestroyQueryPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyRenderPass
+        final fun <get-vkDestroyRenderPass>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkRenderPass_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroySampler
+        final fun <get-vkDestroySampler>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSampler_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroySamplerYcbcrConversion
+        final fun <get-vkDestroySamplerYcbcrConversion>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSamplerYcbcrConversion_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroySemaphore
+        final fun <get-vkDestroySemaphore>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSemaphore_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDestroyShaderModule
+        final fun <get-vkDestroyShaderModule>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkShaderModule_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkDeviceWaitIdle
+        final fun <get-vkDeviceWaitIdle>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/Int>>>?
+    final val vkEndCommandBuffer
+        final fun <get-vkEndCommandBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/Int>>>?
+    final val vkFlushMappedMemoryRanges
+        final fun <get-vkFlushMappedMemoryRanges>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMappedMemoryRange>?, kotlin/Int>>>?
+    final val vkFreeCommandBuffers
+        final fun <get-vkFreeCommandBuffers>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkCommandPool_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>>>?, kotlin/Unit>>>?
+    final val vkFreeDescriptorSets
+        final fun <get-vkFreeDescriptorSets>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorPool_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSet_T>>>?, kotlin/Int>>>?
+    final val vkFreeMemory
+        final fun <get-vkFreeMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkGetBufferDeviceAddress
+        final fun <get-vkGetBufferDeviceAddress>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferDeviceAddressInfo>?, kotlin/ULong>>>?
+    final val vkGetBufferMemoryRequirements
+        final fun <get-vkGetBufferMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements>?, kotlin/Unit>>>?
+    final val vkGetBufferMemoryRequirements2
+        final fun <get-vkGetBufferMemoryRequirements2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferMemoryRequirementsInfo2>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetBufferOpaqueCaptureAddress
+        final fun <get-vkGetBufferOpaqueCaptureAddress>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBufferDeviceAddressInfo>?, kotlin/ULong>>>?
+    final val vkGetDescriptorSetLayoutSupport
+        final fun <get-vkGetDescriptorSetLayoutSupport>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorSetLayoutCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDescriptorSetLayoutSupport>?, kotlin/Unit>>>?
+    final val vkGetDeviceBufferMemoryRequirements
+        final fun <get-vkGetDeviceBufferMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceBufferMemoryRequirements>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetDeviceGroupPeerMemoryFeatures
+        final fun <get-vkGetDeviceGroupPeerMemoryFeatures>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Unit>>>?
+    final val vkGetDeviceImageMemoryRequirements
+        final fun <get-vkGetDeviceImageMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceImageMemoryRequirements>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetDeviceImageSparseMemoryRequirements
+        final fun <get-vkGetDeviceImageSparseMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceImageMemoryRequirements>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSparseImageMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetDeviceImageSubresourceLayout
+        final fun <get-vkGetDeviceImageSubresourceLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceImageSubresourceInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubresourceLayout2>?, kotlin/Unit>>>?
+    final val vkGetDeviceMemoryCommitment
+        final fun <get-vkGetDeviceMemoryCommitment>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlin/Unit>>>?
+    final val vkGetDeviceMemoryOpaqueCaptureAddress
+        final fun <get-vkGetDeviceMemoryOpaqueCaptureAddress>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceMemoryOpaqueCaptureAddressInfo>?, kotlin/ULong>>>?
+    final val vkGetDeviceQueue
+        final fun <get-vkGetDeviceQueue>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>>>?, kotlin/Unit>>>?
+    final val vkGetDeviceQueue2
+        final fun <get-vkGetDeviceQueue2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceQueueInfo2>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>>>?, kotlin/Unit>>>?
+    final val vkGetEventStatus
+        final fun <get-vkGetEventStatus>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/Int>>>?
+    final val vkGetFenceStatus
+        final fun <get-vkGetFenceStatus>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlin/Int>>>?
+    final val vkGetImageMemoryRequirements
+        final fun <get-vkGetImageMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements>?, kotlin/Unit>>>?
+    final val vkGetImageMemoryRequirements2
+        final fun <get-vkGetImageMemoryRequirements2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageMemoryRequirementsInfo2>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetImageSparseMemoryRequirements
+        final fun <get-vkGetImageSparseMemoryRequirements>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSparseImageMemoryRequirements>?, kotlin/Unit>>>?
+    final val vkGetImageSparseMemoryRequirements2
+        final fun <get-vkGetImageSparseMemoryRequirements2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSparseMemoryRequirementsInfo2>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSparseImageMemoryRequirements2>?, kotlin/Unit>>>?
+    final val vkGetImageSubresourceLayout
+        final fun <get-vkGetImageSubresourceLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSubresource>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubresourceLayout>?, kotlin/Unit>>>?
+    final val vkGetImageSubresourceLayout2
+        final fun <get-vkGetImageSubresourceLayout2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSubresource2>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubresourceLayout2>?, kotlin/Unit>>>?
+    final val vkGetPipelineCacheData
+        final fun <get-vkGetPipelineCacheData>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/Int>>>?
+    final val vkGetPrivateData
+        final fun <get-vkGetPrivateData>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkPrivateDataSlot_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlin/Unit>>>?
+    final val vkGetQueryPoolResults
+        final fun <get-vkGetQueryPoolResults>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function8<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/UInt, kotlin/ULong, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/ULong, kotlin/UInt, kotlin/Int>>>?
+    final val vkGetRenderAreaGranularity
+        final fun <get-vkGetRenderAreaGranularity>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkRenderPass_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExtent2D>?, kotlin/Unit>>>?
+    final val vkGetRenderingAreaGranularity
+        final fun <get-vkGetRenderingAreaGranularity>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRenderingAreaInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExtent2D>?, kotlin/Unit>>>?
+    final val vkGetSemaphoreCounterValue
+        final fun <get-vkGetSemaphoreCounterValue>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSemaphore_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ULongVarOf<kotlin/ULong>>?, kotlin/Int>>>?
+    final val vkInvalidateMappedMemoryRanges
+        final fun <get-vkInvalidateMappedMemoryRanges>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMappedMemoryRange>?, kotlin/Int>>>?
+    final val vkMapMemory
+        final fun <get-vkMapMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlin/ULong, kotlin/ULong, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>>>?, kotlin/Int>>>?
+    final val vkMapMemory2
+        final fun <get-vkMapMemory2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryMapInfo>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>>>?, kotlin/Int>>>?
+    final val vkMergePipelineCaches
+        final fun <get-vkMergePipelineCaches>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPipelineCache_T>>>?, kotlin/Int>>>?
+    final val vkQueueBindSparse
+        final fun <get-vkQueueBindSparse>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBindSparseInfo>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlin/Int>>>?
+    final val vkQueueSubmit
+        final fun <get-vkQueueSubmit>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubmitInfo>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlin/Int>>>?
+    final val vkQueueSubmit2
+        final fun <get-vkQueueSubmit2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSubmitInfo2>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlin/Int>>>?
+    final val vkQueueWaitIdle
+        final fun <get-vkQueueWaitIdle>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>?, kotlin/Int>>>?
+    final val vkResetCommandBuffer
+        final fun <get-vkResetCommandBuffer>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkCommandBuffer_T>?, kotlin/UInt, kotlin/Int>>>?
+    final val vkResetCommandPool
+        final fun <get-vkResetCommandPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkCommandPool_T>?, kotlin/UInt, kotlin/Int>>>?
+    final val vkResetDescriptorPool
+        final fun <get-vkResetDescriptorPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorPool_T>?, kotlin/UInt, kotlin/Int>>>?
+    final val vkResetEvent
+        final fun <get-vkResetEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/Int>>>?
+    final val vkResetFences
+        final fun <get-vkResetFences>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>>>?, kotlin/Int>>>?
+    final val vkResetQueryPool
+        final fun <get-vkResetQueryPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkQueryPool_T>?, kotlin/UInt, kotlin/UInt, kotlin/Unit>>>?
+    final val vkSetEvent
+        final fun <get-vkSetEvent>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkEvent_T>?, kotlin/Int>>>?
+    final val vkSetPrivateData
+        final fun <get-vkSetPrivateData>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkPrivateDataSlot_T>?, kotlin/ULong, kotlin/Int>>>?
+    final val vkSignalSemaphore
+        final fun <get-vkSignalSemaphore>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSemaphoreSignalInfo>?, kotlin/Int>>>?
+    final val vkTransitionImageLayout
+        final fun <get-vkTransitionImageLayout>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkHostImageLayoutTransitionInfo>?, kotlin/Int>>>?
+    final val vkTrimCommandPool
+        final fun <get-vkTrimCommandPool>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkCommandPool_T>?, kotlin/UInt, kotlin/Unit>>>?
+    final val vkUnmapMemory
+        final fun <get-vkUnmapMemory>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDeviceMemory_T>?, kotlin/Unit>>>?
+    final val vkUnmapMemory2
+        final fun <get-vkUnmapMemory2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkMemoryUnmapInfo>?, kotlin/Int>>>?
+    final val vkUpdateDescriptorSetWithTemplate
+        final fun <get-vkUpdateDescriptorSetWithTemplate>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorSet_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkDescriptorUpdateTemplate_T>?, kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>?, kotlin/Unit>>>?
+    final val vkUpdateDescriptorSets
+        final fun <get-vkUpdateDescriptorSets>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkWriteDescriptorSet>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkCopyDescriptorSet>?, kotlin/Unit>>>?
+    final val vkWaitForFences
+        final fun <get-vkWaitForFences>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function5<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>>>?, kotlin/UInt, kotlin/ULong, kotlin/Int>>>?
+    final val vkWaitSemaphores
+        final fun <get-vkWaitSemaphores>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSemaphoreWaitInfo>?, kotlin/ULong, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource {
+    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<kotlin/String, kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?>)
+    final fun find(kotlin/String): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?
+    final fun notAvailable(kotlin/String): kotlin/Nothing
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant {
+    final val name
+        final fun <get-name>(): kotlin/String
+    final val requirements
+        final fun <get-requirements>(): kotlin/Array<out kotlin/String>
+    constructor <init>(kotlin/String, kotlin/Array<out kotlin/String>...)
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanGlobalFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkCreateInstance
+        final fun <get-vkCreateInstance>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkInstanceCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>>>?, kotlin/Int>>>?
+    final val vkEnumerateInstanceExtensionProperties
+        final fun <get-vkEnumerateInstanceExtensionProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<kotlinx.cinterop/ByteVarOf<kotlin/Byte>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExtensionProperties>?, kotlin/Int>>>?
+    final val vkEnumerateInstanceLayerProperties
+        final fun <get-vkEnumerateInstanceLayerProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkLayerProperties>?, kotlin/Int>>>?
+    final val vkEnumerateInstanceVersion
+        final fun <get-vkEnumerateInstanceVersion>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function1<kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanInstanceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkDestroyInstance
+        final fun <get-vkDestroyInstance>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkEnumeratePhysicalDeviceGroups
+        final fun <get-vkEnumeratePhysicalDeviceGroups>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceGroupProperties>?, kotlin/Int>>>?
+    final val vkEnumeratePhysicalDevices
+        final fun <get-vkEnumeratePhysicalDevices>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>>>?, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanPhysicalDeviceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkCreateDevice
+        final fun <get-vkCreateDevice>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceCreateInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>>>?, kotlin/Int>>>?
+    final val vkEnumerateDeviceExtensionProperties
+        final fun <get-vkEnumerateDeviceExtensionProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ByteVarOf<kotlin/Byte>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExtensionProperties>?, kotlin/Int>>>?
+    final val vkEnumerateDeviceLayerProperties
+        final fun <get-vkEnumerateDeviceLayerProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkLayerProperties>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceExternalBufferProperties
+        final fun <get-vkGetPhysicalDeviceExternalBufferProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceExternalBufferInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExternalBufferProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceExternalFenceProperties
+        final fun <get-vkGetPhysicalDeviceExternalFenceProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceExternalFenceInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExternalFenceProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceExternalSemaphoreProperties
+        final fun <get-vkGetPhysicalDeviceExternalSemaphoreProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceExternalSemaphoreInfo>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkExternalSemaphoreProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceFeatures
+        final fun <get-vkGetPhysicalDeviceFeatures>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceFeatures>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceFeatures2
+        final fun <get-vkGetPhysicalDeviceFeatures2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceFeatures2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceFormatProperties
+        final fun <get-vkGetPhysicalDeviceFormatProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkFormatProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceFormatProperties2
+        final fun <get-vkGetPhysicalDeviceFormatProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkFormatProperties2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceImageFormatProperties
+        final fun <get-vkGetPhysicalDeviceImageFormatProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function7<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageFormatProperties>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceImageFormatProperties2
+        final fun <get-vkGetPhysicalDeviceImageFormatProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceImageFormatInfo2>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkImageFormatProperties2>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceMemoryProperties
+        final fun <get-vkGetPhysicalDeviceMemoryProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceMemoryProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceMemoryProperties2
+        final fun <get-vkGetPhysicalDeviceMemoryProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceMemoryProperties2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceProperties
+        final fun <get-vkGetPhysicalDeviceProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceProperties2
+        final fun <get-vkGetPhysicalDeviceProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceProperties2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceQueueFamilyProperties
+        final fun <get-vkGetPhysicalDeviceQueueFamilyProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkQueueFamilyProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceQueueFamilyProperties2
+        final fun <get-vkGetPhysicalDeviceQueueFamilyProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkQueueFamilyProperties2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceSparseImageFormatProperties
+        final fun <get-vkGetPhysicalDeviceSparseImageFormatProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function8<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlin/UInt, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSparseImageFormatProperties>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceSparseImageFormatProperties2
+        final fun <get-vkGetPhysicalDeviceSparseImageFormatProperties2>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceSparseImageFormatInfo2>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSparseImageFormatProperties2>?, kotlin/Unit>>>?
+    final val vkGetPhysicalDeviceToolProperties
+        final fun <get-vkGetPhysicalDeviceToolProperties>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPhysicalDeviceToolProperties>?, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+}
 final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanBufferHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
     final val nativePointer
         final fun <get-nativePointer>(): kotlinx.cinterop/CPointer<cnames.structs/VkBuffer_T>
@@ -3733,6 +4236,10 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDe
     final fun toString(): kotlin/String
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
+    final val enabledExtensions
+        final fun <get-enabledExtensions>(): kotlin.collections/Set<kotlin/String>
+    final val functions
+        final fun <get-functions>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanDeviceFunctions
     final val nativePointer
         final fun <get-nativePointer>(): kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>
     final val objectHandle
@@ -3741,9 +4248,10 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHa
         final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
     final val physicalDevice
         final fun <get-physicalDevice>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle
-    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle)
+    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, kotlin.collections/Collection<kotlin/String>)
     final fun equals(kotlin/Any?): kotlin/Boolean
     final fun hashCode(): kotlin/Int
+    final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
 }
 final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceMemoryHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
@@ -3819,15 +4327,24 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanIm
     final fun toString(): kotlin/String
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
+    final val apiVersion
+        final fun <get-apiVersion>(): io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion
+    final val enabledExtensions
+        final fun <get-enabledExtensions>(): kotlin.collections/Set<kotlin/String>
+    final val functions
+        final fun <get-functions>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanInstanceFunctions
+    final val loader
+        final fun <get-loader>(): io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoader
     final val nativePointer
         final fun <get-nativePointer>(): kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>
     final val objectHandle
         final fun <get-objectHandle>(): kotlin/ULong
     final val objectType
         final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
-    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>)
+    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>, io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoader, io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion, kotlin.collections/Collection<kotlin/String>)
     final fun equals(kotlin/Any?): kotlin/Boolean
     final fun hashCode(): kotlin/Int
+    final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
 }
 abstract interface io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
@@ -3837,6 +4354,10 @@ abstract interface io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanO
         abstract fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
+    final val apiVersion
+        final fun <get-apiVersion>(): io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion
+    final val functions
+        final fun <get-functions>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanPhysicalDeviceFunctions
     final val instance
         final fun <get-instance>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle
     final val nativePointer
@@ -3848,6 +4369,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysical
     constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle)
     final fun equals(kotlin/Any?): kotlin/Boolean
     final fun hashCode(): kotlin/Int
+    final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
 }
 final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPipelineCacheHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
@@ -4046,6 +4568,18 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSu
             final fun <get-External>(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     }
 }
+final class io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoader {
+    final val functions
+        final fun <get-functions>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanGlobalFunctions
+    final val vkGetInstanceProcAddr
+        final fun <get-vkGetInstanceProcAddr>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ByteVarOf<kotlin/Byte>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?>>>
+    constructor <init>(kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/ByteVarOf<kotlin/Byte>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?>>>)
+    final fun supportsFunction(kotlin/String): kotlin/Boolean
+    final object Companion {
+        final fun open(): io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoader
+    }
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoaderNotFoundException : kotlin/RuntimeException
 final class io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer : kotlinx.cinterop/NativePlacement {
     final val heapAllocationCount
         final fun <get-heapAllocationCount>(): kotlin/Int

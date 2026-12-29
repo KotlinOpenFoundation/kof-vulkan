@@ -4246,6 +4246,246 @@ struct VkWriteDescriptorSetInlineUniformBlock: VK_STRUCTURE_TYPE_WRITE_DESCRIPTO
   @VulkanModuleApi writeChainElement
   @VulkanModuleApi writeTo
 
+functions in VulkanGlobalFunctions
+  vkCreateInstance: VK_VERSION_1_0
+  vkEnumerateInstanceExtensionProperties: VK_VERSION_1_0
+  vkEnumerateInstanceLayerProperties: VK_VERSION_1_0
+  vkEnumerateInstanceVersion: VK_VERSION_1_1
+
+functions in VulkanInstanceFunctions
+  vkDestroyInstance: VK_VERSION_1_0
+  vkEnumeratePhysicalDeviceGroups: VK_VERSION_1_1 or vkEnumeratePhysicalDeviceGroupsKHR with VK_KHR_device_group_creation
+  vkEnumeratePhysicalDevices: VK_VERSION_1_0
+
+functions in VulkanPhysicalDeviceFunctions
+  vkCreateDevice: VK_VERSION_1_0
+  vkEnumerateDeviceExtensionProperties: VK_VERSION_1_0
+  vkEnumerateDeviceLayerProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceExternalBufferProperties: VK_VERSION_1_1 or vkGetPhysicalDeviceExternalBufferPropertiesKHR with VK_KHR_external_memory_capabilities
+  vkGetPhysicalDeviceExternalFenceProperties: VK_VERSION_1_1 or vkGetPhysicalDeviceExternalFencePropertiesKHR with VK_KHR_external_fence_capabilities
+  vkGetPhysicalDeviceExternalSemaphoreProperties: VK_VERSION_1_1 or vkGetPhysicalDeviceExternalSemaphorePropertiesKHR with VK_KHR_external_semaphore_capabilities
+  vkGetPhysicalDeviceFeatures: VK_VERSION_1_0
+  vkGetPhysicalDeviceFeatures2: VK_VERSION_1_1 or vkGetPhysicalDeviceFeatures2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceFormatProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceFormatProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceFormatProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceImageFormatProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceImageFormatProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceImageFormatProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceMemoryProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceMemoryProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceMemoryProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceQueueFamilyProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceQueueFamilyProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceQueueFamilyProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceSparseImageFormatProperties: VK_VERSION_1_0
+  vkGetPhysicalDeviceSparseImageFormatProperties2: VK_VERSION_1_1 or vkGetPhysicalDeviceSparseImageFormatProperties2KHR with VK_KHR_get_physical_device_properties2
+  vkGetPhysicalDeviceToolProperties: VK_VERSION_1_3 or vkGetPhysicalDeviceToolPropertiesEXT with VK_EXT_tooling_info
+
+functions in VulkanDeviceFunctions
+  vkAllocateCommandBuffers: VK_VERSION_1_0
+  vkAllocateDescriptorSets: VK_VERSION_1_0
+  vkAllocateMemory: VK_VERSION_1_0
+  vkBeginCommandBuffer: VK_VERSION_1_0
+  vkBindBufferMemory: VK_VERSION_1_0
+  vkBindBufferMemory2: VK_VERSION_1_1 or vkBindBufferMemory2KHR with VK_KHR_bind_memory2
+  vkBindImageMemory: VK_VERSION_1_0
+  vkBindImageMemory2: VK_VERSION_1_1 or vkBindImageMemory2KHR with VK_KHR_bind_memory2
+  vkCmdBeginQuery: VK_VERSION_1_0
+  vkCmdBeginRenderPass: VK_VERSION_1_0
+  vkCmdBeginRenderPass2: VK_VERSION_1_2 or vkCmdBeginRenderPass2KHR with VK_KHR_create_renderpass2
+  vkCmdBeginRendering: VK_VERSION_1_3 or vkCmdBeginRenderingKHR with VK_KHR_dynamic_rendering
+  vkCmdBindDescriptorSets: VK_VERSION_1_0
+  vkCmdBindDescriptorSets2: VK_VERSION_1_4 or vkCmdBindDescriptorSets2KHR with VK_KHR_maintenance6
+  vkCmdBindIndexBuffer: VK_VERSION_1_0
+  vkCmdBindIndexBuffer2: VK_VERSION_1_4 or vkCmdBindIndexBuffer2KHR with VK_KHR_maintenance5
+  vkCmdBindPipeline: VK_VERSION_1_0
+  vkCmdBindVertexBuffers: VK_VERSION_1_0
+  vkCmdBindVertexBuffers2: VK_VERSION_1_3 or vkCmdBindVertexBuffers2EXT with VK_EXT_extended_dynamic_state or vkCmdBindVertexBuffers2EXT with VK_EXT_shader_object
+  vkCmdBlitImage: VK_VERSION_1_0
+  vkCmdBlitImage2: VK_VERSION_1_3 or vkCmdBlitImage2KHR with VK_KHR_copy_commands2
+  vkCmdClearAttachments: VK_VERSION_1_0
+  vkCmdClearColorImage: VK_VERSION_1_0
+  vkCmdClearDepthStencilImage: VK_VERSION_1_0
+  vkCmdCopyBuffer: VK_VERSION_1_0
+  vkCmdCopyBuffer2: VK_VERSION_1_3 or vkCmdCopyBuffer2KHR with VK_KHR_copy_commands2
+  vkCmdCopyBufferToImage: VK_VERSION_1_0
+  vkCmdCopyBufferToImage2: VK_VERSION_1_3 or vkCmdCopyBufferToImage2KHR with VK_KHR_copy_commands2
+  vkCmdCopyImage: VK_VERSION_1_0
+  vkCmdCopyImage2: VK_VERSION_1_3 or vkCmdCopyImage2KHR with VK_KHR_copy_commands2
+  vkCmdCopyImageToBuffer: VK_VERSION_1_0
+  vkCmdCopyImageToBuffer2: VK_VERSION_1_3 or vkCmdCopyImageToBuffer2KHR with VK_KHR_copy_commands2
+  vkCmdCopyQueryPoolResults: VK_VERSION_1_0
+  vkCmdDispatch: VK_VERSION_1_0
+  vkCmdDispatchBase: VK_VERSION_1_1 or vkCmdDispatchBaseKHR with VK_KHR_device_group
+  vkCmdDispatchIndirect: VK_VERSION_1_0
+  vkCmdDraw: VK_VERSION_1_0
+  vkCmdDrawIndexed: VK_VERSION_1_0
+  vkCmdDrawIndexedIndirect: VK_VERSION_1_0
+  vkCmdDrawIndexedIndirectCount: VK_VERSION_1_2 or vkCmdDrawIndexedIndirectCountKHR with VK_KHR_draw_indirect_count or vkCmdDrawIndexedIndirectCountAMD with VK_AMD_draw_indirect_count
+  vkCmdDrawIndirect: VK_VERSION_1_0
+  vkCmdDrawIndirectCount: VK_VERSION_1_2 or vkCmdDrawIndirectCountKHR with VK_KHR_draw_indirect_count or vkCmdDrawIndirectCountAMD with VK_AMD_draw_indirect_count
+  vkCmdEndQuery: VK_VERSION_1_0
+  vkCmdEndRenderPass: VK_VERSION_1_0
+  vkCmdEndRenderPass2: VK_VERSION_1_2 or vkCmdEndRenderPass2KHR with VK_KHR_create_renderpass2
+  vkCmdEndRendering: VK_VERSION_1_3 or vkCmdEndRenderingKHR with VK_KHR_dynamic_rendering
+  vkCmdExecuteCommands: VK_VERSION_1_0
+  vkCmdFillBuffer: VK_VERSION_1_0
+  vkCmdNextSubpass: VK_VERSION_1_0
+  vkCmdNextSubpass2: VK_VERSION_1_2 or vkCmdNextSubpass2KHR with VK_KHR_create_renderpass2
+  vkCmdPipelineBarrier: VK_VERSION_1_0
+  vkCmdPipelineBarrier2: VK_VERSION_1_3 or vkCmdPipelineBarrier2KHR with VK_KHR_synchronization2
+  vkCmdPushConstants: VK_VERSION_1_0
+  vkCmdPushConstants2: VK_VERSION_1_4 or vkCmdPushConstants2KHR with VK_KHR_maintenance6
+  vkCmdPushDescriptorSet: VK_VERSION_1_4 or vkCmdPushDescriptorSetKHR with VK_KHR_push_descriptor
+  vkCmdPushDescriptorSet2: VK_VERSION_1_4 or vkCmdPushDescriptorSet2KHR with VK_KHR_maintenance6 + VK_KHR_push_descriptor
+  vkCmdPushDescriptorSetWithTemplate: VK_VERSION_1_4 or vkCmdPushDescriptorSetWithTemplateKHR with VK_KHR_push_descriptor + VK_VERSION_1_1 or vkCmdPushDescriptorSetWithTemplateKHR with VK_KHR_push_descriptor + VK_KHR_descriptor_update_template
+  vkCmdPushDescriptorSetWithTemplate2: VK_VERSION_1_4 or vkCmdPushDescriptorSetWithTemplate2KHR with VK_KHR_maintenance6 + VK_KHR_push_descriptor
+  vkCmdResetEvent: VK_VERSION_1_0
+  vkCmdResetEvent2: VK_VERSION_1_3 or vkCmdResetEvent2KHR with VK_KHR_synchronization2
+  vkCmdResetQueryPool: VK_VERSION_1_0
+  vkCmdResolveImage: VK_VERSION_1_0
+  vkCmdResolveImage2: VK_VERSION_1_3 or vkCmdResolveImage2KHR with VK_KHR_copy_commands2
+  vkCmdSetBlendConstants: VK_VERSION_1_0
+  vkCmdSetCullMode: VK_VERSION_1_3 or vkCmdSetCullModeEXT with VK_EXT_extended_dynamic_state or vkCmdSetCullModeEXT with VK_EXT_shader_object
+  vkCmdSetDepthBias: VK_VERSION_1_0
+  vkCmdSetDepthBiasEnable: VK_VERSION_1_3 or vkCmdSetDepthBiasEnableEXT with VK_EXT_extended_dynamic_state2 or vkCmdSetDepthBiasEnableEXT with VK_EXT_shader_object
+  vkCmdSetDepthBounds: VK_VERSION_1_0
+  vkCmdSetDepthBoundsTestEnable: VK_VERSION_1_3 or vkCmdSetDepthBoundsTestEnableEXT with VK_EXT_extended_dynamic_state or vkCmdSetDepthBoundsTestEnableEXT with VK_EXT_shader_object
+  vkCmdSetDepthCompareOp: VK_VERSION_1_3 or vkCmdSetDepthCompareOpEXT with VK_EXT_extended_dynamic_state or vkCmdSetDepthCompareOpEXT with VK_EXT_shader_object
+  vkCmdSetDepthTestEnable: VK_VERSION_1_3 or vkCmdSetDepthTestEnableEXT with VK_EXT_extended_dynamic_state or vkCmdSetDepthTestEnableEXT with VK_EXT_shader_object
+  vkCmdSetDepthWriteEnable: VK_VERSION_1_3 or vkCmdSetDepthWriteEnableEXT with VK_EXT_extended_dynamic_state or vkCmdSetDepthWriteEnableEXT with VK_EXT_shader_object
+  vkCmdSetDeviceMask: VK_VERSION_1_1 or vkCmdSetDeviceMaskKHR with VK_KHR_device_group
+  vkCmdSetEvent: VK_VERSION_1_0
+  vkCmdSetEvent2: VK_VERSION_1_3 or vkCmdSetEvent2KHR with VK_KHR_synchronization2
+  vkCmdSetFrontFace: VK_VERSION_1_3 or vkCmdSetFrontFaceEXT with VK_EXT_extended_dynamic_state or vkCmdSetFrontFaceEXT with VK_EXT_shader_object
+  vkCmdSetLineStipple: VK_VERSION_1_4 or vkCmdSetLineStippleKHR with VK_KHR_line_rasterization or vkCmdSetLineStippleEXT with VK_EXT_line_rasterization
+  vkCmdSetLineWidth: VK_VERSION_1_0
+  vkCmdSetPrimitiveRestartEnable: VK_VERSION_1_3 or vkCmdSetPrimitiveRestartEnableEXT with VK_EXT_extended_dynamic_state2 or vkCmdSetPrimitiveRestartEnableEXT with VK_EXT_shader_object
+  vkCmdSetPrimitiveTopology: VK_VERSION_1_3 or vkCmdSetPrimitiveTopologyEXT with VK_EXT_extended_dynamic_state or vkCmdSetPrimitiveTopologyEXT with VK_EXT_shader_object
+  vkCmdSetRasterizerDiscardEnable: VK_VERSION_1_3 or vkCmdSetRasterizerDiscardEnableEXT with VK_EXT_extended_dynamic_state2 or vkCmdSetRasterizerDiscardEnableEXT with VK_EXT_shader_object
+  vkCmdSetRenderingAttachmentLocations: VK_VERSION_1_4 or vkCmdSetRenderingAttachmentLocationsKHR with VK_KHR_dynamic_rendering_local_read
+  vkCmdSetRenderingInputAttachmentIndices: VK_VERSION_1_4 or vkCmdSetRenderingInputAttachmentIndicesKHR with VK_KHR_dynamic_rendering_local_read
+  vkCmdSetScissor: VK_VERSION_1_0
+  vkCmdSetScissorWithCount: VK_VERSION_1_3 or vkCmdSetScissorWithCountEXT with VK_EXT_extended_dynamic_state or vkCmdSetScissorWithCountEXT with VK_EXT_shader_object
+  vkCmdSetStencilCompareMask: VK_VERSION_1_0
+  vkCmdSetStencilOp: VK_VERSION_1_3 or vkCmdSetStencilOpEXT with VK_EXT_extended_dynamic_state or vkCmdSetStencilOpEXT with VK_EXT_shader_object
+  vkCmdSetStencilReference: VK_VERSION_1_0
+  vkCmdSetStencilTestEnable: VK_VERSION_1_3 or vkCmdSetStencilTestEnableEXT with VK_EXT_extended_dynamic_state or vkCmdSetStencilTestEnableEXT with VK_EXT_shader_object
+  vkCmdSetStencilWriteMask: VK_VERSION_1_0
+  vkCmdSetViewport: VK_VERSION_1_0
+  vkCmdSetViewportWithCount: VK_VERSION_1_3 or vkCmdSetViewportWithCountEXT with VK_EXT_extended_dynamic_state or vkCmdSetViewportWithCountEXT with VK_EXT_shader_object
+  vkCmdUpdateBuffer: VK_VERSION_1_0
+  vkCmdWaitEvents: VK_VERSION_1_0
+  vkCmdWaitEvents2: VK_VERSION_1_3 or vkCmdWaitEvents2KHR with VK_KHR_synchronization2
+  vkCmdWriteTimestamp: VK_VERSION_1_0
+  vkCmdWriteTimestamp2: VK_VERSION_1_3 or vkCmdWriteTimestamp2KHR with VK_KHR_synchronization2
+  vkCopyImageToImage: VK_VERSION_1_4 or vkCopyImageToImageEXT with VK_EXT_host_image_copy
+  vkCopyImageToMemory: VK_VERSION_1_4 or vkCopyImageToMemoryEXT with VK_EXT_host_image_copy
+  vkCopyMemoryToImage: VK_VERSION_1_4 or vkCopyMemoryToImageEXT with VK_EXT_host_image_copy
+  vkCreateBuffer: VK_VERSION_1_0
+  vkCreateBufferView: VK_VERSION_1_0
+  vkCreateCommandPool: VK_VERSION_1_0
+  vkCreateComputePipelines: VK_VERSION_1_0
+  vkCreateDescriptorPool: VK_VERSION_1_0
+  vkCreateDescriptorSetLayout: VK_VERSION_1_0
+  vkCreateDescriptorUpdateTemplate: VK_VERSION_1_1 or vkCreateDescriptorUpdateTemplateKHR with VK_KHR_descriptor_update_template
+  vkCreateEvent: VK_VERSION_1_0
+  vkCreateFence: VK_VERSION_1_0
+  vkCreateFramebuffer: VK_VERSION_1_0
+  vkCreateGraphicsPipelines: VK_VERSION_1_0
+  vkCreateImage: VK_VERSION_1_0
+  vkCreateImageView: VK_VERSION_1_0
+  vkCreatePipelineCache: VK_VERSION_1_0
+  vkCreatePipelineLayout: VK_VERSION_1_0
+  vkCreatePrivateDataSlot: VK_VERSION_1_3 or vkCreatePrivateDataSlotEXT with VK_EXT_private_data
+  vkCreateQueryPool: VK_VERSION_1_0
+  vkCreateRenderPass: VK_VERSION_1_0
+  vkCreateRenderPass2: VK_VERSION_1_2 or vkCreateRenderPass2KHR with VK_KHR_create_renderpass2
+  vkCreateSampler: VK_VERSION_1_0
+  vkCreateSamplerYcbcrConversion: VK_VERSION_1_1 or vkCreateSamplerYcbcrConversionKHR with VK_KHR_sampler_ycbcr_conversion
+  vkCreateSemaphore: VK_VERSION_1_0
+  vkCreateShaderModule: VK_VERSION_1_0
+  vkDestroyBuffer: VK_VERSION_1_0
+  vkDestroyBufferView: VK_VERSION_1_0
+  vkDestroyCommandPool: VK_VERSION_1_0
+  vkDestroyDescriptorPool: VK_VERSION_1_0
+  vkDestroyDescriptorSetLayout: VK_VERSION_1_0
+  vkDestroyDescriptorUpdateTemplate: VK_VERSION_1_1 or vkDestroyDescriptorUpdateTemplateKHR with VK_KHR_descriptor_update_template
+  vkDestroyDevice: VK_VERSION_1_0
+  vkDestroyEvent: VK_VERSION_1_0
+  vkDestroyFence: VK_VERSION_1_0
+  vkDestroyFramebuffer: VK_VERSION_1_0
+  vkDestroyImage: VK_VERSION_1_0
+  vkDestroyImageView: VK_VERSION_1_0
+  vkDestroyPipeline: VK_VERSION_1_0
+  vkDestroyPipelineCache: VK_VERSION_1_0
+  vkDestroyPipelineLayout: VK_VERSION_1_0
+  vkDestroyPrivateDataSlot: VK_VERSION_1_3 or vkDestroyPrivateDataSlotEXT with VK_EXT_private_data
+  vkDestroyQueryPool: VK_VERSION_1_0
+  vkDestroyRenderPass: VK_VERSION_1_0
+  vkDestroySampler: VK_VERSION_1_0
+  vkDestroySamplerYcbcrConversion: VK_VERSION_1_1 or vkDestroySamplerYcbcrConversionKHR with VK_KHR_sampler_ycbcr_conversion
+  vkDestroySemaphore: VK_VERSION_1_0
+  vkDestroyShaderModule: VK_VERSION_1_0
+  vkDeviceWaitIdle: VK_VERSION_1_0
+  vkEndCommandBuffer: VK_VERSION_1_0
+  vkFlushMappedMemoryRanges: VK_VERSION_1_0
+  vkFreeCommandBuffers: VK_VERSION_1_0
+  vkFreeDescriptorSets: VK_VERSION_1_0
+  vkFreeMemory: VK_VERSION_1_0
+  vkGetBufferDeviceAddress: VK_VERSION_1_2 or vkGetBufferDeviceAddressKHR with VK_KHR_buffer_device_address or vkGetBufferDeviceAddressEXT with VK_EXT_buffer_device_address
+  vkGetBufferMemoryRequirements: VK_VERSION_1_0
+  vkGetBufferMemoryRequirements2: VK_VERSION_1_1 or vkGetBufferMemoryRequirements2KHR with VK_KHR_get_memory_requirements2
+  vkGetBufferOpaqueCaptureAddress: VK_VERSION_1_2 or vkGetBufferOpaqueCaptureAddressKHR with VK_KHR_buffer_device_address
+  vkGetDescriptorSetLayoutSupport: VK_VERSION_1_1 or vkGetDescriptorSetLayoutSupportKHR with VK_KHR_maintenance3
+  vkGetDeviceBufferMemoryRequirements: VK_VERSION_1_3 or vkGetDeviceBufferMemoryRequirementsKHR with VK_KHR_maintenance4
+  vkGetDeviceGroupPeerMemoryFeatures: VK_VERSION_1_1 or vkGetDeviceGroupPeerMemoryFeaturesKHR with VK_KHR_device_group
+  vkGetDeviceImageMemoryRequirements: VK_VERSION_1_3 or vkGetDeviceImageMemoryRequirementsKHR with VK_KHR_maintenance4
+  vkGetDeviceImageSparseMemoryRequirements: VK_VERSION_1_3 or vkGetDeviceImageSparseMemoryRequirementsKHR with VK_KHR_maintenance4
+  vkGetDeviceImageSubresourceLayout: VK_VERSION_1_4 or vkGetDeviceImageSubresourceLayoutKHR with VK_KHR_maintenance5
+  vkGetDeviceMemoryCommitment: VK_VERSION_1_0
+  vkGetDeviceMemoryOpaqueCaptureAddress: VK_VERSION_1_2 or vkGetDeviceMemoryOpaqueCaptureAddressKHR with VK_KHR_buffer_device_address
+  vkGetDeviceQueue: VK_VERSION_1_0
+  vkGetDeviceQueue2: VK_VERSION_1_1
+  vkGetEventStatus: VK_VERSION_1_0
+  vkGetFenceStatus: VK_VERSION_1_0
+  vkGetImageMemoryRequirements: VK_VERSION_1_0
+  vkGetImageMemoryRequirements2: VK_VERSION_1_1 or vkGetImageMemoryRequirements2KHR with VK_KHR_get_memory_requirements2
+  vkGetImageSparseMemoryRequirements: VK_VERSION_1_0
+  vkGetImageSparseMemoryRequirements2: VK_VERSION_1_1 or vkGetImageSparseMemoryRequirements2KHR with VK_KHR_get_memory_requirements2
+  vkGetImageSubresourceLayout: VK_VERSION_1_0
+  vkGetImageSubresourceLayout2: VK_VERSION_1_4 or vkGetImageSubresourceLayout2KHR with VK_KHR_maintenance5 or vkGetImageSubresourceLayout2EXT with VK_EXT_host_image_copy or vkGetImageSubresourceLayout2EXT with VK_EXT_image_compression_control
+  vkGetPipelineCacheData: VK_VERSION_1_0
+  vkGetPrivateData: VK_VERSION_1_3 or vkGetPrivateDataEXT with VK_EXT_private_data
+  vkGetQueryPoolResults: VK_VERSION_1_0
+  vkGetRenderAreaGranularity: VK_VERSION_1_0
+  vkGetRenderingAreaGranularity: VK_VERSION_1_4 or vkGetRenderingAreaGranularityKHR with VK_KHR_maintenance5
+  vkGetSemaphoreCounterValue: VK_VERSION_1_2 or vkGetSemaphoreCounterValueKHR with VK_KHR_timeline_semaphore
+  vkInvalidateMappedMemoryRanges: VK_VERSION_1_0
+  vkMapMemory: VK_VERSION_1_0
+  vkMapMemory2: VK_VERSION_1_4 or vkMapMemory2KHR with VK_KHR_map_memory2
+  vkMergePipelineCaches: VK_VERSION_1_0
+  vkQueueBindSparse: VK_VERSION_1_0
+  vkQueueSubmit: VK_VERSION_1_0
+  vkQueueSubmit2: VK_VERSION_1_3 or vkQueueSubmit2KHR with VK_KHR_synchronization2
+  vkQueueWaitIdle: VK_VERSION_1_0
+  vkResetCommandBuffer: VK_VERSION_1_0
+  vkResetCommandPool: VK_VERSION_1_0
+  vkResetDescriptorPool: VK_VERSION_1_0
+  vkResetEvent: VK_VERSION_1_0
+  vkResetFences: VK_VERSION_1_0
+  vkResetQueryPool: VK_VERSION_1_2 or vkResetQueryPoolEXT with VK_EXT_host_query_reset
+  vkSetEvent: VK_VERSION_1_0
+  vkSetPrivateData: VK_VERSION_1_3 or vkSetPrivateDataEXT with VK_EXT_private_data
+  vkSignalSemaphore: VK_VERSION_1_2 or vkSignalSemaphoreKHR with VK_KHR_timeline_semaphore
+  vkTransitionImageLayout: VK_VERSION_1_4 or vkTransitionImageLayoutEXT with VK_EXT_host_image_copy
+  vkTrimCommandPool: VK_VERSION_1_1 or vkTrimCommandPoolKHR with VK_KHR_maintenance1
+  vkUnmapMemory: VK_VERSION_1_0
+  vkUnmapMemory2: VK_VERSION_1_4 or vkUnmapMemory2KHR with VK_KHR_map_memory2
+  vkUpdateDescriptorSetWithTemplate: VK_VERSION_1_1 or vkUpdateDescriptorSetWithTemplateKHR with VK_KHR_descriptor_update_template
+  vkUpdateDescriptorSets: VK_VERSION_1_0
+  vkWaitForFences: VK_VERSION_1_0
+  vkWaitSemaphores: VK_VERSION_1_2 or vkWaitSemaphoresKHR with VK_KHR_timeline_semaphore
+
 chains left out, as the wrapper does not have the extended struct
   VkBufferUsageFlags2CreateInfo in VkDescriptorBufferBindingInfoEXT
   VkComputePipelineCreateInfo in VkPipelineCreateInfoKHR

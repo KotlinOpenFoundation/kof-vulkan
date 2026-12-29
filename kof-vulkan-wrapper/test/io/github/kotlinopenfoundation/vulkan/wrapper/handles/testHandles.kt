@@ -2,16 +2,28 @@
 
 package io.github.kotlinopenfoundation.vulkan.wrapper.handles
 
+import io.github.kotlinopenfoundation.vulkan.wrapper.FakeVulkan
+import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import kotlinx.cinterop.CPointed
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toCPointer
 
-fun instanceHandle(address: Long) = VulkanInstanceHandle(pointer(address))
+fun instanceHandle(
+  address: Long,
+  apiVersion: VulkanApiVersion = VulkanApiVersion.V1_4,
+  enabledExtensions: List<String> = emptyList(),
+) = VulkanInstanceHandle(pointer(address), FakeVulkan.loader, apiVersion, enabledExtensions)
 
-fun deviceHandle(address: Long) =
-  VulkanDeviceHandle(pointer(address), VulkanPhysicalDeviceHandle(pointer(2), instanceHandle(1)))
+fun physicalDeviceHandle(address: Long, instance: VulkanInstanceHandle = instanceHandle(1)) =
+  VulkanPhysicalDeviceHandle(pointer(address), instance)
+
+fun deviceHandle(
+  address: Long,
+  instance: VulkanInstanceHandle = instanceHandle(1),
+  enabledExtensions: List<String> = emptyList(),
+) = VulkanDeviceHandle(pointer(address), physicalDeviceHandle(2, instance), enabledExtensions)
 
 fun queueHandle(address: Long, device: VulkanDeviceHandle) = VulkanQueueHandle(pointer(address), device)
 
