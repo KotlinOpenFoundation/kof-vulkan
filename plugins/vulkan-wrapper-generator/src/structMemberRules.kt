@@ -5,18 +5,6 @@ package io.github.kotlinopenfoundation.vulkan.generator
 private const val STENCIL_LOAD_COMMENT =
   "The default `Load` is not valid for a format with stencil and the initial layout `Undefined`"
 
-/** Structs and unions with hand-written classes. */
-internal val handWrittenTypes = setOf(
-  "VkClearColorValue",
-  "VkClearValue",
-  // the handles of its physical devices need an instance
-  "VkPhysicalDeviceGroupProperties",
-  // the size of its code is in bytes, although the code consists of larger numbers
-  "VkShaderModuleCreateInfo",
-  // its type determines which of its lists is used
-  "VkWriteDescriptorSet",
-)
-
 /** Numbers with an own Kotlin type, e.g. as they have special values such as `VK_ATTACHMENT_UNUSED`. */
 internal val numberClasses = mapOf(
   "VkApplicationInfo.apiVersion" to "VulkanApiVersion",

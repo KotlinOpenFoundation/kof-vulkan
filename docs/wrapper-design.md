@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, the API dump is missing.
+Status: step 1 is done: the types of the core exist, but no functions yet.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -468,12 +468,14 @@ the possible errors, parameters that need external synchronization, and a link t
 
 As the generated sources are not committed,
 reviewers would not see what a new header version or a changed generator does.
-Therefore two files are committed for each module, and CI fails if they differ from the built module:
+Therefore two files are committed for each module, and CI fails if they differ from the built module.
+`.github/scripts/update-api-dump.sh` writes them, and they are the same for all platforms:
 
 - The output of `./kotlin tool klib dump-abi`, which also contains the hand-written API.
+  The signatures in its comments are removed, as they only repeat the declarations.
 - A report of the generator with what the dump does not show:
   names, order and defaults of parameters, the C constant of each enum constant,
-  declarations marked with `@VulkanModuleApi`, and chain combinations that were left out.
+  generated functions marked with `@VulkanModuleApi`, and chain combinations and types that were left out.
   Without it, swapping the width and height of a struct would not be visible.
 
 ### Verified input

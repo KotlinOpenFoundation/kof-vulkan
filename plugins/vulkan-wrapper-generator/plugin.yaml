@@ -3,7 +3,8 @@ tasks:
   generateVulkanWrapper:
     action: !io.github.kotlinopenfoundation.vulkan.generator.generateVulkanWrapper
       registryFile: ${project.rootDir}/build/deps/vulkan/registry/vk.xml
-      sourceDir: ${taskOutputDir}
+      sourceDir: ${taskOutputDir}/sources
+      reportFile: ${taskOutputDir}/api-report.txt
 
 generated:
   sources:

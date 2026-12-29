@@ -56,7 +56,7 @@ private fun dataClass(
   extendedStructs: List<VulkanStruct>,
 ): String {
   val origin = if (struct.isReturnedOnly) "\n * It is only returned by Vulkan." else ""
-  val allProperties = properties + listOfNotNull(chainProperty(struct))
+  val allProperties = allProperties(struct, properties)
   val comments = allProperties.filter { it.comment != null }
     .joinToString("") { " * @param ${it.name} ${escapedForKDoc(it.comment.orEmpty())}\n" }
   val parameters = allProperties.joinToString("\n") { property ->
@@ -96,6 +96,10 @@ private fun dataClass(
 }
 
 private fun String.indented(): String = lines().joinToString("\n") { if (it.isEmpty()) it else "  $it" }
+
+/** Returns the [properties] followed by the chain, if there are structs for it. */
+internal fun allProperties(struct: VulkanStruct, properties: List<StructProperty>): List<StructProperty> =
+  properties + listOfNotNull(chainProperty(struct))
 
 /** Returns `null` if no struct can be in the chain. */
 private fun chainProperty(struct: VulkanStruct): StructProperty? {
@@ -175,7 +179,7 @@ private fun chainKey(struct: VulkanStruct, properties: List<StructProperty>): St
 private fun writeFunction(struct: VulkanStruct, properties: List<StructProperty>): String {
   val typeStatement = struct.chain?.let { "native.sType = ${it.structureType}" }
   val statements = listOfNotNull(typeStatement) +
-    (properties + listOfNotNull(chainProperty(struct))).flatMap { it.writeStatements }
+    allProperties(struct, properties).flatMap { it.writeStatements }
 
   return """
     |@VulkanModuleApi
@@ -214,7 +218,7 @@ private fun allocateFunction(struct: VulkanStruct, properties: List<StructProper
 private fun readFunction(struct: VulkanStruct, properties: List<StructProperty>): String = """
   |@VulkanModuleApi
   |fun ${struct.name}.read(${keysParameter(struct).joinToString()}): ${struct.wrapperName} = ${struct.wrapperName}(
-  |${(properties + listOfNotNull(chainProperty(struct))).joinToString("\n") { "  ${it.name} = ${it.readExpression}," }}
+  |${allProperties(struct, properties).joinToString("\n") { "  ${it.name} = ${it.readExpression}," }}
   |)""".trimMargin()
 
 /** The parameter for the structs to query, or no parameter if the struct cannot have any in its chain. */

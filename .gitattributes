@@ -4,3 +4,6 @@
 
 # shell scripts run on Linux and macOS
 *.sh text eol=lf
+
+# written by update-api-dump.sh
+/kof-vulkan-wrapper/api/* text eol=lf

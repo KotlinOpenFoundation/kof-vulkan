@@ -15,7 +15,12 @@ Whether you're fixing a bug, adding a feature, or improving documentation, we ap
    ./kotlin test
    ./kotlin check detekt
    ```
-5. Open a pull request against `main`.
+5. If you changed the API of `kof-vulkan-wrapper`, or the version of the Vulkan headers,
+   update and commit the files in `kof-vulkan-wrapper/api`:
+   ```bash
+   sh .github/scripts/update-api-dump.sh
+   ```
+6. Open a pull request against `main`.
 
 ## Code Guidelines
 

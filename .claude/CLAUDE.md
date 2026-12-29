@@ -36,6 +36,8 @@ On Windows use `kotlin.bat`.
   enabled for the library modules by the module template and for `plugins/vulkan-headers` by its `module.yaml`.
 - **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress and not published yet.
   - Package: `io.github.kotlinopenfoundation.vulkan.wrapper`, design: `docs/wrapper-design.md`.
+  - `api/` contains its API for reviews: after changing it, run `sh .github/scripts/update-api-dump.sh`,
+    CI fails if the files are outdated
 - **`plugins/vulkan-wrapper-generator`** — Kotlin Toolchain plugin that generates the wrapper from `vk.xml`,
   which `vulkan-headers` copies to `build/deps/vulkan/registry`.
 - `kof-vulkan-kotlin` is planned (commented out in `project.yaml`).
@@ -72,7 +74,7 @@ On Windows use `kotlin.bat`.
 
 GitHub Actions (`.github/workflows/build.yaml`)
 - One job per host platform (Windows, Linux x64, macOS), each building and testing it
-- The Linux x64 job also runs the tests of the plugins, which are JVM modules
+- The Linux x64 job also runs the tests of the plugins, which are JVM modules, and checks the API dump
 - `code-quality` job: runs detekt and uploads its findings to GitHub code scanning
 - `dependency-submission` job: submits the runtime dependencies of the library modules and the Vulkan headers to GitHub
   on pushes to `main`, as GitHub cannot read the module files of Kotlin Toolchain
