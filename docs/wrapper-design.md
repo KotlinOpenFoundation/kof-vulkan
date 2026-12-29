@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, so far the generator produces the enums and flags of the core.
+Status: step 1 is in progress, done are the enums and flags of the core, the hash of the headers and the scratch buffer.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
