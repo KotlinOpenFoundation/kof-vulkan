@@ -22,6 +22,16 @@ fun commandBufferHandle(address: Long, device: VulkanDeviceHandle) =
 
 fun renderPassHandle(address: Long) = VulkanRenderPassHandle(pointer(address))
 
+fun bufferViewHandle(address: Long) = VulkanBufferViewHandle(pointer(address))
+
+fun descriptorSetHandle(address: Long) = VulkanDescriptorSetHandle(pointer(address))
+
+fun descriptorSetLayoutHandle(address: Long) = VulkanDescriptorSetLayoutHandle(pointer(address))
+
+fun semaphoreHandle(address: Long) = VulkanSemaphoreHandle(pointer(address))
+
+fun imageViewHandle(address: Long) = VulkanImageViewHandle(pointer(address))
+
 fun samplerHandle(address: Long) = VulkanSamplerHandle(pointer(address))
 
 fun VulkanObject.address(): ULong = objectHandle

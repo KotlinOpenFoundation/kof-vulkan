@@ -103,6 +103,28 @@ class StructMemberMapperTest {
   }
 
   @Test
+  fun `handles in a list are nullable only if the elements are optional`() {
+    val count = VulkanMember("count", "uint32_t")
+    val list = VulkanMember("pBuffers", "VkBuffer", isPointer = true, length = "count", isOptional = true)
+
+    val required = propertiesOf(count, list).single()
+    val optional = propertiesOf(count, list.copy(isOptional = false, areElementsOptional = true)).single()
+
+    assertEquals("List<VulkanBufferHandle>", required.type)
+    assertEquals("List<VulkanBufferHandle?>", optional.type)
+    assertNull(optional.defaultValue)
+    assertContains(optional.writeStatements.last(), "variable.value = value?.nativePointer")
+  }
+
+  @Test
+  fun `a list of handles with own rules needs a decision whether they are nullable`() {
+    val count = VulkanMember("count", "uint32_t")
+    val list = VulkanMember("pBuffers", "VkBuffer", isPointer = true, length = "count", hasOwnRules = true)
+
+    assertFailsWith<IllegalStateException> { propertiesOf(count, list) }
+  }
+
+  @Test
   fun `a struct in a struct is copied in place`() {
     val property = propertyOf(VulkanMember("extent", "VkExtent2D"))
 
@@ -206,9 +228,54 @@ class StructMemberMapperTest {
 
     assertTrue(property.isArray)
     assertEquals(
-      listOf("native.dataSize = data.size.toULong()", "native.pData = scratch.writeBytes(data)"),
+      listOf(
+        "val dataSize = data.size",
+        "native.dataSize = dataSize.toULong()",
+        "native.pData = scratch.writeBytes(data)",
+      ),
       property.writeStatements,
     )
+  }
+
+  @Test
+  fun `bytes with the count of another list must have the same size`() {
+    val (first, second) = propertiesOf(
+      VulkanMember("size", "size_t"),
+      VulkanMember("pFirst", "void", isPointer = true, length = "size"),
+      VulkanMember("pSecond", "void", isPointer = true, length = "size"),
+    )
+
+    assertEquals("native.size = firstSize.toULong()", first.writeStatements[1])
+    assertContains(second.writeStatements[1], "require(secondSize == firstSize)")
+  }
+
+  @Test
+  fun `a list with a rule can only be left out in the case of the rule`() {
+    val framebuffer = struct(
+      "VkFramebufferCreateInfo",
+      VulkanMember("attachmentCount", "uint32_t", isOptional = true),
+      VulkanMember("pAttachments", "VkBuffer", isPointer = true, length = "attachmentCount", hasOwnRules = true),
+    )
+
+    val (_, attachments) = mapper.propertiesOf(framebuffer)
+
+    assertContains(
+      attachments.writeStatements[1],
+      "require((attachmentsSize == 0 && VulkanFramebufferCreateFlags.Imageless in flags) || " +
+        "attachmentsSize == attachmentCount.toInt())",
+    )
+    assertEquals("Can only be left out with the flag `Imageless`", attachments.comment)
+  }
+
+  @Test
+  fun `an additional comment follows that of the registry`() {
+    val comment = "Load operation for stencil data"
+    val member = VulkanMember("stencilLoadOp", "VkImageLayout", comment = comment)
+    val attachment = struct("VkAttachmentDescription", member)
+    val loadOp = layout.copy(constants = listOf(VulkanConstant("VK_ATTACHMENT_LOAD_OP_LOAD", "1.0", null)))
+    val mapper = StructMemberMapper(listOf(loadOp), emptyList(), listOf(attachment))
+
+    assertContains(mapper.propertiesOf(attachment).single().comment.orEmpty(), "$comment; The default `Load` is not")
   }
 
   @Test
@@ -218,6 +285,65 @@ class StructMemberMapperTest {
     assertEquals("extent", property.name)
     assertEquals("VulkanExtent2D?", property.type)
     assertEquals("null", property.defaultValue)
+  }
+
+  @Test
+  fun `data without a size is a native pointer`() {
+    val property = propertyOf(VulkanMember("pHostPointer", "void", isPointer = true, isWrittenByVulkan = true))
+
+    assertTrue(property.isNativePointer)
+    assertEquals(listOf("native.pHostPointer = hostPointer"), property.writeStatements)
+    assertNull(property.readExpression)
+  }
+
+  @Test
+  fun `a list filled by Vulkan is allocated with the returned size`() {
+    val returned = struct(
+      "VkReturned",
+      VulkanMember("layoutCount", "uint32_t", isOptional = true),
+      VulkanMember("pLayouts", "VkImageLayout", isPointer = true, length = "layoutCount", isWrittenByVulkan = true),
+    )
+
+    val property = mapper.propertiesOf(returned.copy(isReturnedOnly = true)).single()
+
+    val expected = StructProperty(
+      name = "layouts",
+      type = "List<VulkanImageLayout>",
+      defaultValue = null,
+      writeStatements = emptyList(),
+      readExpression = "pLayouts.readList(layoutCount) { array, index -> VulkanImageLayout(array[index]) }",
+      comment = null,
+      allocateStatement = "pLayouts = scratch.allocateList(layoutCount)",
+    )
+    assertEquals(expected, property)
+  }
+
+  @Test
+  fun `the size of a list can depend on another property`() {
+    val state = struct(
+      "VkPipelineMultisampleStateCreateInfo",
+      VulkanMember("rasterizationSamples", "VkSampleCountFlagBits"),
+      VulkanMember("pSampleMask", "VkSampleMask", isPointer = true, length = "latexmath", isOptional = true),
+    )
+
+    val (_, sampleMask) = mapper.propertiesOf(state)
+
+    assertEquals("emptyList()", sampleMask.defaultValue)
+    assertContains(
+      sampleMask.writeStatements[1],
+      "require(sampleMaskSize == 0 || sampleMaskSize == (rasterizationSamples.vulkanValue.toInt() + 31) / 32)",
+    )
+  }
+
+  @Test
+  fun `a struct with a hand-written class can be in others`() {
+    val property = propertiesOf(
+      VulkanMember("writeCount", "uint32_t"),
+      VulkanMember("pWrites", "VkWriteDescriptorSet", isPointer = true, length = "writeCount"),
+    ).single()
+
+    assertEquals("List<VulkanWriteDescriptorSet>", property.type)
+    assertContains(property.writeStatements.last(), "value.writeTo(variable, scratch)")
   }
 
   @Test
@@ -361,16 +487,31 @@ class StructMemberMapperTest {
   }
 
   @Test
-  fun `memory written by Vulkan, data or numbers of unknown size and unknown types are not supported`() {
+  fun `results in structs for Vulkan, numbers of unknown size and unknown types are not supported`() {
     val unsupported = listOf(
       VulkanMember("pResult", "VkImageLayout", isPointer = true, isWrittenByVulkan = true),
-      VulkanMember("pData", "void", isPointer = true),
       VulkanMember("pCode", "uint32_t", isPointer = true, length = "latexmath"),
       VulkanMember("pointer", "uint32_t", isPointer = true),
       VulkanMember("callback", "PFN_vkFreeFunction"),
     )
 
     unsupported.forEach { assertFalse(mapper.isSupported(struct("VkOuter", it)), it.name) }
+  }
+
+  @Test
+  fun `arrays that can only be read are not supported in structs for Vulkan`() {
+    val list = struct(
+      "VkKey",
+      VulkanMember("keySize", "uint32_t"),
+      VulkanMember("key", "uint8_t", arraySize = "VK_MAX_KEY_SIZE", length = "keySize"),
+    )
+    val identifier =
+      struct("VkPhysicalDeviceIDProperties", VulkanMember("deviceUUID", "uint8_t", arraySize = "VK_UUID_SIZE"))
+
+    listOf(list, identifier).forEach { struct ->
+      assertFalse(mapper.isSupported(struct), struct.name)
+      assertTrue(mapper.isSupported(struct.copy(isReturnedOnly = true)), struct.name)
+    }
   }
 
   @Test
@@ -385,6 +526,25 @@ class StructMemberMapperTest {
   @Test
   fun `a rule for an unknown member is rejected`() {
     assertFailsWith<IllegalStateException> { checkStructMemberRules(listOf(extent)) }
+  }
+
+  @Test
+  fun `an index without a Kotlin type is rejected`() {
+    listOf("dstQueueFamilyIndex", "pQueueFamilyIndices", "subpass", "depthInputAttachmentIndex").forEach { name ->
+      val struct = struct("VkOuter", VulkanMember(name, "uint32_t"))
+
+      assertFailsWith<IllegalStateException>(name) { checkIndexMembers(listOf(struct)) }
+    }
+  }
+
+  @Test
+  fun `counts of indices and indices with a Kotlin type are accepted`() {
+    checkIndexMembers(
+      listOf(
+        struct("VkOuter", VulkanMember("queueFamilyIndexCount", "uint32_t"), VulkanMember("subpassCount", "uint32_t")),
+        struct("VkSubpassDependency", VulkanMember("srcSubpass", "uint32_t")),
+      ),
+    )
   }
 
   private fun propertyOf(member: VulkanMember): StructProperty = propertiesOf(member).single()

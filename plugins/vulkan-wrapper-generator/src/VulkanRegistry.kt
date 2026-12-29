@@ -6,7 +6,11 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.io.path.inputStream
 
 private val cIdentifier = Regex("[A-Za-z_][A-Za-z0-9_]*")
+private val vulkanVersion = Regex("\\d+\\.\\d+")
 private val arraySize = Regex("\\[(\\w+)]")
+
+/** Types that have no class in the wrapper: C code, and other names for numbers. */
+private val ignoredCategories = setOf("include", "define", "basetype")
 
 /** The Vulkan registry (`vk.xml`), without the parts that only concern Vulkan SC. */
 internal class VulkanRegistry private constructor(root: Element) {
@@ -20,7 +24,10 @@ internal class VulkanRegistry private constructor(root: Element) {
   private val extendedStructNames: Set<String> =
     typesByName.values.filter { it.attribute("alias") == null }.flatMap { it.extendedStructs() }.toSet()
 
-  private val enumsByName = root.children("enums").associateBy { it.requiredAttribute("name") }
+  private val enumsByName: Map<String, Element> =
+    root.children("enums").groupBy { it.requiredAttribute("name") }.mapValues { (name, elements) ->
+      checkNotNull(elements.singleOrNull()) { "The Vulkan registry has ${elements.size} lists of constants for $name" }
+    }
 
   private val addedConstantsByEnum: Map<String, List<VersionedElement>> =
     requiredByFeatures("enum")
@@ -54,7 +61,30 @@ internal class VulkanRegistry private constructor(root: Element) {
     return VulkanHandle(name, version, type.requiredAttribute("objtypeenum"), isDispatchable)
   }
 
-  /** Returns the structs of all versions of the Vulkan core, without aliases. Unions are not included. */
+  /** Returns the names of all types of the Vulkan core, also of those without a definition. */
+  fun coreTypeNames(): Set<String> =
+    requiredByFeatures("type").map { identifier(it.element.requiredAttribute("name")) }.toSet()
+
+  /**
+   * Returns the names of the types of the core that no other function returns, such as unions and function pointers.
+   * Aliases of structs, C code and other names for numbers are not included, as nothing has to be generated for them.
+   */
+  fun otherCoreTypeNames(): Set<String> {
+    val enumTypes = coreEnumTypes()
+    val structNames = coreStructs().map { it.name }.toSet()
+    val bitsNames = enumTypes.filterIsInstance<VulkanFlags>().mapNotNull { it.bitsName }
+    val returnedNames = structNames + enumTypes.map { it.name } + bitsNames + coreHandles().map { it.name }
+
+    return (coreTypeNames() - returnedNames).filterNot { name ->
+      val type = typesByName[name]
+      type?.attribute("category") in ignoredCategories || type?.attribute("alias") in structNames
+    }.toSet()
+  }
+
+  /**
+   * Returns the structs of all versions of the Vulkan core, without aliases.
+   * Unions are not included.
+   */
   fun coreStructs(): List<VulkanStruct> =
     requiredByFeatures("type")
       .distinctBy { it.element.requiredAttribute("name") }
@@ -69,7 +99,11 @@ internal class VulkanRegistry private constructor(root: Element) {
     val members = type.children("member")
     val chain = chainOf(name, type, members)
       ?: return VulkanStruct(name, version, isReturnedOnly, members.map(::memberOf))
-    return VulkanStruct(name, version, isReturnedOnly, members.drop(2).map(::memberOf), chain)
+
+    val ownMembers = members.drop(2).map(::memberOf)
+    // not marked as returned, as applications have to provide the memory for the lists
+    val isFilledByVulkan = chain.isFilledByVulkan && ownMembers.any { it.isWrittenByVulkan }
+    return VulkanStruct(name, version, isReturnedOnly || isFilledByVulkan, ownMembers, chain)
   }
 
   /** Returns `null` if the struct has no chain, or no own `sType` like `VkBaseInStructure`. */
@@ -90,6 +124,8 @@ internal class VulkanRegistry private constructor(root: Element) {
   private fun requiredByFeatures(tagName: String): List<VersionedElement> =
     features.flatMap { feature ->
       val version = feature.requiredAttribute("number")
+      // it is copied into the generated code, like names
+      require(vulkanVersion.matches(version)) { "The Vulkan registry contains the version '$version'" }
       feature.children("require").flatMap { it.children(tagName) }.map { VersionedElement(it, version) }
     }
 
@@ -157,6 +193,7 @@ private fun memberOf(element: Element): VulkanMember {
   val comment = element.children("comment").singleOrNull()?.textContent
   val declaration = element.textContent.removeSuffix(comment.orEmpty())
   val isPointer = '*' in declaration
+  val optionalLevels = element.attribute("optional")?.split(',').orEmpty()
   return VulkanMember(
     name = identifier(element.children("name").single().textContent),
     typeName = identifier(element.children("type").single().textContent),
@@ -164,7 +201,8 @@ private fun memberOf(element: Element): VulkanMember {
     arraySize = arraySize.find(declaration)?.groupValues?.get(1),
     length = element.attribute("len")?.substringBefore(','),
     isWrittenByVulkan = isPointer && !declaration.trimStart().startsWith("const "),
-    isOptional = element.attribute("optional")?.substringBefore(',') == "true",
+    isOptional = optionalLevels.firstOrNull() == "true",
+    areElementsOptional = optionalLevels.getOrNull(1) == "true",
     hasOwnRules = element.attribute("noautovalidity") == "true",
     comment = comment,
   )

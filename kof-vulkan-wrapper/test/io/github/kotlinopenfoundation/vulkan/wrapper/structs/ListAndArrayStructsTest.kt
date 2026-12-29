@@ -7,6 +7,7 @@ import io.github.kotlinopenfoundation.vulkan.cinterop.VkClearAttachment
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkDescriptorSetLayoutBinding
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkExtensionProperties
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkImageBlit
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkLayerProperties
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkPhysicalDeviceMemoryProperties
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkPhysicalDeviceProperties
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkSpecializationInfo
@@ -203,6 +204,16 @@ class ListAndArrayStructsTest {
       repeat(256) { native.extensionName[it] = 'a'.code.toByte() }
       native.specVersion = 0x62626262u
       assertEquals("a".repeat(256), native.read().extensionName)
+    }
+  }
+
+  @Test
+  fun `the version of a layer is a Vulkan version`() {
+    withScratchBuffer { buffer ->
+      val native = buffer.alloc<VkLayerProperties>()
+      native.specVersion = VulkanApiVersion.V1_3.vulkanValue
+
+      assertEquals(VulkanApiVersion.V1_3, native.read().specVersion)
     }
   }
 

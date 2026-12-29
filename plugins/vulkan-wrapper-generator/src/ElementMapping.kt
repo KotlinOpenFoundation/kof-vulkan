@@ -43,6 +43,7 @@ internal val numberMappings: Map<String, ElementMapping> = mapOf(
   "uint8_t" to numberMapping("UByte", zero = "0u"),
   "uint32_t" to numberMapping("UInt", zero = "0u"),
   "uint64_t" to numberMapping("ULong", zero = "0u"),
+  "VkSampleMask" to numberMapping("UInt", zero = "0u"),
   "VkDeviceSize" to numberMapping("ULong", zero = "0u"),
 )
 

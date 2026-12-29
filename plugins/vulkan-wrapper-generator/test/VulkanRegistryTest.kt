@@ -1,9 +1,6 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
 import org.xml.sax.SAXParseException
-import kotlin.io.path.createTempFile
-import kotlin.io.path.deleteExisting
-import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -250,7 +247,7 @@ class VulkanRegistryTest {
       VulkanMember("count", "uint32_t", comment = "Number of *names[]"),
       VulkanMember("pName", "char", isPointer = true, length = "null-terminated", isOptional = true),
       VulkanMember("ppNames", "char", isPointer = true, length = "count"),
-      VulkanMember("range", "float", arraySize = "2"),
+      VulkanMember("range", "float", arraySize = "2", areElementsOptional = true),
       VulkanMember("uuid", "uint8_t", arraySize = "VK_UUID_SIZE"),
       VulkanMember("buffer", "VkBuffer", hasOwnRules = true),
     )
@@ -287,6 +284,35 @@ class VulkanRegistryTest {
     )
     assertEquals(VulkanChain("VK_STRUCTURE_TYPE_INPUT", extendedStructs = listOf("VkOutput", "VkOther")), input.chain)
     assertEquals(emptyList(), input.members)
+  }
+
+  @Test
+  fun `a struct with lists that Vulkan fills is a returned struct`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkOutput">
+          <member values="VK_STRUCTURE_TYPE_OUTPUT"><type>VkStructureType</type> <name>sType</name></member>
+          <member optional="true"><type>void</type>* <name>pNext</name></member>
+          <member><type>uint32_t</type> <name>count</name></member>
+          <member len="count"><type>VkFormat</type>* <name>pFormats</name></member>
+        </type>
+        <type category="struct" name="VkInput">
+          <member values="VK_STRUCTURE_TYPE_INPUT"><type>VkStructureType</type> <name>sType</name></member>
+          <member optional="true">const <type>void</type>* <name>pNext</name></member>
+          <member><type>void</type>* <name>pHostPointer</name></member>
+        </type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0">
+        <require><type name="VkOutput"/><type name="VkInput"/></require>
+      </feature>
+      """,
+    )
+
+    val (output, input) = registry.coreStructs()
+
+    assertEquals(true, output.isReturnedOnly)
+    assertEquals(false, input.isReturnedOnly)
   }
 
   @Test
@@ -336,6 +362,41 @@ class VulkanRegistryTest {
   }
 
   @Test
+  fun `a version that is not a number is rejected`() {
+    val feature = """<feature api="vulkan" name="VK_VERSION_1_0" number="1.0 */ val injected = run() /*"/>"""
+
+    assertFailsWith<IllegalArgumentException> { registry(feature) }
+  }
+
+  @Test
+  fun `several lists of constants for a type are rejected`() {
+    assertFailsWith<IllegalStateException> {
+      registry("""<enums name="VkLayout" type="enum"/><enums name="VkLayout" type="enum"/>""")
+    }
+  }
+
+  @Test
+  fun `the elements of a list can be optional`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="struct" name="VkLists">
+          <member><type>uint32_t</type> <name>count</name></member>
+          <member len="count" optional="false,true">const <type>VkBuffer</type>* <name>pElements</name></member>
+          <member len="count" optional="true,false">const <type>VkBuffer</type>* <name>pList</name></member>
+        </type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkLists"/></require></feature>
+      """,
+    )
+
+    val (count, elements, list) = registry.coreStructs().single().members
+
+    assertEquals(listOf(false, false, true), listOf(count, elements, list).map { it.isOptional })
+    assertEquals(listOf(false, true, false), listOf(count, elements, list).map { it.areElementsOptional })
+  }
+
+  @Test
   fun `a document type, which could include other files, is rejected`() {
     assertFailsWith<SAXParseException> {
       readRegistry("""<!DOCTYPE registry [<!ENTITY file SYSTEM "file:///etc/hosts">]><registry>&file;</registry>""")
@@ -350,16 +411,4 @@ class VulkanRegistryTest {
     $features
     """,
   )
-
-  private fun registry(content: String): VulkanRegistry = readRegistry("<registry>$content</registry>")
-
-  private fun readRegistry(xml: String): VulkanRegistry {
-    val file = createTempFile("vk", ".xml")
-    try {
-      file.writeText(xml)
-      return VulkanRegistry.read(file)
-    } finally {
-      file.deleteExisting()
-    }
-  }
 }

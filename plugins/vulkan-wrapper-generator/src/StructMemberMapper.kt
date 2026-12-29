@@ -17,26 +17,37 @@ internal class StructMemberMapper(
   private val structsByName = structs.associateBy { it.name }
 
   fun isSupported(struct: VulkanStruct): Boolean =
-    struct.name !in irregularStructs &&
-      struct.members.all { isSupported(it, struct) } &&
-      (!struct.isReturnedOnly || isReadable(struct))
+    struct.members.all { isSupported(it, struct) } && (!struct.isReturnedOnly || isReadable(struct))
 
   private fun isSupported(member: VulkanMember, struct: VulkanStruct): Boolean {
-    val hasCount = struct.members.any { it.name == member.length }
+    val hasCount = hasCount(member, struct)
     return when {
-      member.isWrittenByVulkan -> false
+      member.isBytes && member.length == null -> true
+      member.isWrittenByVulkan -> struct.isReturnedOnly && hasCount && isSupportedType(member.typeName)
       member.isString -> member.isPointer || (struct.isReturnedOnly && member.arraySize != null)
       member.isBytes -> hasCount
-      member.arraySize != null -> isSupportedType(member.typeName)
+      member.arraySize != null ->
+        isSupportedType(member.typeName) && (struct.isReturnedOnly || !isOnlyRead(member, struct))
+
       member.isPointer -> isSupportedType(member.typeName) && (hasCount || isPointerToSingleValue(member))
       else -> isSupportedType(member.typeName)
     }
   }
 
+  private fun hasCount(member: VulkanMember, struct: VulkanStruct): Boolean =
+    struct.members.any { it.name == member.length } || "${struct.name}.${member.name}" in computedListSizes
+
+  /** Whether only the conversion to Kotlin is supported, as no struct for Vulkan has such an array in the core. */
+  private fun isOnlyRead(member: VulkanMember, struct: VulkanStruct): Boolean =
+    member.length != null || "${struct.name}.${member.name}" in identifierClasses
+
   private fun isPointerToSingleValue(member: VulkanMember): Boolean =
     member.length == null && (member.isOptional || member.typeName in structsByName)
 
-  /** Whether the struct can be converted to Kotlin. Structs with a chain that Vulkan never fills are not converted. */
+  /**
+   * Whether the struct can be converted to Kotlin.
+   * Structs with a chain that Vulkan never fills are not converted.
+   */
   fun isReadable(struct: VulkanStruct): Boolean =
     struct.chain?.isFilledByVulkan != false && propertiesOf(struct).all { it.readExpression != null }
 
@@ -44,7 +55,7 @@ internal class StructMemberMapper(
     typeName in numberMappings ||
       typeName == "VkBool32" ||
       typeName in enumTypesByName ||
-      typeName in handWrittenUnions ||
+      typeName in handWrittenTypes ||
       typeName in handlesByName ||
       structsByName[typeName]?.let(::isSupported) == true
 
@@ -65,16 +76,21 @@ internal class StructMemberMapper(
     val key = "${struct.name}.${member.name}"
     val property = when {
       member.isString && member.arraySize != null -> returnedStringProperty(member)
+      member.isBytes && member.length == null -> nativePointerProperty(member)
       member.isBytes -> bytesProperty(member, struct)
+      member.isWrittenByVulkan -> filledListProperty(member, struct)
       member.arraySize != null && member.length != null -> listOfArrayProperty(member, key)
       member.arraySize != null -> arrayProperty(member, member.arraySize, key)
-      member.isPointer && struct.members.any { it.name == member.length } -> listProperty(member, struct)
+      member.isPointer && hasCount(member, struct) -> listProperty(member, struct)
       member.isString -> stringProperty(member)
       member.isPointer -> pointerProperty(member, key)
       else -> singleProperty(member, key)
     }
     val isRequired = struct.isReturnedOnly || key in requiredMembers || key in explicitCounts
-    return if (isRequired) property.copy(defaultValue = null) else property
+    return property.copy(
+      defaultValue = if (isRequired) null else property.defaultValue,
+      comment = listOfNotNull(property.comment, additionalComments[key]).joinToString("; ").ifEmpty { null },
+    )
   }
 
   private fun singleProperty(member: VulkanMember, key: String): StructProperty {
@@ -131,17 +147,45 @@ internal class StructMemberMapper(
 
   private fun bytesProperty(member: VulkanMember, struct: VulkanStruct): StructProperty {
     val name = propertyName(member)
-    val count = countOf(member, struct)
     return StructProperty(
       name = name,
       type = "ByteArray",
-      defaultValue = "ByteArray(0)".takeIf { count.isOptional },
+      defaultValue = "ByteArray(0)".takeIf { countOf(member, struct).isOptional },
       writeStatements = listOf(
-        "native.${count.name} = $name.size.${conversionTo(count)}",
+        "val ${name}Size = $name.size",
+        sizeStatement(member, struct),
         "native.${member.name} = scratch.writeBytes($name)",
       ),
       readExpression = null,
       comment = member.comment,
+    )
+  }
+
+  private fun nativePointerProperty(member: VulkanMember): StructProperty {
+    val name = propertyName(member)
+    return StructProperty(
+      name = name,
+      type = NATIVE_POINTER,
+      defaultValue = null,
+      writeStatements = listOf("native.${member.name} = $name"),
+      readExpression = null,
+      comment = "Has to be valid until the call returns, and large enough, which is not checked",
+    )
+  }
+
+  /** A list whose size Vulkan returns in a first call, so that it can be filled in a second one. */
+  private fun filledListProperty(member: VulkanMember, struct: VulkanStruct): StructProperty {
+    val mapping = elementMapping(member, "${struct.name}.${member.name}")
+    return StructProperty(
+      name = propertyName(member),
+      type = "List<${mapping.kotlinType}>",
+      defaultValue = null,
+      writeStatements = emptyList(),
+      readExpression = mapping.fromNative?.let { read ->
+        "${member.name}.readList(${member.length}) { array, index -> ${read("array[index]")} }"
+      },
+      comment = member.comment,
+      allocateStatement = "${member.name} = scratch.allocateList(${member.length})",
     )
   }
 
@@ -188,7 +232,9 @@ internal class StructMemberMapper(
     return StructProperty(
       name = name,
       type = "List<${mapping.kotlinType}>",
-      defaultValue = "emptyList()".takeIf { isEmptyAllowed(member, struct) || countOf(member, struct).isOptional },
+      defaultValue = "emptyList()".takeIf {
+        isEmptyAllowed(member, struct) || struct.members.any { it.name == member.length && it.isOptional }
+      },
       // the size is read only once, so that a list changed meanwhile cannot cause a write beyond the memory
       writeStatements = listOf("val ${name}Size = $name.size") + sizeStatement(member, struct) +
         "native.${member.name} = scratch.writeList($name, ${name}Size) { value, variable -> $element }",
@@ -201,15 +247,30 @@ internal class StructMemberMapper(
   private fun sizeStatement(member: VulkanMember, struct: VulkanStruct): String {
     val name = propertyName(member)
     val size = "${name}Size"
+    val computedSize = computedListSizes["${struct.name}.${member.name}"]
+    if (computedSize != null) return sizeCheck(member, struct, computedSize.first, computedSize.second)
+
     val count = countOf(member, struct)
     val firstList = struct.members.first { it.length == member.length }
 
-    val (expectedSize, expectation) = when {
-      "${struct.name}.${count.name}" in explicitCounts -> "${count.name}.toInt()" to "the ${count.name} \$${count.name}"
-      member != firstList -> propertyName(firstList).let { "${it}Size" to "\$${it}Size $it" }
-      else -> return "native.${count.name} = $size.${conversionTo(count)}"
+    return when {
+      "${struct.name}.${count.name}" in explicitCounts ->
+        sizeCheck(member, struct, "${count.name}.toInt()", "the ${count.name} \$${count.name}")
+
+      member != firstList -> propertyName(firstList).let { sizeCheck(member, struct, "${it}Size", "\$${it}Size $it") }
+      else -> "native.${count.name} = $size.${conversionTo(count)}"
     }
-    val emptyAllowed = if (isEmptyAllowed(member, struct)) "$size == 0 || " else ""
+  }
+
+  private fun sizeCheck(member: VulkanMember, struct: VulkanStruct, expectedSize: String, expectation: String): String {
+    val name = propertyName(member)
+    val size = "${name}Size"
+    val emptyCondition = emptyListConditions["${struct.name}.${member.name}"]
+    val emptyAllowed = when {
+      emptyCondition != null -> "($size == 0 && $emptyCondition) || "
+      isEmptyAllowed(member, struct) -> "$size == 0 || "
+      else -> ""
+    }
     return "require($emptyAllowed$size == $expectedSize) " +
       "{ \"${struct.wrapperName} has \$$size $name, but $expectation\" }"
   }
@@ -243,7 +304,7 @@ internal class StructMemberMapper(
       "char" -> stringMapping
       in enumTypesByName -> enumMapping(enumTypesByName.getValue(typeName))
       in handlesByName -> handleMapping(member, key, handlesByName.getValue(typeName))
-      in handWrittenUnions -> ElementMapping("Vulkan${typeName.removePrefix("Vk")}", isStruct = true, fromNative = null)
+      in handWrittenTypes -> ElementMapping("Vulkan${typeName.removePrefix("Vk")}", isStruct = true, fromNative = null)
       else -> structMapping(structsByName.getValue(typeName))
     }
   }
@@ -253,9 +314,9 @@ internal class StructMemberMapper(
 
   private fun handleMapping(member: VulkanMember, key: String, handle: VulkanHandle): ElementMapping {
     val className = handle.wrapperName
-    val isList = member.length != null
-    val isNullable = !isList && (member.isOptional || key in nullableHandles)
-    check(isList || isNullable || !member.hasOwnRules) {
+    val isOptional = if (member.length != null) member.areElementsOptional else member.isOptional
+    val isNullable = isOptional || key in nullableHandles
+    check(isNullable || key in requiredHandles || !member.hasOwnRules) {
       "The rules of the generator do not say whether $key can be null"
     }
     if (isNullable) {

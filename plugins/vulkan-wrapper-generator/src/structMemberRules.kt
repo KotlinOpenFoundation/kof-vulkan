@@ -2,11 +2,20 @@ package io.github.kotlinopenfoundation.vulkan.generator
 
 // What the registry does not say about members of structs, by "struct.member"
 
-/** Structs whose members look regular, but another member determines which of their lists is used. */
-internal val irregularStructs = setOf("VkWriteDescriptorSet")
+private const val STENCIL_LOAD_COMMENT =
+  "The default `Load` is not valid for a format with stencil and the initial layout `Undefined`"
 
-/** Unions with hand-written sealed interfaces. */
-internal val handWrittenUnions = setOf("VkClearColorValue", "VkClearValue")
+/** Structs and unions with hand-written classes. */
+internal val handWrittenTypes = setOf(
+  "VkClearColorValue",
+  "VkClearValue",
+  // the handles of its physical devices need an instance
+  "VkPhysicalDeviceGroupProperties",
+  // the size of its code is in bytes, although the code consists of larger numbers
+  "VkShaderModuleCreateInfo",
+  // its type determines which of its lists is used
+  "VkWriteDescriptorSet",
+)
 
 /** Numbers with an own Kotlin type, e.g. as they have special values such as `VK_ATTACHMENT_UNUSED`. */
 internal val numberClasses = mapOf(
@@ -30,7 +39,13 @@ internal val numberClasses = mapOf(
   "VkImageMemoryBarrier2.srcQueueFamilyIndex" to "VulkanQueueFamilyIndex",
   "VkImageMemoryBarrier2.dstQueueFamilyIndex" to "VulkanQueueFamilyIndex",
   "VkInputAttachmentAspectReference.subpass" to "VulkanSubpassIndex",
+  "VkInputAttachmentAspectReference.inputAttachmentIndex" to "VulkanInputAttachmentIndex",
+  "VkLayerProperties.specVersion" to "VulkanApiVersion",
   "VkPhysicalDeviceProperties.apiVersion" to "VulkanApiVersion",
+  "VkRenderingAttachmentLocationInfo.pColorAttachmentLocations" to "VulkanColorAttachmentLocation",
+  "VkRenderingInputAttachmentIndexInfo.pColorAttachmentInputIndices" to "VulkanInputAttachmentIndex",
+  "VkRenderingInputAttachmentIndexInfo.pDepthInputAttachmentIndex" to "VulkanInputAttachmentIndex",
+  "VkRenderingInputAttachmentIndexInfo.pStencilInputAttachmentIndex" to "VulkanInputAttachmentIndex",
   "VkSubpassDependency.srcSubpass" to "VulkanSubpassIndex",
   "VkSubpassDependency.dstSubpass" to "VulkanSubpassIndex",
   "VkSubpassDependency2.srcSubpass" to "VulkanSubpassIndex",
@@ -56,6 +71,7 @@ internal val arrayClasses = mapOf(
 
 /** Value classes for arrays with a UUID or LUID. */
 internal val identifierClasses = mapOf(
+  "VkPhysicalDeviceHostImageCopyProperties.optimalTilingLayoutUUID" to "VulkanOptimalTilingLayoutUuid",
   "VkPhysicalDeviceIDProperties.deviceUUID" to "VulkanDeviceUuid",
   "VkPhysicalDeviceIDProperties.driverUUID" to "VulkanDriverUuid",
   "VkPhysicalDeviceIDProperties.deviceLUID" to "VulkanDeviceLuid",
@@ -63,6 +79,13 @@ internal val identifierClasses = mapOf(
   "VkPhysicalDeviceVulkan11Properties.deviceUUID" to "VulkanDeviceUuid",
   "VkPhysicalDeviceVulkan11Properties.driverUUID" to "VulkanDriverUuid",
   "VkPhysicalDeviceVulkan11Properties.deviceLUID" to "VulkanDeviceLuid",
+  "VkPhysicalDeviceVulkan14Properties.optimalTilingLayoutUUID" to "VulkanOptimalTilingLayoutUuid",
+)
+
+/** Lists whose size depends on another property: the Kotlin expression for the size, and its text for errors. */
+internal val computedListSizes = mapOf(
+  "VkPipelineMultisampleStateCreateInfo.pSampleMask" to
+    ("(rasterizationSamples.vulkanValue.toInt() + 31) / 32" to "needs one per 32 samples of \$rasterizationSamples"),
 )
 
 /** Sizes of lists that also matter if the list is empty, so that they are properties without a default value. */
@@ -73,6 +96,23 @@ internal val explicitCounts = setOf(
   "VkPipelineViewportStateCreateInfo.viewportCount",
   "VkRenderingAttachmentLocationInfo.colorAttachmentCount",
   "VkRenderingInputAttachmentIndexInfo.colorAttachmentCount",
+)
+
+/** Kotlin conditions for leaving out a list although its explicit count is not zero, if there are any. */
+internal val emptyListConditions = mapOf(
+  "VkFramebufferCreateInfo.pAttachments" to "VulkanFramebufferCreateFlags.Imageless in flags",
+)
+
+/** What applications have to know in addition to the comment of the registry. */
+internal val additionalComments = mapOf(
+  "VkAttachmentDescription.stencilLoadOp" to STENCIL_LOAD_COMMENT,
+  "VkAttachmentDescription2.stencilLoadOp" to STENCIL_LOAD_COMMENT,
+  "VkFramebufferCreateInfo.pAttachments" to "Can only be left out with the flag `Imageless`",
+  "VkPipelineColorBlendStateCreateInfo.pAttachments" to
+    "One for each color attachment, also if all of their state is dynamic, which ignores the values",
+  "VkPipelineViewportStateCreateInfo.pScissors" to "Can only be left out if the scissors are a dynamic state",
+  "VkPipelineViewportStateCreateInfo.pViewports" to "Can only be left out if the viewports are a dynamic state",
+  "VkSemaphoreSubmitInfo.value" to "The value of a timeline semaphore; binary semaphores ignore it",
 )
 
 /** Default values that turn something off or leave it unused: a Kotlin expression, or the C constant of an enum. */
@@ -108,8 +148,12 @@ internal val additionalDefaults = mapOf(
   "VkImageMemoryBarrier.dstQueueFamilyIndex" to "VulkanQueueFamilyIndex.Ignored",
   "VkImageMemoryBarrier2.srcQueueFamilyIndex" to "VulkanQueueFamilyIndex.Ignored",
   "VkImageMemoryBarrier2.dstQueueFamilyIndex" to "VulkanQueueFamilyIndex.Ignored",
+  "VkImageToMemoryCopy.memoryImageHeight" to "0u",
+  "VkImageToMemoryCopy.memoryRowLength" to "0u",
   "VkImageViewCreateInfo.components" to "VulkanComponentMapping()",
   "VkMemoryAllocateFlagsInfo.deviceMask" to "0u",
+  "VkMemoryToImageCopy.memoryImageHeight" to "0u",
+  "VkMemoryToImageCopy.memoryRowLength" to "0u",
   "VkPipelineColorBlendAttachmentState.srcColorBlendFactor" to "VK_BLEND_FACTOR_ZERO",
   "VkPipelineColorBlendAttachmentState.dstColorBlendFactor" to "VK_BLEND_FACTOR_ZERO",
   "VkPipelineColorBlendAttachmentState.colorBlendOp" to "VK_BLEND_OP_ADD",
@@ -120,6 +164,7 @@ internal val additionalDefaults = mapOf(
   "VkPipelineColorBlendStateCreateInfo.logicOp" to "VK_LOGIC_OP_COPY",
   "VkPipelineDepthStencilStateCreateInfo.maxDepthBounds" to "1f",
   "VkPipelineDepthStencilStateCreateInfo.minDepthBounds" to "0f",
+  "VkPipelineMultisampleStateCreateInfo.minSampleShading" to "1f",
   "VkPipelineRasterizationStateCreateInfo.depthBiasClamp" to "0f",
   "VkPipelineRasterizationStateCreateInfo.depthBiasConstantFactor" to "0f",
   "VkPipelineRasterizationStateCreateInfo.depthBiasSlopeFactor" to "0f",
@@ -139,7 +184,6 @@ internal val additionalDefaults = mapOf(
   "VkSamplerCreateInfo.mipLodBias" to "0f",
   "VkSamplerYcbcrConversionCreateInfo.components" to "VulkanComponentMapping()",
   "VkSemaphoreSubmitInfo.deviceIndex" to "0u",
-  "VkSemaphoreSubmitInfo.value" to "0u",
   "VkStencilOpState.failOp" to "VK_STENCIL_OP_KEEP",
   "VkStencilOpState.passOp" to "VK_STENCIL_OP_KEEP",
   "VkStencilOpState.depthFailOp" to "VK_STENCIL_OP_KEEP",
@@ -156,6 +200,8 @@ internal val requiredMembers = setOf(
   "VkDeviceQueueCreateInfo.pQueuePriorities",
   "VkImageMemoryBarrier2.srcStageMask",
   "VkImageMemoryBarrier2.dstStageMask",
+  "VkMemoryBarrier.srcAccessMask",
+  "VkMemoryBarrier.dstAccessMask",
   "VkMemoryBarrier2.srcStageMask",
   "VkMemoryBarrier2.dstStageMask",
   "VkPipelineColorBlendAttachmentState.colorWriteMask",
@@ -175,11 +221,32 @@ internal val nullableHandles = setOf(
   "VkDescriptorUpdateTemplateCreateInfo.pipelineLayout",
 )
 
+/** Handles that must not be null, although the registry leaves this to the text of the specification. */
+internal val requiredHandles = setOf(
+  "VkDescriptorSetLayoutBinding.pImmutableSamplers",
+  "VkFramebufferCreateInfo.pAttachments",
+)
+
+/** Members with the index of a queue family, a subpass or an attachment, but not their number. */
+private val indexMember = Regex(".*(QueueFamily|Attachment)\\w*Ind(ex|ices)|.*Subpass", RegexOption.IGNORE_CASE)
+
+/** Fails if an index in the [structs] would silently become a plain number. */
+internal fun checkIndexMembers(structs: List<VulkanStruct>) {
+  val indices = structs.flatMap { struct ->
+    struct.members
+      .filter { it.typeName == "uint32_t" && indexMember.matches(it.name) }
+      .map { "${struct.name}.${it.name}" }
+  }
+  val unknown = indices - numberClasses.keys
+  check(unknown.isEmpty()) { "The rules of the generator have no Kotlin type for the indices $unknown" }
+}
+
 /** Fails if a rule belongs to no member of the [structs], e.g. because of a typo. */
 internal fun checkStructMemberRules(structs: List<VulkanStruct>) {
   val members = structs.flatMap { struct -> struct.members.map { "${struct.name}.${it.name}" } }.toSet()
-  val rules = numberClasses.keys + arrayClasses.keys + identifierClasses.keys + explicitCounts +
-    additionalDefaults.keys + requiredMembers + nullableHandles
+  val rules = numberClasses.keys + arrayClasses.keys + identifierClasses.keys +
+    computedListSizes.keys + explicitCounts + emptyListConditions.keys + additionalComments.keys +
+    additionalDefaults.keys + requiredMembers + nullableHandles + requiredHandles
   val unknown = rules - members
   check(unknown.isEmpty()) { "The Vulkan registry has no struct members $unknown, for which the generator has rules" }
 }

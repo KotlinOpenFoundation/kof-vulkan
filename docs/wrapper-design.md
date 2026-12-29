@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, the irregular structs and the API dump are missing.
+Status: step 1 is in progress, the API dump is missing.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -175,8 +175,8 @@ The generator fails if two constants of an enum get the same name.
 
 Some constants, such as `VK_QUEUE_FAMILY_IGNORED`, belong to no enum, and the members using them are plain numbers.
 Indices with special values become inline value classes, so that they cannot be mixed up:
-`VulkanQueueFamilyIndex` (`Ignored`, `External`), `VulkanAttachmentIndex` (`Unused`)
-and `VulkanSubpassIndex` (`External`).
+`VulkanQueueFamilyIndex` (`Ignored`, `External`), `VulkanSubpassIndex` (`External`),
+and `VulkanAttachmentIndex`, `VulkanInputAttachmentIndex` and `VulkanColorAttachmentLocation` (`Unused`).
 
 `VulkanApiVersion` is an inline value class with variant, major, minor and patch, which replaces the C macros.
 It is created from these numbers and has the constants `V1_0` to `V1_4`.
@@ -199,7 +199,7 @@ are top-level constants with their C names, like the functions.
 - Unions become sealed interfaces, e.g. `VulkanClearValue` with `Color` and `DepthStencil`.
 - Handles that the registry marks as optional are nullable, also as elements of lists.
   Handles that it only marks as not validated automatically (`noautovalidity`) may have to be null in some cases,
-  e.g. `VkBindImageMemoryInfo.memory`: a list in the generator decides for each of them.
+  e.g. `VkBindImageMemoryInfo.memory`: lists in the generator decide for each of them.
 
 **Default values.** Members without a default value are required.
 Default values have:
@@ -210,15 +210,18 @@ Default values have:
   e.g. blend factors, component mappings, `basePipelineIndex`, and `Ignored` for the queue families of barriers
 
 Another list removes defaults that are valid, but silently have no effect:
-without `colorWriteMask` nothing is drawn, and without the stage masks of barriers and `VkSemaphoreSubmitInfo`
-nothing is synchronized.
+without `colorWriteMask` nothing is drawn, and nothing is synchronized without the stage masks of barriers,
+the access masks of `VkMemoryBarrier`, or the stage mask and value of `VkSemaphoreSubmitInfo`.
+The default `Load` of `stencilLoadOp` is not valid for a stencil format with the initial layout `Undefined`,
+but the validation layers report it, while `DontCare` would silently lose the stencil values.
 
 **Lists and counts.** A pointer with a length becomes a `List`, and the count is derived from it.
-17 of the 277 input structs do not follow this rule and are mapped by hand:
+Some structs do not follow this rule, and have rules in the generator or are written by hand:
 
 | Case                                              | Example                        | Mapping                               |
 |---------------------------------------------------|--------------------------------|---------------------------------------|
 | The count matters without a list                  | `VkDescriptorSetLayoutBinding` | explicit count and optional list      |
+| The list can only be missing with a flag          | `VkFramebufferCreateInfo`      | explicit count, the flag is checked   |
 | Several lists share a count                       | `VkSubmitInfo`                 | lists that must have the same size    |
 | The list depends on another member                | `VkWriteDescriptorSet`         | sealed type                           |
 | The size is computed                              | `VkShaderModuleCreateInfo`     | `UIntArray`                           |
@@ -234,6 +237,9 @@ Otherwise the driver would read beyond the shorter list, and only the wrapper kn
 
 Arrays such as `UIntArray` are used only for large or frequent numbers, as they avoid an object per element.
 Classes with arrays compare them by content, like `GlfwImage` in `kof-glfw`.
+
+Data without a size, e.g. `VkMemoryToImageCopy.pHostPointer`, is a native pointer that needs the opt-in.
+These structs are no data classes, as their `copy` would not need it.
 
 **Arrays of fixed size.** A list would accept a wrong number of values, so they become:
 
@@ -253,7 +259,7 @@ The chain of a struct inside a chain, e.g. of `VkPhysicalDeviceFeatures2`, is in
 For structs the wrapper does not have, a chain accepts a raw element with a native pointer,
 which has to stay valid until the call returns.
 It contains a single struct, whose `pNext` the wrapper overwrites to link the chain.
-Using it twice in a chain is an error, as the chain would have no end.
+Using it twice in a call is an error, as linking it again would change the other chain.
 
 **Structs filled by Vulkan** are only read, and some, such as features, can also be passed to Vulkan.
 The caller names the chained structs to query and gets them from the result by the same name.
@@ -449,8 +455,10 @@ The plugin reads `vk.xml` of the downloaded headers and writes Kotlin sources in
 so nothing generated is committed.
 
 Its lists and tables name the hand-written items and the mappings the registry does not contain.
-It fails for an item that it can neither generate nor find in them.
-Hand-written are the irregular structs, the loader, debug messages, mapped memory, swapchains, pipelines
+It fails for a type of the core that it can neither generate nor find in them, for an index without a Kotlin type,
+for two types with the same Kotlin name, and for entries that match nothing in the registry.
+Hand-written are the clear values, `VkWriteDescriptorSet`, `VkShaderModuleCreateInfo`,
+`VkPhysicalDeviceGroupProperties`, the loader, debug messages, mapped memory, swapchains, pipelines
 and the functions with `void*` data.
 
 KDoc is generated from the registry: the comment if there is one, the Vulkan version or extension,
@@ -480,8 +488,8 @@ The hash covers a list with the path and hash of `vk.xml` and of each header,
 and the build checks it after the download and whenever one of the extracted files was changed.
 The archive itself is not hashed, as GitHub does not guarantee that generated archives stay identical.
 
-The generator parses the registry without external entities, accepts only valid identifiers as names,
-and escapes comments, so that text of the registry cannot become code.
+The generator parses the registry without external entities, accepts only valid identifiers as names
+and numbers as versions, and escapes comments, so that text of the registry cannot become code.
 
 ## Performance
 
@@ -520,11 +528,10 @@ without most of the hand-written structs and functions.
 
 CI needs these changes:
 
-- the check of the committed API dumps, and a step `./kotlin test -p jvm` for the tests of the generator
 - a software Vulkan driver and the validation layers on Windows and Linux x64, as `kof-glfw` does for the driver
 - on Windows the Vulkan loader in the system directory:
   `kof-glfw` puts it next to the test binaries, where `VulkanLoader` does not search
-- the Linux arm64 job runs the test binaries of all modules; now it runs only that of `kof-vulkan-interop`
+- the test binaries of new modules in the Linux arm64 job, which names each module
 
 CI has no Vulkan driver on macOS, so the driver tests have to run manually there before a release.
 
@@ -548,6 +555,9 @@ Until then, applications have to convert these handles through their native poin
 1. Hash of the headers, scratch buffer, handle classes, generator for the types of the core
    including chains and the copying of structs, and the API dump.
 2. Loader and functions of the core, and `kof-vulkan-debug-wrapper`.
+   Top-level constants such as `VK_WHOLE_SIZE`,
+   and those of `VK_KHR_portability_enumeration` such as `VulkanInstanceCreateFlags.EnumeratePortability`,
+   which the core module contains for macOS.
    The calls of the example run with a real driver and the validation layers in CI.
 3. `kof-vulkan-swapchain-wrapper`, the minimal renderer, and the benchmark of a frame loop.
 4. README, and the change of `kof-glfw-vulkan-wrapper`.

@@ -7,6 +7,7 @@ import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.CVariable
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.UIntVar
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
@@ -35,7 +36,7 @@ inline fun <T, reified N : CVariable> ScratchBuffer.writeList(
   return array
 }
 
-/** Copies [bytes] to a C array. Returns `null` for no bytes. */
+/** Copies [bytes] to a C array, or returns `null` for no bytes. */
 @VulkanModuleApi
 fun ScratchBuffer.writeBytes(bytes: ByteArray): CPointer<ByteVar>? {
   if (bytes.isEmpty()) return null
@@ -45,7 +46,26 @@ fun ScratchBuffer.writeBytes(bytes: ByteArray): CPointer<ByteVar>? {
   return array
 }
 
-/** Copies [text] to a C string. A zero character is rejected, as Vulkan would not read what follows it. */
+/** Copies [numbers] to a C array, or returns `null` for no numbers. */
+@VulkanModuleApi
+fun ScratchBuffer.writeNumbers(numbers: UIntArray): CPointer<UIntVar>? {
+  if (numbers.isEmpty()) return null
+
+  val array = allocArray<UIntVar>(numbers.size)
+  val byteCount = numbers.size.toLong() * UInt.SIZE_BYTES
+  numbers.usePinned { memcpy(array, it.addressOf(0), byteCount.convert()) }
+  return array
+}
+
+/** Returns a C array of [size] elements that Vulkan can fill, or `null` for no elements. */
+@VulkanModuleApi
+inline fun <reified N : CVariable> ScratchBuffer.allocateList(size: UInt): CPointer<N>? =
+  if (size == 0u) null else allocArray<N>(size.toInt())
+
+/**
+ * Copies [text] to a C string.
+ * A zero character is rejected, as Vulkan would not read what follows it.
+ */
 @VulkanModuleApi
 fun ScratchBuffer.writeString(text: String): CPointer<ByteVar> {
   require('\u0000' !in text) { "The text '$text' contains a zero character at index ${text.indexOf('\u0000')}" }

@@ -28,23 +28,6 @@ private val hiddenStructs = setOf(
   "VkPipelineCacheHeaderVersionOne",
 )
 
-/** Structs that need hand-written classes, and those that contain them. */
-private val missingStructs = setOf(
-  "VkCopyImageToMemoryInfo",
-  "VkCopyMemoryToImageInfo",
-  "VkGraphicsPipelineCreateInfo",
-  "VkImageToMemoryCopy",
-  "VkMemoryToImageCopy",
-  "VkPhysicalDeviceGroupProperties",
-  "VkPhysicalDeviceHostImageCopyProperties",
-  "VkPhysicalDeviceVulkan14Properties",
-  "VkPipelineMultisampleStateCreateInfo",
-  "VkPushDescriptorSetInfo",
-  "VkPushDescriptorSetWithTemplateInfo",
-  "VkShaderModuleCreateInfo",
-  "VkWriteDescriptorSet",
-)
-
 /** Handles with hand-written classes, as Vulkan functions are called through them. */
 private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
 
@@ -82,17 +65,15 @@ private fun handleSources(registry: VulkanRegistry): Map<String, String> {
 private fun structSources(registry: VulkanRegistry): Map<String, String> {
   val structs = registry.coreStructs().filter { it.name !in hiddenStructs }
   checkStructMemberRules(structs)
+  checkIndexMembers(structs)
 
   val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs)
-  val (supported, unsupported) = structs.partition(mapper::isSupported)
-  val unsupportedNames = unsupported.map { it.name }.toSet()
-  check(unsupportedNames == missingStructs) {
-    "The generator does not support the structs ${unsupportedNames - missingStructs}, " +
-      "and unexpectedly supports ${missingStructs - unsupportedNames}"
-  }
+  val generatedStructs = structs.filter { it.name !in handWrittenTypes }
+  val unsupported = generatedStructs.filterNot(mapper::isSupported).map { it.name }
+  check(unsupported.isEmpty()) { "The generator does not support the structs $unsupported" }
 
   val extensibleStructs = structs.filter { it.chain?.isExtensible == true }
-  return supported.associate { it.wrapperName to structSource(it, mapper, extensibleStructs) } +
+  return generatedStructs.associate { it.wrapperName to structSource(it, mapper, extensibleStructs) } +
     extensibleStructs.associate { it.extensionInterface to extensionInterfaceSource(it) } +
     ("VulkanRawStruct" to rawStructSource(extensibleStructs))
 }

@@ -21,21 +21,38 @@ fun ScratchBuffer.writeChain(elements: List<VulkanChainElement>): CPointer<VkBas
 fun ScratchBuffer.allocateChain(keys: List<VulkanChainKey<Any>>): CPointer<VkBaseOutStructure>? =
   linkChain(keys) { it.allocate(this) }
 
+/**
+ * Allocates the lists of the structs that [allocateChain] returned for the same [keys].
+ * Returns whether there are any, so that Vulkan has to be called again to fill them.
+ */
+@VulkanModuleApi
+fun ScratchBuffer.allocateLists(keys: List<VulkanChainKey<Any>>, first: COpaquePointer?): Boolean {
+  val hasLists = mapStructs(keys, first) { key, struct -> key.allocateLists(struct, this) }
+  return hasLists.any { it }
+}
+
 /** Reads the chain that [allocateChain] returned for the same [keys]. */
 @VulkanModuleApi
-fun <T : Any> readChain(keys: List<VulkanChainKey<T>>, first: COpaquePointer?): List<T> {
-  var next = first?.reinterpret<VkBaseOutStructure>()
-  return keys.map { key ->
-    val struct = checkNotNull(next) { "The chain has fewer structs than the ${keys.size} that were queried" }
-    next = struct.pointed.pNext
-    key.read(struct)
-  }
-}
+fun <T : Any> readChain(keys: List<VulkanChainKey<T>>, first: COpaquePointer?): List<T> =
+  mapStructs(keys, first) { key, struct -> key.read(struct) }
 
 /** Returns the struct of the [key] from the structs that were queried. */
 @VulkanModuleApi
 fun <T : Any> List<Any>.structOf(key: VulkanChainKey<T>): T =
   requireNotNull(key.findIn(this)) { "The struct for the key $key was not queried" }
+
+private inline fun <T : Any, R> mapStructs(
+  keys: List<VulkanChainKey<T>>,
+  first: COpaquePointer?,
+  transform: (VulkanChainKey<T>, CPointer<VkBaseOutStructure>) -> R,
+): List<R> {
+  var next = first?.reinterpret<VkBaseOutStructure>()
+  return keys.map { key ->
+    val struct = checkNotNull(next) { "The chain has fewer structs than the ${keys.size} that were queried" }
+    next = struct.pointed.pNext
+    transform(key, struct)
+  }
+}
 
 private inline fun <T> linkChain(
   items: List<T>,
