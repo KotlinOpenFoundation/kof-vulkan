@@ -30,8 +30,7 @@ internal fun apiReport(
     omittedChainsSection(coreStructs) +
     section("types written by hand", handWrittenTypes.sorted()) +
     section("types without a wrapper", hiddenTypes.sorted()) +
-    section("functions written by hand", handWrittenFunctions.sorted()) +
-    section("functions that are missing", missingFunctions.sorted())
+    section("functions written by hand", handWrittenFunctions.sorted())
   return sections.joinToString("\n\n", postfix = "\n")
 }
 

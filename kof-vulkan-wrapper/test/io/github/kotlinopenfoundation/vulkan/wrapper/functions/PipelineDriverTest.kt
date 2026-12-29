@@ -7,6 +7,8 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPipelineCreateF
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPolygonMode
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPrimitiveTopology
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanShaderStageFlags
+import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
+import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanPipelineCacheHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.indices.VulkanSubpassIndex
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.queueFamily
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.submitCommands
@@ -22,6 +24,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPipelineRaste
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPipelineRenderingCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPipelineShaderStageCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPipelineVertexInputStateCreateInfo
+import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPushConstantRange
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanShaderModuleCreateInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +41,9 @@ class PipelineDriverTest {
     withDevice(VulkanApiVersion.V1_3, features) { device ->
       val localSize = uintArrayOf(0x0006_0010u, 1u, 17u, 1u, 1u, 1u)
       val module = vkCreateShaderModule(device, emptyShader(GL_COMPUTE, executionMode = localSize))
-      val layout = vkCreatePipelineLayout(device, VulkanPipelineLayoutCreateInfo())
+      val constants = VulkanPushConstantRange(VulkanShaderStageFlags.Compute, offset = 0u, size = 4u)
+      val layout =
+        vkCreatePipelineLayout(device, VulkanPipelineLayoutCreateInfo(pushConstantRanges = listOf(constants)))
       val cache = vkCreatePipelineCache(device, VulkanPipelineCacheCreateInfo())
       val stage = VulkanPipelineShaderStageCreateInfo(
         stage = VulkanShaderStageFlags.Compute,
@@ -49,6 +54,7 @@ class PipelineDriverTest {
 
       val pipelines = vkCreateComputePipelines(device, cache, listOf(createInfo, createInfo))
       assertEquals(2, pipelines.toSet().size)
+      checkCacheData(device, cache)
 
       // whether the driver can return a pipeline without compiling it depends on the driver
       val withoutCompiling = createInfo.copy(flags = VulkanPipelineCreateFlags.FailOnPipelineCompileRequired)
@@ -58,6 +64,7 @@ class PipelineDriverTest {
       val commandPool = vkCreateCommandPool(device, VulkanCommandPoolCreateInfo(queueFamilyIndex = queueFamily))
       submitCommands(device, commandPool) { commandBuffer ->
         vkCmdBindPipeline(commandBuffer, VulkanPipelineBindPoint.Compute, pipelines.first())
+        vkCmdPushConstants(commandBuffer, layout, VulkanShaderStageFlags.Compute, offset = 0u, values = ByteArray(4))
         vkCmdDispatch(commandBuffer, groupCountX = 1u, groupCountY = 1u, groupCountZ = 1u)
       }
 
@@ -67,6 +74,15 @@ class PipelineDriverTest {
       vkDestroyPipelineLayout(device, layout)
       vkDestroyShaderModule(device, module)
     }
+  }
+
+  private fun checkCacheData(device: VulkanDeviceHandle, cache: VulkanPipelineCacheHandle) {
+    val data = vkGetPipelineCacheData(device, cache)
+    // the data starts with the size of its header, which Vulkan defines
+    assertEquals(32, data.first())
+
+    val copy = vkCreatePipelineCache(device, VulkanPipelineCacheCreateInfo(initialData = data))
+    vkDestroyPipelineCache(device, copy)
   }
 
   @Test

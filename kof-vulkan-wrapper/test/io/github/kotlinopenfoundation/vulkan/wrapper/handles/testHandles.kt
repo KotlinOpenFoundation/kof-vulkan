@@ -56,6 +56,12 @@ fun pipelineHandle(address: Long) = VulkanPipelineHandle(pointer(address))
 
 fun pipelineCacheHandle(address: Long) = VulkanPipelineCacheHandle(pointer(address))
 
+fun pipelineLayoutHandle(address: Long) = VulkanPipelineLayoutHandle(pointer(address))
+
+fun queryPoolHandle(address: Long) = VulkanQueryPoolHandle(pointer(address))
+
+fun descriptorUpdateTemplateHandle(address: Long) = VulkanDescriptorUpdateTemplateHandle(pointer(address))
+
 fun samplerHandle(address: Long) = VulkanSamplerHandle(pointer(address))
 
 fun VulkanObject.address(): ULong = objectHandle

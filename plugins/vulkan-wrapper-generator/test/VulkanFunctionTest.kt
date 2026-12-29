@@ -200,7 +200,7 @@ class VulkanFunctionTest {
       function("vkEnumerateInstanceLayerProperties", "uint32_t"),
       function("vkEnumerateInstanceVersion", "uint32_t"),
     )
-    val names = hiddenFunctions + handWrittenFunctions + missingFunctions + functionComments.keys
+    val names = hiddenFunctions + handWrittenFunctions + functionComments.keys
     return global + (names - global.map { it.name }.toSet()).map { function(it, "VkDevice") }
   }
 

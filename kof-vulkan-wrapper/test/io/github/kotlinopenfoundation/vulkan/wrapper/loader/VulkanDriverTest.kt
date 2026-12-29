@@ -8,17 +8,25 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanAccessFlags2
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanBufferUsageFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanMemoryPropertyFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPipelineStageFlags2
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanQueryResultFlags
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanQueryType
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanSharingMode
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkAllocateMemory
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkBindBufferMemory
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdBeginQuery
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdEndQuery
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdFillBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdPipelineBarrier2
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdResetQueryPool
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCmdUpdateBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateCommandPool
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreatePrivateDataSlot
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateQueryPool
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyCommandPool
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyPrivateDataSlot
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyQueryPool
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDeviceWaitIdle
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateDeviceExtensionProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateInstanceExtensionProperties
@@ -35,6 +43,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDevi
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceQueueFamilyProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceQueueFamilyProperties2
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPrivateData
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetQueryPoolResults
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkMapMemory
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkSetPrivateData
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkUnmapMemory
@@ -51,6 +60,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPhysicalDevic
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPhysicalDeviceVulkan13Features
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPhysicalDeviceVulkan13Properties
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanPrivateDataSlotCreateInfo
+import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanQueryPoolCreateInfo
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,7 +141,8 @@ class VulkanDriverTest {
 
       val commandPool = vkCreateCommandPool(device, VulkanCommandPoolCreateInfo(queueFamilyIndex = queueFamily))
       submitCommands(device, commandPool) { commandBuffer ->
-        vkCmdFillBuffer(commandBuffer, buffer, dstOffset = 0u, size = BUFFER_SIZE, data = 1u)
+        vkCmdFillBuffer(commandBuffer, buffer, dstOffset = 0u, size = BUFFER_SIZE - 4u, data = 1u)
+        vkCmdUpdateBuffer(commandBuffer, buffer, dstOffset = BUFFER_SIZE - 4u, data = byteArrayOf(2, 0, 0, 0))
         val barrier = VulkanMemoryBarrier2(
           srcStageMask = VulkanPipelineStageFlags2.AllTransfer,
           srcAccessMask = VulkanAccessFlags2.TransferWrite,
@@ -144,11 +155,46 @@ class VulkanDriverTest {
       val numbers = IntArray(BUFFER_SIZE.toInt() / Int.SIZE_BYTES)
       vkMapMemory(device, memory, offset = 0u, size = BUFFER_SIZE).read(numbers)
       vkUnmapMemory(device, memory)
-      assertTrue(numbers.all { it == 1 })
+      assertTrue(numbers.dropLast(1).all { it == 1 })
+      assertEquals(2, numbers.last())
 
       vkDestroyCommandPool(device, commandPool)
       vkDestroyBuffer(device, buffer)
       vkFreeMemory(device, memory)
+    }
+  }
+
+  @Test
+  fun `a real driver returns the results of queries`() {
+    val features = VulkanPhysicalDeviceVulkan13Features(synchronization2 = true)
+    withDevice(VulkanApiVersion.V1_3, features) { device ->
+      val createInfo = VulkanQueryPoolCreateInfo(queryType = VulkanQueryType.Occlusion, queryCount = 2u)
+      val queryPool = vkCreateQueryPool(device, createInfo)
+      val commandPool = vkCreateCommandPool(device, VulkanCommandPoolCreateInfo(queueFamilyIndex = queueFamily))
+      submitCommands(device, commandPool) { commandBuffer ->
+        vkCmdResetQueryPool(commandBuffer, queryPool, firstQuery = 0u, queryCount = 2u)
+        vkCmdBeginQuery(commandBuffer, queryPool, query = 0u)
+        vkCmdEndQuery(commandBuffer, queryPool, query = 0u)
+      }
+
+      val results = vkGetQueryPoolResults(
+        device,
+        queryPool,
+        firstQuery = 0u,
+        queryCount = 2u,
+        dataSize = 32u,
+        stride = 16u,
+        flags = VulkanQueryResultFlags.Result64 + VulkanQueryResultFlags.WithAvailability,
+      )
+
+      // the second query was never used, so only the first one has a result, which is no samples
+      val numbers = results.toULongArray()
+      assertEquals(0u, numbers[0])
+      assertTrue(numbers[1] != 0uL)
+      assertEquals(0u, numbers[3])
+
+      vkDestroyCommandPool(device, commandPool)
+      vkDestroyQueryPool(device, queryPool)
     }
   }
 
