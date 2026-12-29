@@ -127,7 +127,7 @@ class ScratchBufferTest {
     val _ = buffer.alloc(size = 100, align = 8)
     val inner = heap.lastAllocated
     val _ = buffer.alloc(size = 100, align = 8)
-    buffer.releaseTo(usedSize, heapAllocationCount)
+    buffer.releaseTo(usedSize, heapAllocationCount, usedStructCount = 0)
 
     assertEquals(1, buffer.heapAllocationCount)
     assertEquals(2, heap.freed.size)
@@ -152,6 +152,33 @@ class ScratchBufferTest {
     assertFailsWith<IllegalArgumentException> { buffer.alloc(size = -1, align = 8) }
     assertFailsWith<IllegalArgumentException> { buffer.alloc(size = 1, align = 0) }
     assertFailsWith<IllegalArgumentException> { buffer.alloc(size = 1, align = 32) }
+  }
+
+  @Test
+  fun `a struct can only be used once in a call and the calls inside of it`() {
+    withScratchBuffer { buffer ->
+      val struct = buffer.alloc<LongVar>().ptr
+      buffer.useOnce(struct)
+
+      assertFailsWith<IllegalArgumentException> { buffer.useOnce(struct) }
+      assertFailsWith<IllegalArgumentException> { withScratchBuffer { it.useOnce(struct) } }
+    }
+  }
+
+  @Test
+  fun `a struct can be used again after a call returned or failed`() {
+    withScratchBuffer { buffer ->
+      val struct = buffer.alloc<LongVar>().ptr
+
+      withScratchBuffer { it.useOnce(struct) }
+      assertFailsWith<IllegalStateException> {
+        withScratchBuffer {
+          it.useOnce(struct)
+          error("The call fails")
+        }
+      }
+      withScratchBuffer { it.useOnce(struct) }
+    }
   }
 
   @Test

@@ -39,10 +39,18 @@ internal val numberMappings: Map<String, ElementMapping> = mapOf(
   "float" to numberMapping("Float", zero = "0f"),
   "int32_t" to numberMapping("Int", zero = "0"),
   "size_t" to numberMapping("ULong", zero = "0u"),
+  "uint16_t" to numberMapping("UShort", zero = "0u"),
   "uint8_t" to numberMapping("UByte", zero = "0u"),
   "uint32_t" to numberMapping("UInt", zero = "0u"),
   "uint64_t" to numberMapping("ULong", zero = "0u"),
   "VkDeviceSize" to numberMapping("ULong", zero = "0u"),
+)
+
+/** Text that is passed to Vulkan. */
+internal val stringMapping = ElementMapping(
+  kotlinType = "String",
+  toNative = { "scratch.writeString($it)" },
+  fromNative = null,
 )
 
 private fun numberMapping(kotlinType: String, zero: String) = ElementMapping(kotlinType, zero, fromNative = { it })

@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, the structs with chains and the API dump are missing.
+Status: step 1 is in progress, the irregular structs and the API dump are missing.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -246,12 +246,14 @@ A table in the generator maps each of them, and the generator fails for one that
 
 **Chains.** `pNext` becomes `next: List<VulkanDeviceCreateInfoExtension>`,
 so only structs that Vulkan allows in this chain compile.
+A struct has this property only if the registry contains structs for its chain, also if only extensions have them.
 Using a struct twice is not prevented; the validation layers report it.
 The chain of a struct inside a chain, e.g. of `VkPhysicalDeviceFeatures2`, is inserted after that struct.
 
 For structs the wrapper does not have, a chain accepts a raw element with a native pointer,
 which has to stay valid until the call returns.
 It contains a single struct, whose `pNext` the wrapper overwrites to link the chain.
+Using it twice in a chain is an error, as the chain would have no end.
 
 **Structs filled by Vulkan** are only read, and some, such as features, can also be passed to Vulkan.
 The caller names the chained structs to query and gets them from the result by the same name.
@@ -309,7 +311,8 @@ as with `VK_NOT_READY` a part of the results can be available.
 As `pAllocator` is always `null`, objects created with an allocator elsewhere,
 e.g. by `glfwCreateWindowSurface`, must not be destroyed with the wrapper.
 
-Except for the sizes of lists, the wrapper does not validate calls, and it does not track lifetimes:
+Except for the sizes of lists and zero characters in text, which would cut it off,
+the wrapper does not validate calls, and it does not track lifetimes:
 that is the task of the validation layers and of the planned `kof-vulkan-kotlin`.
 
 ### Swapchains

@@ -13,11 +13,37 @@ import kotlin.io.path.writeText
 /** Enums of parts of Vulkan that the wrapper does not expose: `sType` and the callbacks of `pAllocator`. */
 private val hiddenEnums = setOf("VkStructureType", "VkInternalAllocationType", "VkSystemAllocationScope")
 
-/**
- * Structs that are not needed: Vulkan writes the feedback through a pointer that the wrapper does not expose,
- * and the header is part of the data of a pipeline cache, but not a parameter.
- */
-private val hiddenStructs = setOf("VkPipelineCacheHeaderVersionOne", "VkPipelineCreationFeedback")
+/** Structs that the wrapper does not have, although they are part of the core. */
+private val hiddenStructs = setOf(
+  // function pointers are not exposed
+  "VkAllocationCallbacks",
+  // only for C code that handles any chain
+  "VkBaseInStructure",
+  "VkBaseOutStructure",
+  // Vulkan writes to memory that they point to, so they can only be used as raw structs
+  "VkBindMemoryStatus",
+  "VkPipelineCreationFeedback",
+  "VkPipelineCreationFeedbackCreateInfo",
+  // part of the data of a pipeline cache, but not a parameter
+  "VkPipelineCacheHeaderVersionOne",
+)
+
+/** Structs that need hand-written classes, and those that contain them. */
+private val missingStructs = setOf(
+  "VkCopyImageToMemoryInfo",
+  "VkCopyMemoryToImageInfo",
+  "VkGraphicsPipelineCreateInfo",
+  "VkImageToMemoryCopy",
+  "VkMemoryToImageCopy",
+  "VkPhysicalDeviceGroupProperties",
+  "VkPhysicalDeviceHostImageCopyProperties",
+  "VkPhysicalDeviceVulkan14Properties",
+  "VkPipelineMultisampleStateCreateInfo",
+  "VkPushDescriptorSetInfo",
+  "VkPushDescriptorSetWithTemplateInfo",
+  "VkShaderModuleCreateInfo",
+  "VkWriteDescriptorSet",
+)
 
 /** Handles with hand-written classes, as Vulkan functions are called through them. */
 private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
@@ -54,11 +80,33 @@ private fun handleSources(registry: VulkanRegistry): Map<String, String> {
 }
 
 private fun structSources(registry: VulkanRegistry): Map<String, String> {
-  val structs = registry.coreStructs()
+  val structs = registry.coreStructs().filter { it.name !in hiddenStructs }
   checkStructMemberRules(structs)
 
   val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs)
-  return structs
-    .filter { it.name !in hiddenStructs && mapper.isSupported(it) }
-    .associate { it.wrapperName to structSource(it, mapper.propertiesOf(it)) }
+  val (supported, unsupported) = structs.partition(mapper::isSupported)
+  val unsupportedNames = unsupported.map { it.name }.toSet()
+  check(unsupportedNames == missingStructs) {
+    "The generator does not support the structs ${unsupportedNames - missingStructs}, " +
+      "and unexpectedly supports ${missingStructs - unsupportedNames}"
+  }
+
+  val extensibleStructs = structs.filter { it.chain?.isExtensible == true }
+  return supported.associate { it.wrapperName to structSource(it, mapper, extensibleStructs) } +
+    extensibleStructs.associate { it.extensionInterface to extensionInterfaceSource(it) } +
+    ("VulkanRawStruct" to rawStructSource(extensibleStructs))
+}
+
+private fun structSource(
+  struct: VulkanStruct,
+  mapper: StructMemberMapper,
+  extensibleStructs: List<VulkanStruct>,
+): String {
+  val extendedStructNames = struct.chain?.extendedStructs.orEmpty()
+  return structSource(
+    struct,
+    properties = mapper.propertiesOf(struct),
+    isReadable = mapper.isReadable(struct),
+    extendedStructs = extensibleStructs.filter { it.name in extendedStructNames },
+  )
 }

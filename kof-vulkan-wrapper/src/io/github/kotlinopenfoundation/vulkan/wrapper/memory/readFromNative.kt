@@ -12,6 +12,12 @@ import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toKString
 import kotlin.uuid.Uuid
 
+/** Returns the eight bytes of a Windows `LUID` as a number. */
+@VulkanModuleApi
+fun CPointer<UByteVar>.readLuid(): ULong = readBytes(ULong.SIZE_BYTES).foldRight(0uL) { byte, value ->
+  (value shl Byte.SIZE_BITS) or byte.toUByte().toULong()
+}
+
 /** Returns the text up to the terminating zero, or of all [size] bytes if there is none. */
 @VulkanModuleApi
 fun CPointer<ByteVar>.readString(size: Int): String = readBytes(size).toKString()

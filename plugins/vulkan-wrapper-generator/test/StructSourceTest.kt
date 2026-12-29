@@ -11,9 +11,20 @@ class StructSourceTest {
   private val property =
     StructProperty("width", "UInt", "0u", listOf("native.width = width"), "width", "Width */ in pixels")
 
+  private val input = VulkanStruct(
+    "VkInput", "1.0", isReturnedOnly = false, emptyList(), VulkanChain("VK_STRUCTURE_TYPE_INPUT", isExtensible = true),
+  )
+  private val output = VulkanStruct(
+    "VkOutput", "1.0", isReturnedOnly = true, emptyList(),
+    VulkanChain("VK_STRUCTURE_TYPE_OUTPUT", isFilledByVulkan = true, isExtensible = true),
+  )
+  private val extension = VulkanStruct(
+    "VkExtension", "1.0", isReturnedOnly = false, emptyList(), VulkanChain("VK_STRUCTURE_TYPE_EXTENSION"),
+  )
+
   @Test
   fun `a struct is a data class with functions for copying`() {
-    val source = structSource(struct, listOf(property))
+    val source = structSource(struct, listOf(property), isReadable = true)
 
     assertContains(source, "data class VulkanExtent2D(\n  val width: UInt = 0u,\n)")
     assertContains(
@@ -25,14 +36,14 @@ class StructSourceTest {
 
   @Test
   fun `a struct returned by Vulkan cannot be written`() {
-    val source = structSource(struct.copy(isReturnedOnly = true), listOf(property))
+    val source = structSource(struct.copy(isReturnedOnly = true), listOf(property), isReadable = true)
 
     assertFalse("writeTo" in source)
   }
 
   @Test
   fun `a struct with a member that cannot be read has no function for reading`() {
-    val source = structSource(struct, listOf(property, property.copy(name = "height", readExpression = null)))
+    val source = structSource(struct, listOf(property.copy(readExpression = null)), isReadable = false)
 
     assertFalse(".read()" in source)
   }
@@ -40,7 +51,7 @@ class StructSourceTest {
   @Test
   fun `a struct returned by Vulkan must be readable`() {
     assertFailsWith<IllegalStateException> {
-      structSource(struct.copy(isReturnedOnly = true), listOf(property.copy(readExpression = null)))
+      structSource(struct.copy(isReturnedOnly = true), emptyList(), isReadable = false)
     }
   }
 
@@ -48,7 +59,7 @@ class StructSourceTest {
   fun `arrays are compared by content`() {
     val data = StructProperty("data", "ByteArray", null, emptyList(), null, null)
 
-    val source = structSource(struct, listOf(property, data))
+    val source = structSource(struct, listOf(property, data), isReadable = false)
 
     assertContains(source, "width == other.width &&\n      data.contentEquals(other.data)")
     assertContains(source, "listOf(width, data.contentHashCode()).hashCode()")
@@ -56,6 +67,69 @@ class StructSourceTest {
 
   @Test
   fun `comments of members are escaped`() {
-    assertContains(structSource(struct, listOf(property)), " * @param width Width *&#47; in pixels\n")
+    val source = structSource(struct, listOf(property), isReadable = true)
+
+    assertContains(source, " * @param width Width *&#47; in pixels\n")
+  }
+
+  @Test
+  fun `a struct that can be extended has a chain`() {
+    val source = structSource(input, listOf(property), isReadable = false)
+
+    assertContains(source, "  val next: List<VulkanInputExtension> = emptyList(),\n)")
+    assertContains(source, "  native.sType = VK_STRUCTURE_TYPE_INPUT\n")
+    assertContains(source, "  native.pNext = scratch.writeChain(next)\n")
+  }
+
+  @Test
+  fun `a struct without structs that extend it has only a type`() {
+    val source = structSource(extension, listOf(property), isReadable = false)
+
+    assertContains(source, "native.sType = VK_STRUCTURE_TYPE_EXTENSION")
+    assertFalse("next" in source)
+  }
+
+  @Test
+  fun `a struct in the chain of a struct for Vulkan is written`() {
+    val source = structSource(extension, listOf(property), isReadable = false, extendedStructs = listOf(input))
+
+    assertContains(source, ") : VulkanInputExtension {")
+    assertContains(source, "override fun writeChainElement(scratch: ScratchBuffer)")
+    assertFalse("companion object" in source)
+  }
+
+  @Test
+  fun `a struct in the chain of a struct filled by Vulkan has a key and is not written`() {
+    val source = structSource(extension, listOf(property), isReadable = true, extendedStructs = listOf(output))
+
+    assertContains(source, ") : VulkanOutputExtension {")
+    assertContains(source, "companion object : VulkanChainKey<VulkanExtension> {")
+    assertFalse("writeChainElement" in source)
+  }
+
+  @Test
+  fun `a struct filled by Vulkan is prepared and read with the keys of its chain`() {
+    val source = structSource(output, listOf(property), isReadable = true)
+    val keys = "keys: List<VulkanChainKey<VulkanOutputExtension>> = emptyList()"
+
+    assertContains(source, "  val next: List<VulkanOutputExtension>,\n)")
+    assertContains(source, "operator fun <T : VulkanOutputExtension> get(key: VulkanChainKey<T>): T")
+    assertContains(source, "fun VkOutput.prepareForReading(scratch: ScratchBuffer, $keys)")
+    assertContains(source, "fun VkOutput.read($keys): VulkanOutput")
+    assertContains(source, "  next = readChain(keys, pNext),\n")
+  }
+
+  @Test
+  fun `a struct returned by Vulkan cannot extend a struct for Vulkan`() {
+    assertFailsWith<IllegalStateException> {
+      structSource(output, listOf(property), isReadable = true, extendedStructs = listOf(input))
+    }
+  }
+
+  @Test
+  fun `the generated code has no trailing spaces`() {
+    val source = structSource(extension, listOf(property), isReadable = true, extendedStructs = listOf(input, output))
+
+    assertFalse(source.lines().any { it.endsWith(" ") })
   }
 }
