@@ -91,13 +91,38 @@ class ApiReportTest {
   }
 
   @Test
+  fun `functions are listed with their parameters and results`() {
+    val function = WrapperFunction(
+      VulkanFunction("vkReset", "1.0", "VkResult", emptyList(), emptyList()),
+      listOf(FunctionParameter("device", "VulkanDeviceHandle"), FunctionParameter("count", "UInt", "0u")),
+      returnType = "VulkanResult",
+      body = emptyList(),
+    )
+
+    val report = reportOf(functions = listOf(function, function.copy(returnType = null, parameters = emptyList())))
+
+    assertContains(
+      report,
+      "function vkReset: VulkanResult\n  device: VulkanDeviceHandle\n  count: UInt = 0u\n\nfunction vkReset\n",
+    )
+  }
+
+  @Test
+  fun `functions that are not generated are listed`() {
+    assertContains(reportOf(), "functions written by hand\n  vkCreateDevice\n")
+    assertContains(reportOf(), "functions that are missing\n  vkCmdPushConstants\n")
+  }
+
+  @Test
   fun `functions are listed with what they need`() {
     val variants = listOf(
       VulkanFunctionVariant("vkTrim", setOf("VK_VERSION_1_1")),
       VulkanFunctionVariant("vkTrimKHR", setOf("VK_KHR_maintenance1", "VK_KHR_other")),
     )
 
-    val report = reportOf(functions = listOf(VulkanFunction("vkTrim", "VkDevice", variants)))
+    val function = VulkanFunction("vkTrim", "1.1", "void", listOf(VulkanMember("device", "VkDevice")), variants)
+
+    val report = reportOf(loadedFunctions = listOf(function))
 
     assertContains(
       report,
@@ -119,13 +144,15 @@ class ApiReportTest {
     enumTypes: List<VulkanEnumType> = emptyList(),
     handles: List<VulkanHandle> = emptyList(),
     handWrittenStructs: List<VulkanStruct> = emptyList(),
-    functions: List<VulkanFunction> = emptyList(),
+    loadedFunctions: List<VulkanFunction> = emptyList(),
+    functions: List<WrapperFunction> = emptyList(),
     source: String = "",
   ): String = apiReport(
     enumTypes,
     handles,
     structs.toList(),
     coreStructs = structs.map { it.struct } + handWrittenStructs,
+    loadedFunctions,
     functions,
     sourcesByClass = structs.associate { it.struct.wrapperName to source },
   )

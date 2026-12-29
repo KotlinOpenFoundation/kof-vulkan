@@ -9,7 +9,8 @@ private val moduleApiFunction = Regex("@VulkanModuleApi\n *(?:override )?fun (?:
  *
  * @param structs The structs with generated classes.
  * @param coreStructs All structs that the wrapper has, also with hand-written classes.
- * @param functions The functions that applications can call.
+ * @param loadedFunctions The functions of Vulkan that the wrapper loads.
+ * @param functions The functions that are generated.
  * @param sourcesByClass The generated sources.
  */
 internal fun apiReport(
@@ -17,16 +18,20 @@ internal fun apiReport(
   handles: List<VulkanHandle>,
   structs: List<WrapperStruct>,
   coreStructs: List<VulkanStruct>,
-  functions: List<VulkanFunction>,
+  loadedFunctions: List<VulkanFunction>,
+  functions: List<WrapperFunction>,
   sourcesByClass: Map<String, String>,
 ): String {
   val sections = enumTypes.sortedBy { it.name }.map(::enumTypeSection) +
     handles.sortedBy { it.name }.joinToString("\n") { "handle ${it.name}: ${it.objectTypeConstant}" } +
     structs.sortedBy { it.struct.name }.map { structSection(it, sourcesByClass.getValue(it.struct.wrapperName)) } +
-    VulkanFunctionOwner.entries.map { owner -> functionsSection(owner, functions.filter { it.owner == owner }) } +
+    functions.sortedBy { it.function.name }.map(::functionSection) +
+    VulkanFunctionOwner.entries.map { owner -> tableSection(owner, loadedFunctions.filter { it.owner == owner }) } +
     omittedChainsSection(coreStructs) +
     section("types written by hand", handWrittenTypes.sorted()) +
-    section("types without a wrapper", hiddenTypes.sorted())
+    section("types without a wrapper", hiddenTypes.sorted()) +
+    section("functions written by hand", handWrittenFunctions.sorted()) +
+    section("functions that are missing", missingFunctions.sorted())
   return sections.joinToString("\n\n", postfix = "\n")
 }
 
@@ -48,7 +53,15 @@ private fun structSection(wrapperStruct: WrapperStruct, source: String): String 
   return section("struct ${struct.name}$structureType", parameters + functions)
 }
 
-private fun functionsSection(owner: VulkanFunctionOwner, functions: List<VulkanFunction>): String {
+private fun functionSection(wrapperFunction: WrapperFunction): String {
+  val returnType = wrapperFunction.returnType?.let { ": $it" }.orEmpty()
+  return section(
+    "function ${wrapperFunction.function.name}$returnType",
+    wrapperFunction.parameters.map { it.declaration },
+  )
+}
+
+private fun tableSection(owner: VulkanFunctionOwner, functions: List<VulkanFunction>): String {
   val lines = functions.sortedBy { it.name }.map { function ->
     val variants = function.variants.joinToString(" or ") { variant ->
       val alias = if (variant.name == function.name) "" else "${variant.name} with "

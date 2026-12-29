@@ -44,6 +44,12 @@ fun semaphoreHandle(address: Long) = VulkanSemaphoreHandle(pointer(address))
 
 fun imageViewHandle(address: Long) = VulkanImageViewHandle(pointer(address))
 
+fun fenceHandle(address: Long) = VulkanFenceHandle(pointer(address))
+
+fun privateDataSlotHandle(address: Long) = VulkanPrivateDataSlotHandle(pointer(address))
+
+fun commandPoolHandle(address: Long) = VulkanCommandPoolHandle(pointer(address))
+
 fun samplerHandle(address: Long) = VulkanSamplerHandle(pointer(address))
 
 fun VulkanObject.address(): ULong = objectHandle

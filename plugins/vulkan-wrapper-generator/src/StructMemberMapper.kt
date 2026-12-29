@@ -51,7 +51,7 @@ internal class StructMemberMapper(
   fun isReadable(struct: VulkanStruct): Boolean =
     struct.chain?.isFilledByVulkan != false && propertiesOf(struct).all { it.readExpression != null }
 
-  private fun isSupportedType(typeName: String): Boolean =
+  fun isSupportedType(typeName: String): Boolean =
     typeName in numberMappings ||
       typeName == "VkBool32" ||
       typeName in enumTypesByName ||
@@ -296,7 +296,8 @@ internal class StructMemberMapper(
     )
   }
 
-  private fun elementMapping(member: VulkanMember, key: String): ElementMapping {
+  /** Returns the mapping of a value or element of the [member], whose rules have the name [key]. */
+  fun elementMapping(member: VulkanMember, key: String): ElementMapping {
     val typeName = member.typeName
     return when (typeName) {
       in numberMappings -> numberClasses[key]?.let { valueClassMapping(it) } ?: numberMappings.getValue(typeName)
@@ -351,8 +352,10 @@ internal class StructMemberMapper(
 }
 
 /** Drops the prefix of pointers, e.g. `pBinds` or `ppEnabledLayerNames`. */
-private fun propertyName(member: VulkanMember): String =
-  member.name.replace(pointerPrefix, "").replaceFirstChar(Char::lowercase)
+internal fun propertyName(member: VulkanMember): String = propertyName(member.name)
+
+internal fun propertyName(memberName: String): String =
+  memberName.replace(pointerPrefix, "").replaceFirstChar(Char::lowercase)
 
 private val VulkanMember.isString: Boolean get() = typeName == "char"
 

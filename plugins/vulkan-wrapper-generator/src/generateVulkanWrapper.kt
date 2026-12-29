@@ -32,13 +32,18 @@ fun generateVulkanWrapper(
   val enumTypes = registry.coreEnumTypes().filter { it.name !in hiddenTypes }
   val handles = registry.coreHandles().filter { !it.isDispatchable }
   val coreStructs = registry.coreStructs().filter { it.name !in hiddenTypes }
-  checkStructMemberRules(coreStructs)
-  checkIndexMembers(coreStructs)
-  checkHandWrittenChains(coreStructs)
-  val structs = wrapperStructs(registry, coreStructs)
   val coreFunctions = registry.coreFunctions()
+  val membersByKey = membersByKey(coreStructs, coreFunctions)
+  checkMemberRules(membersByKey)
+  checkIndexMembers(membersByKey)
+  checkHandWrittenChains(coreStructs)
   checkFunctionRules(coreFunctions)
-  val functions = coreFunctions.filter { it.name !in hiddenFunctions }
+
+  val memberMapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), coreStructs)
+  val structs = wrapperStructs(memberMapper, coreStructs)
+  val loadedFunctions = coreFunctions.filter { it.name !in hiddenFunctions }
+  val functions = loadedFunctions.filter { it.name !in handWrittenFunctions + missingFunctions }
+    .map(FunctionMapper(memberMapper, coreStructs)::wrapperFunctionOf)
 
   val sourcesByClass = uniqueByClass(
     enumTypes.map { it.wrapperName to enumTypeSource(it) } +
@@ -46,12 +51,13 @@ fun generateVulkanWrapper(
       structs.map { it.struct.wrapperName to structSource(it) } +
       chainSources(coreStructs) +
       VulkanFunctionOwner.entries.map { owner ->
-        owner.tableName to functionTableSource(owner, functions.filter { it.owner == owner })
-      },
+        owner.tableName to functionTableSource(owner, loadedFunctions.filter { it.owner == owner })
+      } +
+      functionSources(registry, functions),
   )
   sourcesByClass.forEach { (className, source) -> (sourceDir / "$className.kt").writeText(source) }
-  reportFile.writeText(apiReport(enumTypes, handles, structs, coreStructs, functions, sourcesByClass))
-  println("Generated ${sourcesByClass.size} classes of the Vulkan wrapper: $sourceDir")
+  reportFile.writeText(apiReport(enumTypes, handles, structs, coreStructs, loadedFunctions, functions, sourcesByClass))
+  println("Generated ${sourcesByClass.size} files of the Vulkan wrapper: $sourceDir")
 }
 
 /** Returns the [sources] by the name of their class, and fails if one would replace another. */
@@ -59,6 +65,16 @@ internal fun uniqueByClass(sources: List<Pair<String, String>>): Map<String, Str
   val duplicates = sources.groupingBy { (className, _) -> className }.eachCount().filterValues { it > 1 }.keys
   check(duplicates.isEmpty()) { "Several Vulkan types have the Kotlin class names $duplicates" }
   return sources.toMap()
+}
+
+/** Returns a file for each type of the first parameter, e.g. `commandBufferFunctions`. */
+private fun functionSources(registry: VulkanRegistry, functions: List<WrapperFunction>): List<Pair<String, String>> {
+  val resultNames = constantNames(registry.coreEnumTypes().single { it.name == "VkResult" })
+  val functionsByFile = functions.groupBy { (function) ->
+    val type = if (function.owner == VulkanFunctionOwner.Loader) "Loader" else function.parameters.first().typeName
+    type.removePrefix("Vk").replaceFirstChar(Char::lowercase) + "Functions"
+  }
+  return functionsByFile.map { (fileName, functions) -> fileName to functionsSource(functions, resultNames) }
 }
 
 private fun handleSources(registry: VulkanRegistry, handles: List<VulkanHandle>): List<Pair<String, String>> {

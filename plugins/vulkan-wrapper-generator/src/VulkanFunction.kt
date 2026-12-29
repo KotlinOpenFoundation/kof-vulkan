@@ -4,13 +4,23 @@ package io.github.kotlinopenfoundation.vulkan.generator
  * A function of the Vulkan core.
  *
  * @param name The name in the core, e.g. `vkCmdPipelineBarrier2`.
- * @param firstParameterType The C type of the first parameter, e.g. `VkCommandBuffer`.
+ * @param sinceVersion The first Vulkan version with this function, e.g. `1.3`.
+ * @param returnType The C type of the result, e.g. `VkResult` or `void`.
  * @param variants The ways to get the function, in the order in which they are tried.
+ * @param successCodes The constants of `VkResult` that are not errors, if it returns one.
+ * @param errorCodes The constants of `VkResult` for errors, also those of extensions.
+ * @param synchronizedObjects What other threads must not use during the call, in the words of the registry:
+ * the name of a parameter, a path such as `maybe:pWrites[].dstSet`, or a text with markup for names.
  */
 internal data class VulkanFunction(
   val name: String,
-  val firstParameterType: String,
+  val sinceVersion: String,
+  val returnType: String,
+  val parameters: List<VulkanMember>,
   val variants: List<VulkanFunctionVariant>,
+  val successCodes: List<String> = emptyList(),
+  val errorCodes: List<String> = emptyList(),
+  val synchronizedObjects: List<String> = emptyList(),
 )
 
 /**
@@ -34,7 +44,7 @@ internal enum class VulkanFunctionOwner(val tableName: String, val cType: String
 }
 
 internal val VulkanFunction.owner: VulkanFunctionOwner
-  get() = when (firstParameterType) {
+  get() = when (parameters.first().typeName) {
     "VkInstance" -> VulkanFunctionOwner.Instance
     "VkPhysicalDevice" -> VulkanFunctionOwner.PhysicalDevice
     "VkDevice", "VkQueue", "VkCommandBuffer" -> VulkanFunctionOwner.Device

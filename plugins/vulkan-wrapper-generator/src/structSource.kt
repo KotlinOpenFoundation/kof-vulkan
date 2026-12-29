@@ -95,8 +95,6 @@ private fun dataClass(
     |)$inheritance$body""".trimMargin()
 }
 
-private fun String.indented(): String = lines().joinToString("\n") { if (it.isEmpty()) it else "  $it" }
-
 /** Returns the [properties] followed by the chain, if there are structs for it. */
 internal fun allProperties(struct: VulkanStruct, properties: List<StructProperty>): List<StructProperty> =
   properties + listOfNotNull(chainProperty(struct))

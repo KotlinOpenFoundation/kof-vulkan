@@ -18,8 +18,61 @@ class VulkanFunctionTest {
   fun `a function of the core has its version and the handle of its first parameter`() {
     val registry = registryWithBarrier()
 
-    val variants = listOf(VulkanFunctionVariant("vkCmdBarrier2", setOf("VK_VERSION_1_3")))
-    assertEquals(listOf(VulkanFunction("vkCmdBarrier2", "VkCommandBuffer", variants)), registry.coreFunctions())
+    val function = registry.coreFunctions().single()
+    assertEquals("vkCmdBarrier2", function.name)
+    assertEquals("1.3", function.sinceVersion)
+    assertEquals(VulkanFunctionOwner.Device, function.owner)
+    assertEquals(listOf(VulkanFunctionVariant("vkCmdBarrier2", setOf("VK_VERSION_1_3"))), function.variants)
+  }
+
+  @Test
+  fun `a function has its result and its parameters`() {
+    val function = coreFunction(
+      """
+      <command successcodes="VK_SUCCESS,VK_TIMEOUT" errorcodes="VK_ERROR_DEVICE_LOST">
+        <proto><type>VkResult</type> <name>vkWait</name></proto>
+        <param><type>VkDevice</type> <name>device</name></param>
+        <param><type>uint32_t</type> <name>fenceCount</name></param>
+        <param len="fenceCount">const <type>VkFence</type>* <name>pFences</name></param>
+        <param><type>uint64_t</type>* <name>pValue</name></param>
+      </command>
+      """,
+    )
+
+    assertEquals("VkResult", function.returnType)
+    assertEquals(listOf("VK_SUCCESS", "VK_TIMEOUT"), function.successCodes)
+    assertEquals(listOf("VK_ERROR_DEVICE_LOST"), function.errorCodes)
+    assertEquals(
+      listOf(
+        VulkanMember("device", "VkDevice"),
+        VulkanMember("fenceCount", "uint32_t"),
+        VulkanMember("pFences", "VkFence", isPointer = true, length = "fenceCount"),
+        VulkanMember("pValue", "uint64_t", isPointer = true, isWrittenByVulkan = true),
+      ),
+      function.parameters,
+    )
+  }
+
+  @Test
+  fun `a function has the objects that other threads must not use`() {
+    val function = coreFunction(
+      """
+      <command>
+        <proto><type>void</type> <name>vkWait</name></proto>
+        <param externsync="true"><type>VkDevice</type> <name>device</name></param>
+        <param externsync="maybe"><type>VkFence</type> <name>fence</name></param>
+        <param externsync="maybe:pWrites[].dstSet"><type>VkWrite</type> <name>pWrites</name></param>
+        <param externsync="false"><type>VkEvent</type> <name>event</name></param>
+        <param><type>VkBuffer</type> <name>buffer</name></param>
+        <implicitexternsyncparams><param>all sname:VkQueue objects</param></implicitexternsyncparams>
+      </command>
+      """,
+    )
+
+    assertEquals(
+      listOf("device", "maybe:fence", "maybe:pWrites[].dstSet", "all sname:VkQueue objects"),
+      function.synchronizedObjects,
+    )
   }
 
   @Test
@@ -125,7 +178,7 @@ class VulkanFunctionTest {
 
   @Test
   fun `rules for functions that the core does not have are rejected`() {
-    val functions = globalAndHiddenFunctions()
+    val functions = functionsWithRules()
 
     checkFunctionRules(functions)
     assertFailsWith<IllegalStateException> { checkFunctionRules(functions.drop(1)) }
@@ -133,24 +186,34 @@ class VulkanFunctionTest {
 
   @Test
   fun `a function with an unknown kind of handle is rejected`() {
-    val functions = globalAndHiddenFunctions() + function("vkNewSubmit", "VkNewQueue")
+    val functions = functionsWithRules() + function("vkNewSubmit", "VkNewQueue")
 
     val failure = assertFailsWith<IllegalStateException> { checkFunctionRules(functions) }
     assertContains(failure.message.orEmpty(), "[vkNewSubmit]")
   }
 
-  private fun globalAndHiddenFunctions(): List<VulkanFunction> =
-    listOf(
+  /** Returns all functions for which there are rules. */
+  private fun functionsWithRules(): List<VulkanFunction> {
+    val global = listOf(
       function("vkCreateInstance", "VkInstanceCreateInfo"),
       function("vkEnumerateInstanceExtensionProperties", "char"),
       function("vkEnumerateInstanceLayerProperties", "uint32_t"),
       function("vkEnumerateInstanceVersion", "uint32_t"),
-      function("vkGetInstanceProcAddr", "VkInstance"),
-      function("vkGetDeviceProcAddr", "VkDevice"),
     )
+    val names = hiddenFunctions + handWrittenFunctions + missingFunctions + functionComments.keys
+    return global + (names - global.map { it.name }.toSet()).map { function(it, "VkDevice") }
+  }
 
   private fun function(name: String, firstParameterType: String, vararg variants: VulkanFunctionVariant) =
-    VulkanFunction(name, firstParameterType, variants.toList())
+    VulkanFunction(name, "1.0", "void", listOf(VulkanMember("first", firstParameterType)), variants.toList())
+
+  /** Returns the function `vkWait` with this definition. */
+  private fun coreFunction(definition: String): VulkanFunction = registry(
+    """
+    <commands>$definition</commands>
+    <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><command name="vkWait"/></require></feature>
+    """,
+  ).coreFunctions().single()
 
   /** Returns the requirements of the alias `vkCmdBarrier2KHR` with these [extensions]. */
   private fun aliasVariants(vararg extensions: String): List<Set<String>> {
