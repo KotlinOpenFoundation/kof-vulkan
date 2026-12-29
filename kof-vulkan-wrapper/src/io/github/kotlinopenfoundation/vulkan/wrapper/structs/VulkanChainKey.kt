@@ -19,6 +19,13 @@ interface VulkanChainKey<out T : Any> {
   @VulkanModuleApi
   fun allocate(scratch: ScratchBuffer): CPointer<VkBaseOutStructure>
 
+  /**
+   * Allocates the lists of a struct that [allocate] returned and for which Vulkan has returned the sizes.
+   * Returns whether there are lists, so that Vulkan has to be called again to fill them.
+   */
+  @VulkanModuleApi
+  fun allocateLists(native: CPointer<VkBaseOutStructure>, scratch: ScratchBuffer): Boolean = false
+
   /** Reads the struct that [allocate] returned. */
   @VulkanModuleApi
   fun read(native: CPointer<VkBaseOutStructure>): T

@@ -3,7 +3,7 @@ package io.github.kotlinopenfoundation.vulkan.generator
 private const val NATIVE_CHAIN = "CPointer<VkBaseOutStructure>"
 
 /**
- * Returns the Kotlin source file with the data class for [struct] and the functions that copy it from and to C.
+ * Returns the Kotlin source file with the class for [struct] and the functions that copy it from and to C.
  *
  * @param properties The properties except the chain.
  * @param isReadable Whether the C struct can be converted to Kotlin.
@@ -25,6 +25,7 @@ internal fun structSource(
     dataClass(struct, properties, isReadable, extendedStructs),
     if (struct.isReturnedOnly) null else writeFunction(struct, properties),
     if (isReadable && struct.chain != null) prepareFunction(struct, struct.chain) else null,
+    allocateFunction(struct, properties),
     if (isReadable) readFunction(struct, properties) else null,
   )
   return generatedFile(
@@ -35,6 +36,7 @@ internal fun structSource(
       "$WRAPPER_PACKAGE.handles.*",
       "$WRAPPER_PACKAGE.indices.*",
       "$WRAPPER_PACKAGE.memory.*",
+      "kotlinx.cinterop.COpaquePointer",
       "kotlinx.cinterop.CPointer",
       "kotlinx.cinterop.get",
       "kotlinx.cinterop.pointed",
@@ -59,16 +61,26 @@ private fun dataClass(
     .joinToString("") { " * @param ${it.name} ${escapedForKDoc(it.comment.orEmpty())}\n" }
   val parameters = allProperties.joinToString("\n") { property ->
     val defaultValue = property.defaultValue?.let { " = $it" }.orEmpty()
-    "  val ${property.name}: ${property.type}$defaultValue,"
+    val annotation = if (property.isNativePointer) "@property:VulkanNativeInterop " else ""
+    "  ${annotation}val ${property.name}: ${property.type}$defaultValue,"
   }
+  val hasNativePointer = allProperties.any { it.isNativePointer }
+  // copy() of a data class would accept another pointer without the opt-in
+  val classKeyword = if (hasNativePointer) "class" else "data class"
+  val constructor = if (hasNativePointer) " @VulkanNativeInterop constructor(" else "("
   val supertypes = extendedStructs.joinToString { it.extensionInterface }
   val inheritance = if (supertypes.isEmpty()) "" else " : $supertypes"
 
   val members = listOfNotNull(
-    if (allProperties.any { it.isArray }) equalityFunctions(struct, allProperties) else null,
+    if (hasNativePointer || allProperties.any { it.isArray }) equalityFunctions(struct, allProperties) else null,
+    if (hasNativePointer) textFunction(struct, allProperties) else null,
     if (isReadable && struct.chain?.isExtensible == true) chainAccessFunction(struct) else null,
     if (extendedStructs.any { !it.isReturnedOnly }) chainElementFunction(struct) else null,
-    if (isReadable && extendedStructs.any { it.chain?.isFilledByVulkan == true }) chainKey(struct) else null,
+    if (isReadable && extendedStructs.any { it.chain?.isFilledByVulkan == true }) {
+      chainKey(struct, properties)
+    } else {
+      null
+    },
   )
   val body = if (members.isEmpty()) "" else " {\n\n${members.joinToString("\n\n").indented()}\n}"
 
@@ -78,7 +90,7 @@ private fun dataClass(
     | *
     |$comments * @since Vulkan ${struct.sinceVersion}
     | */
-    |data class ${struct.wrapperName}(
+    |$classKeyword ${struct.wrapperName}$constructor
     |$parameters
     |)$inheritance$body""".trimMargin()
 }
@@ -117,6 +129,11 @@ private fun equalityFunctions(struct: VulkanStruct, properties: List<StructPrope
     |override fun hashCode(): Int = listOf($hashCodes).hashCode()""".trimMargin()
 }
 
+private fun textFunction(struct: VulkanStruct, properties: List<StructProperty>): String {
+  val values = properties.joinToString { "${it.name}=$${it.name}" }
+  return "override fun toString(): String = \"${struct.wrapperName}($values)\""
+}
+
 private fun chainAccessFunction(struct: VulkanStruct): String = """
   |/** Returns the struct that was queried with the [key], which is the name of its class. */
   |operator fun <T : ${struct.extensionInterface}> get(key: VulkanChainKey<T>): T = next.structOf(key)""".trimMargin()
@@ -126,23 +143,34 @@ private fun chainElementFunction(struct: VulkanStruct): String = """
   |override fun writeChainElement(scratch: ScratchBuffer): $NATIVE_CHAIN =
   |  scratch.writeVariable<${struct.name}> { writeTo(it, scratch) }.reinterpret()""".trimMargin()
 
-private fun chainKey(struct: VulkanStruct): String = """
-  |companion object : VulkanChainKey<${struct.wrapperName}> {
-  |
-  |  @VulkanModuleApi
-  |  override fun allocate(scratch: ScratchBuffer): $NATIVE_CHAIN =
-  |    scratch.writeVariable<${struct.name}> { it.prepareForReading(scratch) }.reinterpret()
-  |
-  |  @VulkanModuleApi
-  |  override fun read(native: $NATIVE_CHAIN): ${struct.wrapperName} =
-  |    native.reinterpret<${struct.name}>().pointed.read()
-  |
-  |  @VulkanModuleApi
-  |  override fun findIn(structs: List<Any>): ${struct.wrapperName}? =
-  |    structs.firstNotNullOfOrNull { it as? ${struct.wrapperName} }
-  |
-  |  override fun toString(): String = "${struct.wrapperName}"
-  |}""".trimMargin()
+private fun chainKey(struct: VulkanStruct, properties: List<StructProperty>): String {
+  val listAllocation = if (properties.none { it.allocateStatement != null }) "" else """
+    |  @VulkanModuleApi
+    |  override fun allocateLists(native: $NATIVE_CHAIN, scratch: ScratchBuffer): Boolean {
+    |    native.reinterpret<${struct.name}>().pointed.allocateLists(scratch)
+    |    return true
+    |  }
+    |
+    |""".trimMargin()
+
+  return """
+    |companion object : VulkanChainKey<${struct.wrapperName}> {
+    |
+    |  @VulkanModuleApi
+    |  override fun allocate(scratch: ScratchBuffer): $NATIVE_CHAIN =
+    |    scratch.writeVariable<${struct.name}> { it.prepareForReading(scratch) }.reinterpret()
+    |
+    |$listAllocation  @VulkanModuleApi
+    |  override fun read(native: $NATIVE_CHAIN): ${struct.wrapperName} =
+    |    native.reinterpret<${struct.name}>().pointed.read()
+    |
+    |  @VulkanModuleApi
+    |  override fun findIn(structs: List<Any>): ${struct.wrapperName}? =
+    |    structs.firstNotNullOfOrNull { it as? ${struct.wrapperName} }
+    |
+    |  override fun toString(): String = "${struct.wrapperName}"
+    |}""".trimMargin()
+}
 
 private fun writeFunction(struct: VulkanStruct, properties: List<StructProperty>): String {
   val typeStatement = struct.chain?.let { "native.sType = ${it.structureType}" }
@@ -166,6 +194,19 @@ private fun prepareFunction(struct: VulkanStruct, chain: VulkanChain): String {
     |/** Prepares a zeroed struct for being filled by Vulkan. */
     |@VulkanModuleApi
     |fun ${struct.name}.prepareForReading(${parameters.joinToString()}) {
+    |${statements.joinToString("\n") { "  $it" }}
+    |}""".trimMargin()
+}
+
+/** Returns `null` if the struct has no lists that Vulkan fills. */
+private fun allocateFunction(struct: VulkanStruct, properties: List<StructProperty>): String? {
+  val statements = properties.mapNotNull { it.allocateStatement }
+  if (statements.isEmpty()) return null
+
+  return """
+    |/** Allocates the lists, after Vulkan returned their sizes. */
+    |@VulkanModuleApi
+    |fun ${struct.name}.allocateLists(scratch: ScratchBuffer) {
     |${statements.joinToString("\n") { "  $it" }}
     |}""".trimMargin()
 }

@@ -120,6 +120,39 @@ class StructSourceTest {
   }
 
   @Test
+  fun `a struct with lists filled by Vulkan needs a second call`() {
+    val list = property.copy(allocateStatement = "pWidths = scratch.allocateList(widthCount)")
+    val source = structSource(extension, listOf(list), isReadable = true, extendedStructs = listOf(output))
+
+    assertContains(
+      source,
+      "fun VkExtension.allocateLists(scratch: ScratchBuffer) {\n  pWidths = scratch.allocateList(widthCount)\n}",
+    )
+    assertContains(source, "    override fun allocateLists(native: CPointer<VkBaseOutStructure>, scratch")
+  }
+
+  @Test
+  fun `a struct with a native pointer needs an opt-in`() {
+    val pointer = StructProperty("data", NATIVE_POINTER, null, listOf("native.pData = data"), null, null)
+
+    val source = structSource(struct, listOf(pointer), isReadable = false)
+
+    assertContains(source, "\nclass VulkanExtent2D @VulkanNativeInterop constructor(\n")
+    assertContains(source, "  @property:VulkanNativeInterop val data: COpaquePointer,\n")
+  }
+
+  @Test
+  fun `a struct with a native pointer has the functions of a data class except copying`() {
+    val pointer = StructProperty("data", NATIVE_POINTER, null, listOf("native.pData = data"), null, null)
+
+    val source = structSource(struct, listOf(pointer, property), isReadable = false)
+
+    assertContains(source, "data == other.data &&\n      width == other.width")
+    assertContains(source, "override fun hashCode(): Int = listOf(data, width).hashCode()")
+    assertContains(source, "override fun toString(): String = \"VulkanExtent2D(data=\$data, width=\$width)\"\n")
+  }
+
+  @Test
   fun `a struct returned by Vulkan cannot extend a struct for Vulkan`() {
     assertFailsWith<IllegalStateException> {
       structSource(output, listOf(property), isReadable = true, extendedStructs = listOf(input))
