@@ -13,6 +13,9 @@ import kotlin.io.path.writeText
 /** Enums of parts of Vulkan that the wrapper does not expose: `sType` and the callbacks of `pAllocator`. */
 private val hiddenEnums = setOf("VkStructureType", "VkInternalAllocationType", "VkSystemAllocationScope")
 
+/** Structs that Vulkan writes to through a pointer in another struct, which the wrapper does not expose. */
+private val hiddenStructs = setOf("VkPipelineCreationFeedback")
+
 /** Handles with hand-written classes, as Vulkan functions are called through them. */
 private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
 
@@ -28,7 +31,7 @@ fun generateVulkanWrapper(
   sourceDir.createDirectories()
 
   val registry = VulkanRegistry.read(registryFile)
-  val sourcesByClass = enumTypeSources(registry) + handleSources(registry)
+  val sourcesByClass = enumTypeSources(registry) + handleSources(registry) + structSources(registry)
   sourcesByClass.forEach { (className, source) -> (sourceDir / "$className.kt").writeText(source) }
   println("Generated ${sourcesByClass.size} classes of the Vulkan wrapper: $sourceDir")
 }
@@ -45,4 +48,14 @@ private fun handleSources(registry: VulkanRegistry): Map<String, String> {
   val unknownHandles = dispatchable.map { it.name } - dispatchableHandles
   check(unknownHandles.isEmpty()) { "The dispatchable handles $unknownHandles have no hand-written class" }
   return others.associate { it.wrapperName to handleSource(it, objectTypeNames.getValue(it.objectTypeConstant)) }
+}
+
+private fun structSources(registry: VulkanRegistry): Map<String, String> {
+  val structs = registry.coreStructs()
+  checkStructMemberRules(structs)
+
+  val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs)
+  return structs
+    .filter { mapper.isSupported(it) && it.name !in hiddenStructs }
+    .associate { it.wrapperName to structSource(it, mapper.propertiesOf(it)) }
 }

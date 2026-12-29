@@ -68,7 +68,8 @@ class ConstantNamesTest {
     constantNames(vulkanEnum(enumName, constantName)).getValue(constantName)
 
   private fun flagNameOf(flagsName: String, constantName: String): String {
-    val flags = VulkanFlags(flagsName, "1.0", listOf(VulkanConstant(constantName, "1.0", null)), is64Bit = false)
+    val constants = listOf(VulkanConstant(constantName, "1.0", null))
+    val flags = VulkanFlags(flagsName, "1.0", constants, is64Bit = false, bitsName = null)
     return constantNames(flags).getValue(constantName)
   }
 

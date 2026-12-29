@@ -65,6 +65,8 @@ class EnumTypeSourceTest {
   private fun layoutWith(comment: String?) =
     VulkanEnum("VkLayout", "1.0", listOf(VulkanConstant("VK_LAYOUT_GENERAL", "1.0", comment)), isSigned = false)
 
-  private fun flagsWith(vararg constantNames: String) =
-    VulkanFlags("VkUsageFlags", "1.0", constantNames.map { VulkanConstant(it, "1.0", null) }, is64Bit = false)
+  private fun flagsWith(vararg constantNames: String): VulkanFlags {
+    val constants = constantNames.map { VulkanConstant(it, "1.0", null) }
+    return VulkanFlags("VkUsageFlags", "1.0", constants, is64Bit = false, bitsName = null)
+  }
 }

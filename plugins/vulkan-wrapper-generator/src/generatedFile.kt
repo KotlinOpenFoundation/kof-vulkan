@@ -2,8 +2,6 @@ package io.github.kotlinopenfoundation.vulkan.generator
 
 internal const val WRAPPER_PACKAGE = "io.github.kotlinopenfoundation.vulkan.wrapper"
 
-private const val REFERENCE_URL = "https://registry.khronos.org/vulkan/specs/latest/man/html"
-
 /**
  * Returns a Kotlin source file in the package [packageName] with the [declarations].
  *
@@ -31,6 +29,3 @@ internal fun generatedFile(
     |$declarations
     |""".trimMargin()
 }
-
-/** Returns a KDoc link to the reference page of the C type [typeName]. */
-internal fun referenceLink(typeName: String): String = "[$typeName]($REFERENCE_URL/$typeName.html)"

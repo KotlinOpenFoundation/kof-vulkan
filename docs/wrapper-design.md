@@ -1,6 +1,7 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, the structs with their chains and the API dump are missing.
+Status: step 1 is in progress, only the structs without pointers, arrays and chains are generated so far,
+and the API dump is missing.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
