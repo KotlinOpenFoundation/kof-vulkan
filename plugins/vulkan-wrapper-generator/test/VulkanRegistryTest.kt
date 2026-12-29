@@ -234,8 +234,10 @@ class VulkanRegistryTest {
       <types>
         <type category="struct" name="VkInfo">
           <member><type>uint32_t</type> <name>count</name><comment>Number of *names[]</comment></member>
-          <member optional="true">const <type>char</type>* <name>pName</name></member>
+          <member optional="true" len="null-terminated">const <type>char</type>* <name>pName</name></member>
+          <member len="count,null-terminated">const <type>char</type>* const* <name>ppNames</name></member>
           <member optional="false,true"><type>float</type> <name>range</name>[2]</member>
+          <member><type>uint8_t</type> <name>uuid</name>[<enum>VK_UUID_SIZE</enum>]</member>
           <member noautovalidity="true"><type>VkBuffer</type> <name>buffer</name></member>
           <member api="vulkansc"><type>uint32_t</type> <name>safetyCritical</name></member>
         </type>
@@ -246,8 +248,10 @@ class VulkanRegistryTest {
 
     val members = listOf(
       VulkanMember("count", "uint32_t", comment = "Number of *names[]"),
-      VulkanMember("pName", "char", isPointer = true, isOptional = true),
-      VulkanMember("range", "float", isArray = true),
+      VulkanMember("pName", "char", isPointer = true, length = "null-terminated", isOptional = true),
+      VulkanMember("ppNames", "char", isPointer = true, length = "count"),
+      VulkanMember("range", "float", arraySize = "2"),
+      VulkanMember("uuid", "uint8_t", arraySize = "VK_UUID_SIZE"),
       VulkanMember("buffer", "VkBuffer", hasOwnRules = true),
     )
     assertEquals(listOf(VulkanStruct("VkInfo", "1.1", isReturnedOnly = false, members)), registry.coreStructs())

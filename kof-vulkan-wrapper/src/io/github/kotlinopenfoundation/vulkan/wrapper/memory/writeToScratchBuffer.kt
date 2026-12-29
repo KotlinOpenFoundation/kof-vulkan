@@ -1,0 +1,55 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
+package io.github.kotlinopenfoundation.vulkan.wrapper.memory
+
+import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.CStructVar
+import kotlinx.cinterop.CVariable
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.get
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.usePinned
+import platform.posix.memcpy
+
+/**
+ * Copies the first [size] elements of [list] to a C array with the function [write].
+ * Returns `null` for no elements, as Vulkan does with optional arrays.
+ */
+@VulkanModuleApi
+inline fun <T, reified N : CVariable> ScratchBuffer.writeList(
+  list: List<T>,
+  size: Int,
+  write: (value: T, variable: N) -> Unit,
+): CPointer<N>? {
+  if (size == 0) return null
+
+  val array = allocArray<N>(size)
+  for (index in 0 until size) {
+    write(list[index], array[index])
+  }
+  return array
+}
+
+/** Copies [bytes] to a C array. Returns `null` for no bytes. */
+@VulkanModuleApi
+fun ScratchBuffer.writeBytes(bytes: ByteArray): CPointer<ByteVar>? {
+  if (bytes.isEmpty()) return null
+
+  val array = allocArray<ByteVar>(bytes.size)
+  bytes.usePinned { memcpy(array, it.addressOf(0), bytes.size.convert()) }
+  return array
+}
+
+/** Returns a C struct that is filled by [write]. */
+@VulkanModuleApi
+inline fun <reified N : CStructVar> ScratchBuffer.writeStruct(write: (N) -> Unit): CPointer<N> {
+  val struct = alloc<N>()
+  write(struct)
+  return struct.ptr
+}

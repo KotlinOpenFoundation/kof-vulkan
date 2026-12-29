@@ -47,7 +47,7 @@ class SimpleStructsTest {
 
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkBufferImageCopy>()
-      copy.writeTo(native)
+      copy.writeTo(native, buffer)
 
       assertEquals(1uL shl 40, native.bufferOffset)
       assertEquals(0u, native.bufferRowLength)
@@ -65,7 +65,7 @@ class SimpleStructsTest {
 
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkAttachmentReference>()
-      reference.writeTo(native)
+      reference.writeTo(native, buffer)
 
       assertEquals(VK_ATTACHMENT_UNUSED, native.attachment)
       assertEquals(VK_IMAGE_LAYOUT_GENERAL, native.layout)
@@ -81,11 +81,11 @@ class SimpleStructsTest {
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkDescriptorBufferInfo>()
 
-      withBuffer.writeTo(native)
+      withBuffer.writeTo(native, buffer)
       assertEquals(withBuffer.buffer?.nativePointer, native.buffer)
       assertEquals(withBuffer, native.read())
 
-      withoutBuffer.writeTo(native)
+      withoutBuffer.writeTo(native, buffer)
       assertNull(native.buffer)
       assertEquals(withoutBuffer, native.read())
     }
@@ -97,7 +97,7 @@ class SimpleStructsTest {
 
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkPhysicalDeviceFeatures>()
-      features.writeTo(native)
+      features.writeTo(native, buffer)
 
       assertEquals(VK_TRUE, native.geometryShader)
       assertEquals(VK_TRUE, native.inheritedQueries)
@@ -112,7 +112,7 @@ class SimpleStructsTest {
 
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkConformanceVersion>()
-      version.writeTo(native)
+      version.writeTo(native, buffer)
 
       assertEquals(version, native.read())
     }
@@ -137,7 +137,7 @@ class SimpleStructsTest {
 
     withScratchBuffer { buffer ->
       val native = buffer.alloc<VkComponentMapping>()
-      VulkanComponentMapping().writeTo(native)
+      VulkanComponentMapping().writeTo(native, buffer)
 
       assertEquals(VK_COMPONENT_SWIZZLE_IDENTITY, native.a)
     }

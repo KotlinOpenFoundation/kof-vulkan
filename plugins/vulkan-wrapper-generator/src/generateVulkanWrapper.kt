@@ -13,8 +13,11 @@ import kotlin.io.path.writeText
 /** Enums of parts of Vulkan that the wrapper does not expose: `sType` and the callbacks of `pAllocator`. */
 private val hiddenEnums = setOf("VkStructureType", "VkInternalAllocationType", "VkSystemAllocationScope")
 
-/** Structs that Vulkan writes to through a pointer in another struct, which the wrapper does not expose. */
-private val hiddenStructs = setOf("VkPipelineCreationFeedback")
+/**
+ * Structs that are not needed: Vulkan writes the feedback through a pointer that the wrapper does not expose,
+ * and the header is part of the data of a pipeline cache, but not a parameter.
+ */
+private val hiddenStructs = setOf("VkPipelineCacheHeaderVersionOne", "VkPipelineCreationFeedback")
 
 /** Handles with hand-written classes, as Vulkan functions are called through them. */
 private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
@@ -56,6 +59,6 @@ private fun structSources(registry: VulkanRegistry): Map<String, String> {
 
   val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs)
   return structs
-    .filter { mapper.isSupported(it) && it.name !in hiddenStructs }
+    .filter { it.name !in hiddenStructs && mapper.isSupported(it) }
     .associate { it.wrapperName to structSource(it, mapper.propertiesOf(it)) }
 }
