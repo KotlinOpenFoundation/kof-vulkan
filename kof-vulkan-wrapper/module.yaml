@@ -1,0 +1,18 @@
+product:
+  type: kmp/lib
+  platforms: [ mingwX64, linuxX64, linuxArm64, macosArm64 ]
+
+apply:
+  - //templates/published-library.module-template.yaml
+
+dependencies:
+  - //kof-vulkan-interop
+
+plugins:
+  vulkan-wrapper-generator:
+    enabled: true
+
+settings:
+  publishing:
+    # the types are useless without the Vulkan functions, see the steps in docs/wrapper-design.md
+    enabled: false

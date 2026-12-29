@@ -1,0 +1,222 @@
+package io.github.kotlinopenfoundation.vulkan.generator
+
+import org.xml.sax.SAXParseException
+import kotlin.io.path.createTempFile
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.writeText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+private const val LAYOUT_TYPE = """<type name="VkLayout" category="enum"/>"""
+private const val LAYOUT_REQUIRED = """
+  <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkLayout"/></require></feature>
+"""
+
+class VulkanRegistryTest {
+
+  @Test
+  fun `an enum has the constants of all core versions`() {
+    val registry = registry(
+      """
+      <types>$LAYOUT_TYPE</types>
+      <enums name="VkLayout" type="enum">
+        <enum value="0" name="VK_LAYOUT_UNDEFINED" comment="Undefined contents"/>
+      </enums>
+      $LAYOUT_REQUIRED
+      <feature api="vulkan,vulkansc" name="VK_VERSION_1_1" number="1.1">
+        <require><enum extends="VkLayout" extnumber="118" offset="0" name="VK_LAYOUT_READ_ONLY"/></require>
+      </feature>
+      """,
+    )
+
+    val constants = listOf(
+      VulkanConstant("VK_LAYOUT_UNDEFINED", "1.0", "Undefined contents"),
+      VulkanConstant("VK_LAYOUT_READ_ONLY", "1.1", null),
+    )
+    assertEquals(listOf(VulkanEnum("VkLayout", "1.0", constants, isSigned = false)), registry.coreEnumTypes())
+  }
+
+  @Test
+  fun `aliases and constants of extensions, Vulkan SC and other enums are left out`() {
+    val registry = registry(
+      """
+      <types>$LAYOUT_TYPE</types>
+      <enums name="VkLayout" type="enum">
+        <enum value="0" name="VK_LAYOUT_UNDEFINED"/>
+        <enum name="VK_LAYOUT_OLD_NAME" alias="VK_LAYOUT_UNDEFINED"/>
+      </enums>
+      $LAYOUT_REQUIRED
+      <feature api="vulkan" name="VK_VERSION_1_1" number="1.1">
+        <require><enum extends="VkOther" offset="0" name="VK_OTHER_VALUE"/></require>
+      </feature>
+      <feature api="vulkansc" name="VKSC_VERSION_1_0" number="1.0">
+        <require><enum extends="VkLayout" offset="0" name="VK_LAYOUT_SAFETY_CRITICAL"/></require>
+      </feature>
+      <extensions>
+        <extension name="VK_KHR_swapchain" number="2" supported="vulkan">
+          <require><enum extends="VkLayout" offset="2" name="VK_LAYOUT_PRESENT_SRC_KHR"/></require>
+        </extension>
+      </extensions>
+      """,
+    )
+
+    assertEquals(listOf("VK_LAYOUT_UNDEFINED"), registry.coreEnumTypes().single().constants.map { it.name })
+  }
+
+  @Test
+  fun `types that are not in the core or have no constants are left out`() {
+    val registry = registry(
+      """
+      <types>
+        <type name="VkPresentModeKHR" category="enum"/>
+        <type name="VkExtent2D" category="struct"/>
+      </types>
+      <enums name="VkPresentModeKHR" type="enum"><enum value="0" name="VK_PRESENT_MODE_IMMEDIATE_KHR"/></enums>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0">
+        <require><type name="VkExtent2D"/><type name="vk_platform"/></require>
+      </feature>
+      """,
+    )
+
+    assertEquals(emptyList(), registry.coreEnumTypes())
+  }
+
+  @Test
+  fun `an enum is signed if one of its constants has a negative value`() {
+    val registry = registryWithLayout("""<enum value="-1" name="VK_LAYOUT_ERROR"/>""")
+
+    assertEquals(listOf(true), registry.coreEnumTypes().map { (it as VulkanEnum).isSigned })
+  }
+
+  @Test
+  fun `an enum is signed if a constant with a negative offset is added`() {
+    val registry = registryWithLayout(
+      """<enum value="0" name="VK_LAYOUT_UNDEFINED"/>""",
+      """
+      <feature api="vulkan" name="VK_VERSION_1_1" number="1.1">
+        <require><enum extends="VkLayout" offset="0" dir="-" name="VK_LAYOUT_ERROR"/></require>
+      </feature>
+      """,
+    )
+
+    assertEquals(listOf(true), registry.coreEnumTypes().map { (it as VulkanEnum).isSigned })
+  }
+
+  @Test
+  fun `flags include the constants of their bits`() {
+    val registry = registry(
+      """
+      <types>
+        <type requires="VkUsageFlagBits" category="bitmask">
+          typedef <type>VkFlags</type> <name>VkUsageFlags</name>;
+        </type>
+        <type name="VkUsageFlagBits" category="enum"/>
+      </types>
+      <enums name="VkUsageFlagBits" type="bitmask"><enum bitpos="0" name="VK_USAGE_SRC_BIT"/></enums>
+      <feature api="vulkan" name="VK_VERSION_1_1" number="1.1">
+        <require><type name="VkUsageFlagBits"/><type name="VkUsageFlags"/></require>
+      </feature>
+      """,
+    )
+
+    val constants = listOf(VulkanConstant("VK_USAGE_SRC_BIT", "1.1", null))
+    assertEquals(listOf(VulkanFlags("VkUsageFlags", "1.1", constants, is64Bit = false)), registry.coreEnumTypes())
+  }
+
+  @Test
+  fun `flags can have 64 bits`() {
+    val registry = registry(
+      """
+      <types>
+        <type bitvalues="VkUsageFlagBits2" category="bitmask">
+          typedef <type>VkFlags64</type> <name>VkUsageFlags2</name>;
+        </type>
+      </types>
+      <enums name="VkUsageFlagBits2" type="bitmask" bitwidth="64"><enum bitpos="40" name="VK_USAGE_2_SRC_BIT"/></enums>
+      <feature api="vulkan" name="VK_VERSION_1_3" number="1.3"><require><type name="VkUsageFlags2"/></require></feature>
+      """,
+    )
+
+    val constants = listOf(VulkanConstant("VK_USAGE_2_SRC_BIT", "1.3", null))
+    assertEquals(listOf(VulkanFlags("VkUsageFlags2", "1.3", constants, is64Bit = true)), registry.coreEnumTypes())
+  }
+
+  @Test
+  fun `reserved flags have no constants`() {
+    val registry = registry(
+      """
+      <types><type category="bitmask">typedef <type>VkFlags</type> <name>VkDeviceCreateFlags</name>;</type></types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0">
+        <require><type name="VkDeviceCreateFlags"/></require>
+      </feature>
+      """,
+    )
+
+    assertEquals(
+      listOf(VulkanFlags("VkDeviceCreateFlags", "1.0", emptyList(), is64Bit = false)),
+      registry.coreEnumTypes(),
+    )
+  }
+
+  @Test
+  fun `flags with an unknown value type are rejected`() {
+    val registry = registry(
+      """
+      <types><type category="bitmask">typedef <type>VkFlags128</type> <name>VkUsageFlags</name>;</type></types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkUsageFlags"/></require></feature>
+      """,
+    )
+
+    assertFailsWith<IllegalStateException> { registry.coreEnumTypes() }
+  }
+
+  @Test
+  fun `an enum without core constants is rejected`() {
+    assertFailsWith<IllegalStateException> { registryWithLayout("").coreEnumTypes() }
+  }
+
+  @Test
+  fun `an enum whose constants are missing is rejected`() {
+    val failure = assertFailsWith<IllegalStateException> {
+      registry("<types>$LAYOUT_TYPE</types>$LAYOUT_REQUIRED").coreEnumTypes()
+    }
+
+    assertEquals("The Vulkan registry has no constants for the type VkLayout", failure.message)
+  }
+
+  @Test
+  fun `a name that is not an identifier is rejected`() {
+    val registry = registryWithLayout("""<enum value="0" name="VK_A) + run("/>""")
+
+    assertFailsWith<IllegalArgumentException> { registry.coreEnumTypes() }
+  }
+
+  @Test
+  fun `a document type, which could include other files, is rejected`() {
+    assertFailsWith<SAXParseException> {
+      readRegistry("""<!DOCTYPE registry [<!ENTITY file SYSTEM "file:///etc/hosts">]><registry>&file;</registry>""")
+    }
+  }
+
+  private fun registryWithLayout(constants: String, features: String = ""): VulkanRegistry = registry(
+    """
+    <types>$LAYOUT_TYPE</types>
+    <enums name="VkLayout" type="enum">$constants</enums>
+    $LAYOUT_REQUIRED
+    $features
+    """,
+  )
+
+  private fun registry(content: String): VulkanRegistry = readRegistry("<registry>$content</registry>")
+
+  private fun readRegistry(xml: String): VulkanRegistry {
+    val file = createTempFile("vk", ".xml")
+    try {
+      file.writeText(xml)
+      return VulkanRegistry.read(file)
+    } finally {
+      file.deleteExisting()
+    }
+  }
+}

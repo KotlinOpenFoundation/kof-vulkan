@@ -9,7 +9,7 @@ Part of the Kotlin Open Foundation; the sibling project `kof-glfw` has the same 
 
 Three-tier API design:
 1. **C interop** — 1:1 bindings to the Vulkan C API
-2. **Wrapper** — Thin type-safe wrapper around the C bindings (planned)
+2. **Wrapper** — Thin type-safe wrapper around the C bindings (in progress)
 3. **Kotlin API** — Kotlin-first idiomatic API (planned)
 
 ## Build Commands
@@ -34,7 +34,11 @@ On Windows use `kotlin.bat`.
   that downloads the Vulkan headers and generates the cinterop definition.
 - **`plugins/detekt`** — Kotlin Toolchain plugin that registers the `detekt` check,
   enabled for the library modules by the module template and for `plugins/vulkan-headers` by its `module.yaml`.
-- `kof-vulkan-wrapper` and `kof-vulkan-kotlin` are planned (commented out in `project.yaml`).
+- **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress and not published yet.
+  - Package: `io.github.kotlinopenfoundation.vulkan.wrapper`, design: `docs/wrapper-design.md`.
+- **`plugins/vulkan-wrapper-generator`** — Kotlin Toolchain plugin that generates the wrapper from `vk.xml`,
+  which `vulkan-headers` copies to `build/deps/vulkan/registry`.
+- `kof-vulkan-kotlin` is planned (commented out in `project.yaml`).
 
 ### C Interop
 
@@ -67,6 +71,7 @@ On Windows use `kotlin.bat`.
 
 GitHub Actions (`.github/workflows/build.yaml`)
 - One job per host platform (Windows, Linux x64, macOS), each building and testing it
+- The Linux x64 job also runs the tests of the plugins, which are JVM modules
 - `code-quality` job: runs detekt and uploads its findings to GitHub code scanning
 - `dependency-submission` job: submits the runtime dependencies of the library modules and the Vulkan headers to GitHub
   on pushes to `main`, as GitHub cannot read the module files of Kotlin Toolchain

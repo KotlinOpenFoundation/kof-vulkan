@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: proposal, nothing of it is implemented yet.
+Status: step 1 is in progress, so far the generator produces the enums and flags of the core.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -155,11 +155,14 @@ The wrapper generates an inline value class per enum.
 A value the wrapper does not know, e.g. from a newer driver, is kept, and `toString` prints its number.
 
 `VkBufferUsageFlags` and `VkBufferUsageFlagBits` become one class `VulkanBufferUsageFlags` with `+`, `-` and `in`.
+All flags have the constant `None`, also if Vulkan does not define one.
+Reserved flags such as `VkDeviceCreateFlags` have a class too, as later versions may add constants.
 
 The names of the constants follow these rules:
 
 - The prefix of the enum and `_BIT` are dropped, and the words are written in Pascal case: `TransferDstOptimal`.
 - Letters after a digit stay capital: `R8G8B8A8Unorm`.
+- Two numbers are separated by an underscore: `G8B8R8_2Plane420Unorm`.
 - A name that would start with a digit keeps the last word of its type, for flags the word before `Flags`:
   `VulkanImageType.Type2D` and `VulkanSampleCountFlags.Count1`.
 - `KHR` is dropped and other vendor suffixes are kept, as for types.

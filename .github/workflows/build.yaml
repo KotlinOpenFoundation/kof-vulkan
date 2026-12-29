@@ -81,6 +81,11 @@ jobs:
         shell: bash
         run: ${{ matrix.kotlin }} test ${{ matrix.platforms }}
 
+      # the plugins are JVM modules, so the tests of the native platforms do not include theirs
+      - name: Test plugins
+        if: runner.os == 'Linux'
+        run: ./kotlin test -p jvm
+
       - name: Upload build logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -140,7 +145,7 @@ jobs:
           name: test-linux-arm64
           if-no-files-found: error
           retention-days: 7
-          path: build/tasks/_kof-vulkan-interop_linkLinuxArm64TestDebug/*.kexe
+          path: build/tasks/*_linkLinuxArm64TestDebug/*.kexe
 
       - name: Upload build logs
         if: ${{ !cancelled() }}
@@ -164,10 +169,14 @@ jobs:
         with:
           name: test-linux-arm64
 
-      - name: Test interop
+      # with the names of the modules, as a missing test binary would not be noticed otherwise
+      - name: Test
         run: |
-          chmod +x kof-vulkan-interop_test.kexe
-          ./kof-vulkan-interop_test.kexe
+          for module in kof-vulkan-interop kof-vulkan-wrapper; do
+            test="./_${module}_linkLinuxArm64TestDebug/${module}_test.kexe"
+            chmod +x "$test"
+            "$test"
+          done
 
   # only a macOS host can build the klibs of all platforms (Kotlin/Native cannot target macOS elsewhere)
   # pushes to main publish a snapshot, releases the version of their tag

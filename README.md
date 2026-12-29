@@ -10,7 +10,7 @@ Kotlin/Native bindings for [Vulkan](https://www.vulkan.org), the cross-platform 
 ## Modules
 
 - `kof-vulkan-interop` - C bindings of the Vulkan types, constants and function pointer types
-- `kof-vulkan-wrapper` (planned) - type-safe wrapper around the C bindings that maps closely to the Vulkan API
+- `kof-vulkan-wrapper` (in progress) - type-safe wrapper around the C bindings that maps closely to the Vulkan API
 - `kof-vulkan-kotlin` (planned) - Kotlin-first API on top of the wrapper
 
 Supported targets: Windows (`mingwX64`), macOS (`macosArm64`) and Linux (`linuxX64`, `linuxArm64`).
