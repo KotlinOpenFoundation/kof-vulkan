@@ -13,6 +13,9 @@ import kotlin.io.path.writeText
 /** Enums of parts of Vulkan that the wrapper does not expose: `sType` and the callbacks of `pAllocator`. */
 private val hiddenEnums = setOf("VkStructureType", "VkInternalAllocationType", "VkSystemAllocationScope")
 
+/** Handles with hand-written classes, as Vulkan functions are called through them. */
+private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
+
 /** Generates the sources of the Vulkan wrapper from the registry [registryFile] (`vk.xml`) into [sourceDir]. */
 @TaskAction
 @OptIn(ExperimentalPathApi::class)
@@ -24,7 +27,22 @@ fun generateVulkanWrapper(
   sourceDir.deleteRecursively()
   sourceDir.createDirectories()
 
-  val enumTypes = VulkanRegistry.read(registryFile).coreEnumTypes().filter { it.name !in hiddenEnums }
-  enumTypes.forEach { type -> (sourceDir / "${type.wrapperName}.kt").writeText(enumTypeSource(type)) }
-  println("Generated ${enumTypes.size} Vulkan enums and flags: $sourceDir")
+  val registry = VulkanRegistry.read(registryFile)
+  val sourcesByClass = enumTypeSources(registry) + handleSources(registry)
+  sourcesByClass.forEach { (className, source) -> (sourceDir / "$className.kt").writeText(source) }
+  println("Generated ${sourcesByClass.size} classes of the Vulkan wrapper: $sourceDir")
+}
+
+private fun enumTypeSources(registry: VulkanRegistry): Map<String, String> =
+  registry.coreEnumTypes()
+    .filter { it.name !in hiddenEnums }
+    .associate { it.wrapperName to enumTypeSource(it) }
+
+private fun handleSources(registry: VulkanRegistry): Map<String, String> {
+  val objectTypeNames = constantNames(registry.coreEnumTypes().single { it.name == "VkObjectType" })
+  val (dispatchable, others) = registry.coreHandles().partition { it.isDispatchable }
+
+  val unknownHandles = dispatchable.map { it.name } - dispatchableHandles
+  check(unknownHandles.isEmpty()) { "The dispatchable handles $unknownHandles have no hand-written class" }
+  return others.associate { it.wrapperName to handleSource(it, objectTypeNames.getValue(it.objectTypeConstant)) }
 }

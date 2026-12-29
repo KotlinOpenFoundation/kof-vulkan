@@ -186,6 +186,46 @@ class VulkanRegistryTest {
   }
 
   @Test
+  fun `handles have the constant of their object type`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="handle" objtypeenum="VK_OBJECT_TYPE_DEVICE">
+          <type>VK_DEFINE_HANDLE</type>(<name>VkDevice</name>)
+        </type>
+        <type category="handle" parent="VkDevice" objtypeenum="VK_OBJECT_TYPE_PRIVATE_DATA_SLOT">
+          <type>VK_DEFINE_NON_DISPATCHABLE_HANDLE</type>(<name>VkPrivateDataSlot</name>)
+        </type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkDevice"/></require></feature>
+      <feature api="vulkan" name="VK_VERSION_1_3" number="1.3">
+        <require><type name="VkPrivateDataSlot"/></require>
+      </feature>
+      """,
+    )
+
+    val expected = listOf(
+      VulkanHandle("VkDevice", "1.0", "VK_OBJECT_TYPE_DEVICE", isDispatchable = true),
+      VulkanHandle("VkPrivateDataSlot", "1.3", "VK_OBJECT_TYPE_PRIVATE_DATA_SLOT", isDispatchable = false),
+    )
+    assertEquals(expected, registry.coreHandles())
+  }
+
+  @Test
+  fun `a handle defined with an unknown macro is rejected`() {
+    val registry = registry(
+      """
+      <types>
+        <type category="handle" objtypeenum="VK_OBJECT_TYPE_DEVICE"><type>VK_OTHER</type>(<name>VkDevice</name>)</type>
+      </types>
+      <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><type name="VkDevice"/></require></feature>
+      """,
+    )
+
+    assertFailsWith<IllegalStateException> { registry.coreHandles() }
+  }
+
+  @Test
   fun `a name that is not an identifier is rejected`() {
     val registry = registryWithLayout("""<enum value="0" name="VK_A) + run("/>""")
 

@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is in progress, done are the enums and flags of the core, the hash of the headers and the scratch buffer.
+Status: step 1 is in progress, the structs with their chains and the API dump are missing.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -557,4 +557,4 @@ as the types are useless without functions.
 
 - Swapchains, pipelines, validation layers and several threads were not tried out with the prototypes,
   which ran only on Windows x64.
-- The generator was not tried out as a plugin of Kotlin Toolchain, which is an Alpha, so its plugin API may change.
+- Kotlin Toolchain is an Alpha, so the API for plugins may change.
