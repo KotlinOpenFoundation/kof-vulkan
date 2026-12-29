@@ -32,6 +32,24 @@ internal class VulkanRegistry private constructor(root: Element) {
       .distinctBy { it.element.requiredAttribute("name") }
       .mapNotNull { (type, version) -> enumTypeOf(identifier(type.requiredAttribute("name")), version) }
 
+  /** Returns the handles of all versions of the Vulkan core. */
+  fun coreHandles(): List<VulkanHandle> =
+    requiredByFeatures("type")
+      .distinctBy { it.element.requiredAttribute("name") }
+      .mapNotNull { (type, version) -> handleOf(identifier(type.requiredAttribute("name")), version) }
+
+  /** Returns `null` for other kinds of types. */
+  private fun handleOf(name: String, version: String): VulkanHandle? {
+    val type = typesByName[name]?.takeIf { it.attribute("category") == "handle" } ?: return null
+
+    val isDispatchable = when (val macro = type.children("type").singleOrNull()?.textContent) {
+      "VK_DEFINE_HANDLE" -> true
+      "VK_DEFINE_NON_DISPATCHABLE_HANDLE" -> false
+      else -> error("The handle $name is defined with the unknown macro $macro")
+    }
+    return VulkanHandle(name, version, type.requiredAttribute("objtypeenum"), isDispatchable)
+  }
+
   private fun requiredByFeatures(tagName: String): List<VersionedElement> =
     features.flatMap { feature ->
       val version = feature.requiredAttribute("number")

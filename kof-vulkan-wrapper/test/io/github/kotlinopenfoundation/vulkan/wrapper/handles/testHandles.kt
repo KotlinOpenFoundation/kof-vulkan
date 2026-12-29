@@ -1,0 +1,23 @@
+@file:OptIn(ExperimentalForeignApi::class, VulkanNativeInterop::class)
+
+package io.github.kotlinopenfoundation.vulkan.wrapper.handles
+
+import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
+import kotlinx.cinterop.CPointed
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.toCPointer
+
+fun instanceHandle(address: Long) = VulkanInstanceHandle(pointer(address))
+
+fun deviceHandle(address: Long) =
+  VulkanDeviceHandle(pointer(address), VulkanPhysicalDeviceHandle(pointer(2), instanceHandle(1)))
+
+fun queueHandle(address: Long, device: VulkanDeviceHandle) = VulkanQueueHandle(pointer(address), device)
+
+fun bufferHandle(address: Long) = VulkanBufferHandle(pointer(address))
+
+fun VulkanObject.address(): ULong = objectHandle
+
+/** The address is never accessed. */
+private fun <T : CPointed> pointer(address: Long): CPointer<T> = checkNotNull(address.toCPointer())
