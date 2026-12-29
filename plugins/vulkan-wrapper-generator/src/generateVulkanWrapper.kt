@@ -10,84 +10,63 @@ import kotlin.io.path.deleteRecursively
 import kotlin.io.path.div
 import kotlin.io.path.writeText
 
-/** Enums of parts of Vulkan that the wrapper does not expose: `sType` and the callbacks of `pAllocator`. */
-private val hiddenEnums = setOf("VkStructureType", "VkInternalAllocationType", "VkSystemAllocationScope")
-
-/** Structs that the wrapper does not have, although they are part of the core. */
-private val hiddenStructs = setOf(
-  // function pointers are not exposed
-  "VkAllocationCallbacks",
-  // only for C code that handles any chain
-  "VkBaseInStructure",
-  "VkBaseOutStructure",
-  // Vulkan writes to memory that they point to, so they can only be used as raw structs
-  "VkBindMemoryStatus",
-  "VkPipelineCreationFeedback",
-  "VkPipelineCreationFeedbackCreateInfo",
-  // part of the data of a pipeline cache, but not a parameter
-  "VkPipelineCacheHeaderVersionOne",
-)
-
-/** Handles with hand-written classes, as Vulkan functions are called through them. */
-private val dispatchableHandles = setOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer")
-
-/** Generates the sources of the Vulkan wrapper from the registry [registryFile] (`vk.xml`) into [sourceDir]. */
+/**
+ * Generates the sources of the Vulkan wrapper from the registry [registryFile] (`vk.xml`) into [sourceDir],
+ * and a report of their API into [reportFile].
+ */
 @TaskAction
 @OptIn(ExperimentalPathApi::class)
 fun generateVulkanWrapper(
   @Input registryFile: Path,
   @Output sourceDir: Path,
+  @Output reportFile: Path,
 ) {
   // a file of an enum that is not generated anymore would still be compiled
   sourceDir.deleteRecursively()
   sourceDir.createDirectories()
 
   val registry = VulkanRegistry.read(registryFile)
-  val sourcesByClass = enumTypeSources(registry) + handleSources(registry) + structSources(registry)
+  checkTypeRules(registry.coreTypeNames())
+  checkForUnknownTypes(registry)
+
+  val enumTypes = registry.coreEnumTypes().filter { it.name !in hiddenTypes }
+  val handles = registry.coreHandles().filter { !it.isDispatchable }
+  val coreStructs = registry.coreStructs().filter { it.name !in hiddenTypes }
+  checkStructMemberRules(coreStructs)
+  checkIndexMembers(coreStructs)
+  checkHandWrittenChains(coreStructs)
+  val structs = wrapperStructs(registry, coreStructs)
+
+  val sourcesByClass = uniqueByClass(
+    enumTypes.map { it.wrapperName to enumTypeSource(it) } +
+      handleSources(registry, handles) +
+      structs.map { it.struct.wrapperName to structSource(it) } +
+      chainSources(coreStructs),
+  )
   sourcesByClass.forEach { (className, source) -> (sourceDir / "$className.kt").writeText(source) }
+  reportFile.writeText(apiReport(enumTypes, handles, structs, coreStructs, sourcesByClass))
   println("Generated ${sourcesByClass.size} classes of the Vulkan wrapper: $sourceDir")
 }
 
-private fun enumTypeSources(registry: VulkanRegistry): Map<String, String> =
-  registry.coreEnumTypes()
-    .filter { it.name !in hiddenEnums }
-    .associate { it.wrapperName to enumTypeSource(it) }
+/** Returns the [sources] by the name of their class, and fails if one would replace another. */
+internal fun uniqueByClass(sources: List<Pair<String, String>>): Map<String, String> {
+  val duplicates = sources.groupingBy { (className, _) -> className }.eachCount().filterValues { it > 1 }.keys
+  check(duplicates.isEmpty()) { "Several Vulkan types have the Kotlin class names $duplicates" }
+  return sources.toMap()
+}
 
-private fun handleSources(registry: VulkanRegistry): Map<String, String> {
+private fun handleSources(registry: VulkanRegistry, handles: List<VulkanHandle>): List<Pair<String, String>> {
   val objectTypeNames = constantNames(registry.coreEnumTypes().single { it.name == "VkObjectType" })
-  val (dispatchable, others) = registry.coreHandles().partition { it.isDispatchable }
-
-  val unknownHandles = dispatchable.map { it.name } - dispatchableHandles
-  check(unknownHandles.isEmpty()) { "The dispatchable handles $unknownHandles have no hand-written class" }
-  return others.associate { it.wrapperName to handleSource(it, objectTypeNames.getValue(it.objectTypeConstant)) }
+  return handles.map { it.wrapperName to handleSource(it, objectTypeNames.getValue(it.objectTypeConstant)) }
 }
 
-private fun structSources(registry: VulkanRegistry): Map<String, String> {
-  val structs = registry.coreStructs().filter { it.name !in hiddenStructs }
-  checkStructMemberRules(structs)
-  checkIndexMembers(structs)
+private fun structSource(wrapperStruct: WrapperStruct): String {
+  val (struct, properties, isReadable, extendedStructs) = wrapperStruct
+  return structSource(struct, properties, isReadable, extendedStructs)
+}
 
-  val mapper = StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs)
-  val generatedStructs = structs.filter { it.name !in handWrittenTypes }
-  val unsupported = generatedStructs.filterNot(mapper::isSupported).map { it.name }
-  check(unsupported.isEmpty()) { "The generator does not support the structs $unsupported" }
-
-  val extensibleStructs = structs.filter { it.chain?.isExtensible == true }
-  return generatedStructs.associate { it.wrapperName to structSource(it, mapper, extensibleStructs) } +
-    extensibleStructs.associate { it.extensionInterface to extensionInterfaceSource(it) } +
+private fun chainSources(coreStructs: List<VulkanStruct>): List<Pair<String, String>> {
+  val extensibleStructs = coreStructs.filter { it.chain?.isExtensible == true }
+  return extensibleStructs.map { it.extensionInterface to extensionInterfaceSource(it) } +
     ("VulkanRawStruct" to rawStructSource(extensibleStructs))
-}
-
-private fun structSource(
-  struct: VulkanStruct,
-  mapper: StructMemberMapper,
-  extensibleStructs: List<VulkanStruct>,
-): String {
-  val extendedStructNames = struct.chain?.extendedStructs.orEmpty()
-  return structSource(
-    struct,
-    properties = mapper.propertiesOf(struct),
-    isReadable = mapper.isReadable(struct),
-    extendedStructs = extensibleStructs.filter { it.name in extendedStructNames },
-  )
 }

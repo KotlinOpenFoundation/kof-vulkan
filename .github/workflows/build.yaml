@@ -86,6 +86,17 @@ jobs:
         if: runner.os == 'Linux'
         run: ./kotlin test -p jvm
 
+      # the generated sources are not committed, so these files show reviewers what changed
+      - name: Check API dump
+        if: runner.os == 'Linux'
+        run: |
+          sh .github/scripts/update-api-dump.sh
+          git add --intent-to-add kof-vulkan-wrapper/api
+          if ! git diff --exit-code --stat --patch -- kof-vulkan-wrapper/api; then
+            echo "::error::The API changed: run .github/scripts/update-api-dump.sh and commit kof-vulkan-wrapper/api"
+            exit 1
+          fi
+
       - name: Upload build logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
