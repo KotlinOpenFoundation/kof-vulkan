@@ -4,6 +4,7 @@ package io.github.kotlinopenfoundation.vulkan.generator
  * What a module of the wrapper contains.
  *
  * @param addedConstants The types of other modules to which this one adds constants, with all of their constants.
+ * @param allEnumTypes The enums and flags of all modules, with the constants of all modules.
  * @param structs The structs with generated classes.
  * @param handWrittenStructs The structs of the module with hand-written classes.
  * @param allStructs The structs of all modules.
@@ -11,11 +12,13 @@ package io.github.kotlinopenfoundation.vulkan.generator
  * @param functions The functions that are generated.
  * @param typeNames The names of all types that Vulkan defines for the feature, also of those without a wrapper.
  * @param constantNames The names of all constants that Vulkan defines for the feature and that belong to no enum.
+ * @param omittedParts What the wrapper leaves out, as it needs extensions of several modules or without a module.
  */
 internal data class WrapperModule(
   val feature: VulkanFeature,
   val enumTypes: List<VulkanEnumType> = emptyList(),
   val addedConstants: List<VulkanEnumType> = emptyList(),
+  val allEnumTypes: List<VulkanEnumType> = emptyList(),
   val handles: List<VulkanHandle> = emptyList(),
   val structs: List<WrapperStruct> = emptyList(),
   val handWrittenStructs: List<VulkanStruct> = emptyList(),
@@ -24,6 +27,7 @@ internal data class WrapperModule(
   val functions: List<WrapperFunction> = emptyList(),
   val typeNames: Set<String> = emptySet(),
   val constantNames: Set<String> = emptySet(),
+  val omittedParts: List<String> = emptyList(),
 )
 
 /** Maps what the [registry] contains for the [feature] to the module of the wrapper. */
@@ -33,7 +37,8 @@ internal fun wrapperModuleOf(registry: VulkanRegistry, feature: VulkanFeature): 
   val usableRegistry = registry.limitedTo(setOf(VulkanFeature.Core, feature))
   val usableEnumTypes = usableRegistry.enumTypes()
   val usableStructs = structsOf(usableRegistry)
-  val allStructs = structsOf(registry.limitedTo(VulkanFeature.entries.toSet()))
+  val completeRegistry = registry.limitedTo(VulkanFeature.entries.toSet())
+  val allStructs = structsOf(completeRegistry)
 
   val enumTypes = ownRegistry.enumTypes().filter { it.name !in hiddenTypes }
   val ownStructs = structsOf(ownRegistry)
@@ -48,6 +53,7 @@ internal fun wrapperModuleOf(registry: VulkanRegistry, feature: VulkanFeature): 
     addedConstants = (usableEnumTypes - enumTypes.toSet()).filter { type ->
       type.name !in hiddenTypes && type.constants.any { it.isOf(feature) }
     },
+    allEnumTypes = completeRegistry.enumTypes(),
     handles = ownRegistry.handles().filter { !it.isDispatchable },
     structs = wrapperStructs(memberMapper, ownStructs, allStructs),
     handWrittenStructs = ownStructs.filter { it.name in handWrittenTypes },
@@ -56,6 +62,7 @@ internal fun wrapperModuleOf(registry: VulkanRegistry, feature: VulkanFeature): 
     functions = loadedFunctions.filter { it.name !in handWrittenFunctions }.map(functionMapper::wrapperFunctionOf),
     typeNames = ownRegistry.typeNames(),
     constantNames = ownRegistry.constantNames(),
+    omittedParts = ownRegistry.omittedParts(),
   )
 }
 

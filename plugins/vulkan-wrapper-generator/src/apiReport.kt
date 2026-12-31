@@ -21,6 +21,7 @@ internal fun apiReport(module: WrapperModule, sourcesByFile: Map<String, String>
     loadedFunctions.groupBy { it.owner }.toSortedMap()
       .map { (owner, functions) -> tableSection(owner.tableName(module.feature), functions) } +
     omittedChainsSection(module) +
+    omittedPartsSection(module) +
     section("types written by hand", handWrittenTypes intersect module.typeNames) +
     section("types without a wrapper", hiddenTypes intersect module.typeNames) +
     section("functions written by hand", handWrittenFunctions intersect functionNames) +
@@ -79,6 +80,11 @@ private fun omittedChainsSection(module: WrapperModule): String {
   }
   return section("chains left out, as the wrapper does not have the extended struct", omittedChains.toSet())
 }
+
+private fun omittedPartsSection(module: WrapperModule): String =
+  if (module.omittedParts.isEmpty()) "" else {
+    section("parts of extensions left out, as they need extensions of other modules", module.omittedParts)
+  }
 
 private fun section(title: String, names: Set<String>): String = section(title, names.sorted())
 

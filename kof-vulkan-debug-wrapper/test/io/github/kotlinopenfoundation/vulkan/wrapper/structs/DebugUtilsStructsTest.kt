@@ -69,11 +69,36 @@ class DebugUtilsStructsTest {
   @Test
   fun `tags with the same data are equal`() {
     val tag = VulkanDebugUtilsObjectTagInfoEXT(buffer, tagName = 7u, tag = byteArrayOf(1, 2, 3))
+    val sameTag = VulkanDebugUtilsObjectTagInfoEXT(buffer, tagName = 7u, tag = byteArrayOf(1, 2, 3))
 
-    assertEquals(tag, tag.copy(tag = byteArrayOf(1, 2, 3)))
-    assertEquals(tag.hashCode(), tag.copy(tag = byteArrayOf(1, 2, 3)).hashCode())
-    assertNotEquals(tag, tag.copy(tag = byteArrayOf(1, 2)))
-    assertNotEquals(tag, tag.copy(tagName = 8u))
+    assertEquals(tag, sameTag)
+    assertEquals(tag.hashCode(), sameTag.hashCode())
+    assertNotEquals(tag, VulkanDebugUtilsObjectTagInfoEXT(buffer, tagName = 7u, tag = byteArrayOf(1, 2)))
+    assertNotEquals(tag, VulkanDebugUtilsObjectTagInfoEXT(buffer, tagName = 8u, tag = byteArrayOf(1, 2, 3)))
+    assertNotEquals(tag, VulkanDebugUtilsObjectTagInfoEXT(bufferHandle(96), 7u, byteArrayOf(1, 2, 3)))
+  }
+
+  @Test
+  fun `the names of an object are compared`() {
+    val name = VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices")
+
+    assertEquals(name, VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices"))
+    assertEquals(name.hashCode(), VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices").hashCode())
+    assertNotEquals(name, VulkanDebugUtilsObjectNameInfoEXT(buffer, null))
+    assertNotEquals(name, VulkanDebugUtilsObjectNameInfoEXT(bufferHandle(96), "vertices"))
+  }
+
+  @Test
+  fun `the description of a named object has its type and handle`() {
+    val names = listOf(
+      VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices"),
+      VulkanDebugUtilsObjectNameInfoEXT(VulkanObjectType.DebugUtilsMessengerEXT, 96u),
+    )
+
+    assertEquals(
+      listOf("objectType=Buffer, objectHandle=80", "objectType=DebugUtilsMessengerEXT, objectHandle=96"),
+      names.map { it.toString().substringAfter('(').substringBefore(", objectName") },
+    )
   }
 
   @Test

@@ -7,7 +7,7 @@ package io.github.kotlinopenfoundation.vulkan.generator
  */
 internal fun moduleSources(module: WrapperModule, usableEnumTypes: List<VulkanEnumType>): Map<String, String> =
   uniqueByFile(
-    module.enumTypes.map { it.wrapperName to enumTypeSource(it) } +
+    module.enumTypes.map { it.wrapperName to enumTypeSource(it, module.typeWithAllConstants(it)) } +
       addedConstantSources(module) +
       handleSources(module, usableEnumTypes) +
       module.structs.map { it.struct.wrapperName to structSource(it) } +
@@ -15,6 +15,10 @@ internal fun moduleSources(module: WrapperModule, usableEnumTypes: List<VulkanEn
       functionTableSources(module) +
       functionSources(module, usableEnumTypes),
   )
+
+/** The names of constants that other modules add are part of the class, so that errors do not show their numbers. */
+private fun WrapperModule.typeWithAllConstants(type: VulkanEnumType): VulkanEnumType =
+  allEnumTypes.single { it.name == type.name }
 
 /** Returns the [sources] by the name of their file, and fails if one would replace another. */
 internal fun uniqueByFile(sources: List<Pair<String, String>>): Map<String, String> {

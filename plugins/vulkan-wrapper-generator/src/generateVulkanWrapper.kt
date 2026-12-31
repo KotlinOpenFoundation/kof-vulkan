@@ -51,4 +51,5 @@ private fun checkRules(registry: VulkanRegistry) {
   checkMemberRules(membersByKey(structs, functions))
   checkHandWrittenChains(structs.filter { it.name !in hiddenTypes })
   checkFunctionRules(functions)
+  checkUniqueNames(registry)
 }

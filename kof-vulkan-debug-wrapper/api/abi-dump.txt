@@ -219,10 +219,6 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDebugUti
         final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
     constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject, kotlin/String?)
     constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType, kotlin/ULong, kotlin/String? = ...)
-    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
-    final fun component2(): kotlin/ULong
-    final fun component3(): kotlin/String?
-    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType = ..., kotlin/ULong = ..., kotlin/String? = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDebugUtilsObjectNameInfoEXT
     final fun equals(kotlin/Any?): kotlin/Boolean
     final fun hashCode(): kotlin/Int
     final fun toString(): kotlin/String
@@ -239,11 +235,6 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDebugUti
         final fun <get-tagName>(): kotlin/ULong
     constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject, kotlin/ULong, kotlin/ByteArray)
     constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType, kotlin/ULong, kotlin/ULong, kotlin/ByteArray)
-    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
-    final fun component2(): kotlin/ULong
-    final fun component3(): kotlin/ULong
-    final fun component4(): kotlin/ByteArray
-    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType = ..., kotlin/ULong = ..., kotlin/ULong = ..., kotlin/ByteArray = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDebugUtilsObjectTagInfoEXT
     final fun equals(kotlin/Any?): kotlin/Boolean
     final fun hashCode(): kotlin/Int
     final fun toString(): kotlin/String

@@ -21,12 +21,14 @@ import kotlinx.cinterop.toKString
  * The Vulkan struct `VkDebugUtilsObjectNameInfoEXT`.
  * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugUtilsObjectNameInfoEXT.html).
  *
+ * Not a data class, whose `copy` could combine the type with the handle of another object.
+ *
  * @param objectType The type of the object, which can be one that the wrapper does not have.
  * @param objectHandle The Vulkan handle as a number.
  * @param objectName The name, or `null` for an object without a name.
  * @since `VK_EXT_debug_utils`
  */
-data class VulkanDebugUtilsObjectNameInfoEXT @VulkanNativeInterop constructor(
+class VulkanDebugUtilsObjectNameInfoEXT @VulkanNativeInterop constructor(
   val objectType: VulkanObjectType,
   @property:VulkanNativeInterop val objectHandle: ULong,
   val objectName: String? = null,
@@ -35,6 +37,17 @@ data class VulkanDebugUtilsObjectNameInfoEXT @VulkanNativeInterop constructor(
   /** The [objectName] of the [vulkanObject]; `null` removes its name. */
   constructor(vulkanObject: VulkanObject, objectName: String?) :
     this(vulkanObject.objectType, vulkanObject.objectHandle, objectName)
+
+  override fun equals(other: Any?): Boolean =
+    other is VulkanDebugUtilsObjectNameInfoEXT &&
+      objectType == other.objectType &&
+      objectHandle == other.objectHandle &&
+      objectName == other.objectName
+
+  override fun hashCode(): Int = listOf(objectType, objectHandle, objectName).hashCode()
+
+  override fun toString(): String =
+    "VulkanDebugUtilsObjectNameInfoEXT(objectType=$objectType, objectHandle=$objectHandle, objectName=$objectName)"
 
   @VulkanModuleApi
   override fun writeChainElement(scratch: ScratchBuffer): CPointer<VkBaseOutStructure> =

@@ -100,8 +100,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sh .github/scripts/update-api-dump.sh
-          git add --intent-to-add -- '*/api'
-          if ! git diff --exit-code --stat --patch -- '*/api'; then
+          git add --intent-to-add -- '*/api/*'
+          if ! git diff --exit-code --stat --patch -- '*/api/*'; then
             echo "::error::The API changed: run .github/scripts/update-api-dump.sh and commit the api directories"
             exit 1
           fi
@@ -159,6 +159,17 @@ jobs:
       - name: Build
         run: ./kotlin build -p linuxArm64
 
+      # a missing test binary would not be noticed otherwise
+      - name: Check test binaries
+        run: |
+          for tests in kof-*/test; do
+            module=${tests%/test}
+            if [ ! -f "build/tasks/_${module}_linkLinuxArm64TestDebug/${module}_test.kexe" ]; then
+              echo "::error::There is no test binary of $module"
+              exit 1
+            fi
+          done
+
       - name: Upload test binaries
         uses: actions/upload-artifact@v4
         with:
@@ -189,11 +200,9 @@ jobs:
         with:
           name: test-linux-arm64
 
-      # with the names of the modules, as a missing test binary would not be noticed otherwise
       - name: Test
         run: |
-          for module in kof-vulkan-interop kof-vulkan-wrapper kof-vulkan-debug-wrapper; do
-            test="./_${module}_linkLinuxArm64TestDebug/${module}_test.kexe"
+          for test in ./*/*.kexe; do
             chmod +x "$test"
             "$test"
           done

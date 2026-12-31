@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is done, and of step 2 the loader, the functions and the constants of the core.
+Status: steps 1 and 2 are done.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -192,7 +192,7 @@ Other constants, e.g. `VK_WHOLE_SIZE` and `VK_KHR_SWAPCHAIN_EXTENSION_NAME`,
 are top-level constants with their C names, like the functions.
 The sizes of C arrays, e.g. `VK_MAX_DESCRIPTION_SIZE`, are left out,
 as strings, lists and arrays have their own size.
-The generator fails if a constant of the core is neither in the wrapper nor in the list of those left out.
+The generator fails if a constant of its features is neither in the wrapper nor in the list of those left out.
 
 ### Structs
 
@@ -473,8 +473,8 @@ The plugin reads `vk.xml` of the downloaded headers and writes Kotlin sources in
 so nothing generated is committed.
 
 Its lists and tables name the hand-written items and the mappings the registry does not contain.
-It fails for a type of the core that it can neither generate nor find in them, for an index without a Kotlin type,
-for two types with the same Kotlin name, and for entries that match nothing in the registry.
+It fails for a type of its features that it can neither generate nor find in them, for an index without a Kotlin type,
+for two types with the same Kotlin name, also in different modules, and for entries that match nothing in the registry.
 Hand-written are the clear values, `VkWriteDescriptorSet`, `VkShaderModuleCreateInfo`,
 `VkPhysicalDeviceGroupProperties` and the function that returns it, the loader,
 the creation of instances and devices, private data, debug messages, mapped memory, swapchains, pipelines
@@ -547,12 +547,12 @@ without most of the hand-written structs and functions.
   Skipped without a driver, or failing if `KOF_REQUIRE_VULKAN` is set, as in CI.
 - **Minimal renderer** with a swapchain, a pipeline and a barrier: shows whether the default values are practical.
 
-CI needs these changes:
+CI has for this:
 
 - a software Vulkan driver and the validation layers on Windows and Linux x64, as `kof-glfw` does for the driver
 - on Windows the Vulkan loader in the system directory, which the installer of the Vulkan SDK does:
   `kof-glfw` puts it next to the test binaries, where `VulkanLoader` does not search
-- the test binaries of new modules in the Linux arm64 job, which names each module
+- a check in the Linux arm64 job that each module with tests has a test binary
 
 CI has no Vulkan driver on macOS, so the driver tests have to run manually there before a release.
 
