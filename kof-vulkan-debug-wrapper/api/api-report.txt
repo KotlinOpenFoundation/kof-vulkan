@@ -1,0 +1,97 @@
+flags VkDebugUtilsMessageSeverityFlagsEXT
+  Verbose = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
+  Info = VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT
+  Warning = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
+  Error = VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+
+flags VkDebugUtilsMessageTypeFlagsEXT
+  General = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+  Validation = VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+  Performance = VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT
+
+flags VkDebugUtilsMessengerCallbackDataFlagsEXT
+
+flags VkDebugUtilsMessengerCreateFlagsEXT
+
+added to VkObjectType
+  DebugUtilsMessengerEXT = VK_OBJECT_TYPE_DEBUG_UTILS_MESSENGER_EXT
+
+handle VkDebugUtilsMessengerEXT: VK_OBJECT_TYPE_DEBUG_UTILS_MESSENGER_EXT
+
+struct VkDebugUtilsLabelEXT: VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT
+  labelName: String
+  color: VulkanDebugUtilsLabelColorEXT = VulkanDebugUtilsLabelColorEXT.Unspecified
+  @VulkanModuleApi writeTo
+
+function vkCmdBeginDebugUtilsLabelEXT
+  commandBuffer: VulkanCommandBufferHandle
+  labelInfo: VulkanDebugUtilsLabelEXT
+
+function vkCmdEndDebugUtilsLabelEXT
+  commandBuffer: VulkanCommandBufferHandle
+
+function vkCmdInsertDebugUtilsLabelEXT
+  commandBuffer: VulkanCommandBufferHandle
+  labelInfo: VulkanDebugUtilsLabelEXT
+
+function vkQueueBeginDebugUtilsLabelEXT
+  queue: VulkanQueueHandle
+  labelInfo: VulkanDebugUtilsLabelEXT
+
+function vkQueueEndDebugUtilsLabelEXT
+  queue: VulkanQueueHandle
+
+function vkQueueInsertDebugUtilsLabelEXT
+  queue: VulkanQueueHandle
+  labelInfo: VulkanDebugUtilsLabelEXT
+
+function vkSetDebugUtilsObjectNameEXT
+  device: VulkanDeviceHandle
+  nameInfo: VulkanDebugUtilsObjectNameInfoEXT
+
+function vkSetDebugUtilsObjectTagEXT
+  device: VulkanDeviceHandle
+  tagInfo: VulkanDebugUtilsObjectTagInfoEXT
+
+function vkSubmitDebugUtilsMessageEXT
+  instance: VulkanInstanceHandle
+  messageSeverity: VulkanDebugUtilsMessageSeverityFlagsEXT
+  messageTypes: VulkanDebugUtilsMessageTypeFlagsEXT
+  callbackData: VulkanDebugUtilsMessengerCallbackDataEXT
+
+functions in VulkanDebugInstanceFunctions
+  vkCreateDebugUtilsMessengerEXT: VK_EXT_debug_utils
+  vkDestroyDebugUtilsMessengerEXT: VK_EXT_debug_utils
+  vkSubmitDebugUtilsMessageEXT: VK_EXT_debug_utils
+
+functions in VulkanDebugDeviceFunctions
+  vkCmdBeginDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkCmdEndDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkCmdInsertDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkQueueBeginDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkQueueEndDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkQueueInsertDebugUtilsLabelEXT: VK_EXT_debug_utils
+  vkSetDebugUtilsObjectNameEXT: VK_EXT_debug_utils
+  vkSetDebugUtilsObjectTagEXT: VK_EXT_debug_utils
+
+chains left out, as the wrapper does not have the extended struct
+  VkDebugUtilsObjectNameInfoEXT in VkResourceDescriptorInfoEXT
+
+types written by hand
+  VkDebugUtilsMessengerCallbackDataEXT
+  VkDebugUtilsMessengerCreateInfoEXT
+  VkDebugUtilsObjectNameInfoEXT
+  VkDebugUtilsObjectTagInfoEXT
+
+types without a wrapper
+  PFN_vkDebugUtilsMessengerCallbackEXT
+
+functions written by hand
+  vkCreateDebugUtilsMessengerEXT
+  vkDestroyDebugUtilsMessengerEXT
+
+constants written by hand
+  VK_EXT_DEBUG_UTILS_EXTENSION_NAME
+
+constants without a wrapper
+  VK_EXT_DEBUG_UTILS_SPEC_VERSION

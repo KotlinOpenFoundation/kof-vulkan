@@ -1,0 +1,81 @@
+@file:OptIn(ExperimentalForeignApi::class, VulkanModuleApi::class)
+
+package io.github.kotlinopenfoundation.vulkan.wrapper.structs
+
+import io.github.kotlinopenfoundation.vulkan.cinterop.VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkDebugUtilsLabelEXT
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkDebugUtilsMessengerCallbackDataEXT
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkDebugUtilsObjectNameInfoEXT
+import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanDebugUtilsMessengerCallbackDataFlagsEXT
+import io.github.kotlinopenfoundation.vulkan.wrapper.memory.ScratchBuffer
+import io.github.kotlinopenfoundation.vulkan.wrapper.memory.readList
+import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeList
+import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeString
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.get
+import kotlinx.cinterop.toKString
+
+/**
+ * The Vulkan struct `VkDebugUtilsMessengerCallbackDataEXT`: a message about the use of Vulkan.
+ * See its
+ * [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugUtilsMessengerCallbackDataEXT.html).
+ *
+ * Structs that a layer adds to its chain are ignored.
+ *
+ * @param messageIdName The kind of the message, e.g. the name of the rule that was violated.
+ * @param messageIdNumber The number of the kind of the message.
+ * @param queueLabels The active labels of the queue, beginning with the latest one.
+ * @param cmdBufLabels The active labels of the command buffer, beginning with the latest one.
+ * @param objects What the message is about; the first object is the most important one.
+ * @since `VK_EXT_debug_utils`
+ */
+data class VulkanDebugUtilsMessengerCallbackDataEXT(
+  val flags: VulkanDebugUtilsMessengerCallbackDataFlagsEXT = VulkanDebugUtilsMessengerCallbackDataFlagsEXT.None,
+  val messageIdName: String? = null,
+  val messageIdNumber: Int,
+  val message: String? = null,
+  val queueLabels: List<VulkanDebugUtilsLabelEXT> = emptyList(),
+  val cmdBufLabels: List<VulkanDebugUtilsLabelEXT> = emptyList(),
+  val objects: List<VulkanDebugUtilsObjectNameInfoEXT> = emptyList(),
+)
+
+@VulkanModuleApi
+fun VulkanDebugUtilsMessengerCallbackDataEXT.writeTo(
+  native: VkDebugUtilsMessengerCallbackDataEXT,
+  scratch: ScratchBuffer,
+) {
+  native.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT
+  native.flags = flags.vulkanValue
+  native.pMessageIdName = messageIdName?.let(scratch::writeString)
+  native.messageIdNumber = messageIdNumber
+  native.pMessage = message?.let(scratch::writeString)
+  native.queueLabelCount = queueLabels.size.toUInt()
+  native.pQueueLabels = scratch.writeList(queueLabels, queueLabels.size) { value, label: VkDebugUtilsLabelEXT ->
+    value.writeTo(label, scratch)
+  }
+  native.cmdBufLabelCount = cmdBufLabels.size.toUInt()
+  native.pCmdBufLabels = scratch.writeList(cmdBufLabels, cmdBufLabels.size) { value, label: VkDebugUtilsLabelEXT ->
+    value.writeTo(label, scratch)
+  }
+  native.objectCount = objects.size.toUInt()
+  native.pObjects = scratch.writeList(objects, objects.size) { value, info: VkDebugUtilsObjectNameInfoEXT ->
+    value.writeTo(info, scratch)
+  }
+}
+
+internal fun readCallbackData(native: VkDebugUtilsMessengerCallbackDataEXT) =
+  VulkanDebugUtilsMessengerCallbackDataEXT(
+    flags = VulkanDebugUtilsMessengerCallbackDataFlagsEXT(native.flags),
+    messageIdName = native.pMessageIdName?.toKString(),
+    messageIdNumber = native.messageIdNumber,
+    message = native.pMessage?.toKString(),
+    queueLabels = native.pQueueLabels.readList(native.queueLabelCount) { labels, index -> readLabel(labels[index]) },
+    cmdBufLabels = native.pCmdBufLabels.readList(native.cmdBufLabelCount) { labels, index -> readLabel(labels[index]) },
+    objects = native.pObjects.readList(native.objectCount) { infos, index -> readObjectNameInfo(infos[index]) },
+  )
+
+private fun readLabel(native: VkDebugUtilsLabelEXT) = VulkanDebugUtilsLabelEXT(
+  labelName = native.pLabelName?.toKString().orEmpty(),
+  color = VulkanDebugUtilsLabelColorEXT(native.color[0], native.color[1], native.color[2], native.color[3]),
+)

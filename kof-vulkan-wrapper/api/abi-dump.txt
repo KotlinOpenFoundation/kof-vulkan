@@ -12479,6 +12479,7 @@ final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_WHOLE
     final fun <get-VK_WHOLE_SIZE>(): kotlin/ULong
 final val io.github.kotlinopenfoundation.vulkan.wrapper.memory/threadScratchBuffer
     final fun <get-threadScratchBuffer>(): io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.enums/flagNames(kotlin/ULong, kotlin/Function1<kotlin/ULong, kotlin/String?>): kotlin/String
 final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/checkResult(kotlin/String, kotlin/Int)
 final inline fun <#A: reified kotlinx.cinterop/CVariable, #B: kotlin/Any?> io.github.kotlinopenfoundation.vulkan.wrapper.functions/enumerate(kotlin/String, crossinline kotlin/Function2<kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>, kotlinx.cinterop/CPointer<#A>?, kotlin/Int>, crossinline kotlin/Function2<#A, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer, kotlin/Unit> = ..., crossinline kotlin/Function1<#A, #B>): kotlin.collections/List<#B>
 final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkAllocateCommandBuffers(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanCommandBufferAllocateInfo): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanCommandBufferHandle>

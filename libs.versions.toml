@@ -1,0 +1,8 @@
+# Version catalog, referenced from module.yaml files as $libs.<alias>
+# https://kotlin-toolchain.org/latest/user-guide/dependencies/
+
+[versions]
+kotlin-logging = "8.0.7"
+
+[libraries]
+kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }

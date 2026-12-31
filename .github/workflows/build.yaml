@@ -91,9 +91,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sh .github/scripts/update-api-dump.sh
-          git add --intent-to-add kof-vulkan-wrapper/api
-          if ! git diff --exit-code --stat --patch -- kof-vulkan-wrapper/api; then
-            echo "::error::The API changed: run .github/scripts/update-api-dump.sh and commit kof-vulkan-wrapper/api"
+          git add --intent-to-add -- '*/api'
+          if ! git diff --exit-code --stat --patch -- '*/api'; then
+            echo "::error::The API changed: run .github/scripts/update-api-dump.sh and commit the api directories"
             exit 1
           fi
 
@@ -183,7 +183,7 @@ jobs:
       # with the names of the modules, as a missing test binary would not be noticed otherwise
       - name: Test
         run: |
-          for module in kof-vulkan-interop kof-vulkan-wrapper; do
+          for module in kof-vulkan-interop kof-vulkan-wrapper kof-vulkan-debug-wrapper; do
             test="./_${module}_linkLinuxArm64TestDebug/${module}_test.kexe"
             chmod +x "$test"
             "$test"

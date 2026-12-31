@@ -1,12 +1,15 @@
 package io.github.kotlinopenfoundation.vulkan.wrapper.enums
 
+import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
+
 /**
  * Returns the name of the flags [value], e.g. `Vertex + Fragment`.
  *
  * @param nameOf Returns the name of the constant with a value, which can also be a combination of flags,
  * or `null` if there is none.
  */
-internal fun flagNames(value: ULong, nameOf: (ULong) -> String?): String {
+@VulkanModuleApi
+fun flagNames(value: ULong, nameOf: (ULong) -> String?): String {
   nameOf(value)?.let { return it }
   if (value == 0uL) return "None"
 

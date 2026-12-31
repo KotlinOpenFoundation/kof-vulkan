@@ -2,11 +2,16 @@ package io.github.kotlinopenfoundation.vulkan.generator
 
 /** Returns the Kotlin source file with the inline value class for [type]. */
 internal fun enumTypeSource(type: VulkanEnumType): String {
-  val classSource = when (type) {
-    is VulkanEnum -> enumClassSource(type)
-    is VulkanFlags -> flagsClassSource(type)
+  val packageName = "$WRAPPER_PACKAGE.enums"
+  return when (type) {
+    is VulkanEnum -> generatedFile(packageName, enumClassSource(type))
+    is VulkanFlags -> generatedFile(
+      packageName,
+      flagsClassSource(type),
+      imports = listOf("$WRAPPER_PACKAGE.VulkanModuleApi"),
+      optIns = listOf("VulkanModuleApi"),
+    )
   }
-  return generatedFile("$WRAPPER_PACKAGE.enums", classSource)
 }
 
 private fun enumClassSource(enum: VulkanEnum): String {
