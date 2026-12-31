@@ -2,6 +2,7 @@ modules:
   - kof-vulkan-debug-wrapper
   - kof-vulkan-interop
 #  - kof-vulkan-kotlin
+  - kof-vulkan-swapchain-wrapper
   - kof-vulkan-wrapper
   - kof-vulkan-wrapper-testing
   - plugins/detekt

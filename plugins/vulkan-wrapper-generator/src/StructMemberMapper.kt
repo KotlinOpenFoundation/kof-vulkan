@@ -22,6 +22,7 @@ internal class StructMemberMapper(
   private fun isSupported(member: VulkanMember, struct: VulkanStruct): Boolean {
     val hasCount = hasCount(member, struct)
     return when {
+      "${struct.name}.${member.name}" in resultMembers -> true
       member.isBytes && member.length == null -> true
       member.isWrittenByVulkan -> struct.isReturnedOnly && hasCount && isSupportedType(member.typeName)
       member.isString -> member.isPointer || (struct.isReturnedOnly && member.arraySize != null)
@@ -38,8 +39,10 @@ internal class StructMemberMapper(
     struct.members.any { it.name == member.length } || "${struct.name}.${member.name}" in computedListSizes
 
   /** Whether only the conversion to Kotlin is supported, as no struct for Vulkan has such an array in the core. */
-  private fun isOnlyRead(member: VulkanMember, struct: VulkanStruct): Boolean =
-    member.length != null || "${struct.name}.${member.name}" in identifierClasses
+  private fun isOnlyRead(member: VulkanMember, struct: VulkanStruct): Boolean {
+    val key = "${struct.name}.${member.name}"
+    return member.length != null || key in identifierClasses || key in arraysReadAsLists
+  }
 
   private fun isPointerToSingleValue(member: VulkanMember): Boolean =
     member.length == null && (member.isOptional || member.typeName in structsByName)
@@ -61,13 +64,14 @@ internal class StructMemberMapper(
 
   /**
    * Returns the properties for a [struct] that [isSupported], except for its chain.
-   * The sizes of lists are not properties.
+   * The sizes of lists and the members for results are not properties.
    */
   fun propertiesOf(struct: VulkanStruct): List<StructProperty> {
     require(struct.members.all { isSupported(it, struct) }) { "The members of ${struct.name} are not supported" }
     val listSizes = struct.members.mapNotNull { it.length }.toSet()
 
     return struct.members
+      .filter { "${struct.name}.${it.name}" !in resultMembers }
       .filter { it.name !in listSizes || "${struct.name}.${it.name}" in explicitCounts }
       .map { propertyOf(it, struct) }
   }
@@ -79,7 +83,8 @@ internal class StructMemberMapper(
       member.isBytes && member.length == null -> nativePointerProperty(member)
       member.isBytes -> bytesProperty(member, struct)
       member.isWrittenByVulkan -> filledListProperty(member, struct)
-      member.arraySize != null && member.length != null -> listOfArrayProperty(member, key)
+      member.arraySize != null && member.length != null -> listOfArrayProperty(member, member.length, key)
+      member.arraySize != null && key in arraysReadAsLists -> listOfArrayProperty(member, member.arraySize, key)
       member.arraySize != null -> arrayProperty(member, member.arraySize, key)
       member.isPointer && hasCount(member, struct) -> listProperty(member, struct)
       member.isString -> stringProperty(member)
@@ -189,8 +194,8 @@ internal class StructMemberMapper(
     )
   }
 
-  /** An array of which Vulkan fills only the first elements. */
-  private fun listOfArrayProperty(member: VulkanMember, key: String): StructProperty {
+  /** An array of which Vulkan fills the first elements, whose number is [count]. */
+  private fun listOfArrayProperty(member: VulkanMember, count: String, key: String): StructProperty {
     val mapping = elementMapping(member, key)
     val element = mapping.fromNative?.invoke("${member.name}[index]")
     return StructProperty(
@@ -198,7 +203,7 @@ internal class StructMemberMapper(
       type = "List<${mapping.kotlinType}>",
       defaultValue = null,
       writeStatements = emptyList(),
-      readExpression = element?.let { "List(${member.length}.toInt()) { index -> $it }" },
+      readExpression = element?.let { "List($count.toInt()) { index -> $it }" },
       comment = member.comment,
     )
   }

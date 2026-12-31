@@ -13,6 +13,7 @@ internal enum class VulkanFeature(val settingName: String, val extensions: Set<S
   // applications on macOS cannot use Vulkan without the extension
   Core("core", setOf("VK_KHR_portability_enumeration"), classPrefix = ""),
   Debug("debug", setOf("VK_EXT_debug_utils"), classPrefix = "Debug"),
+  Swapchain("swapchain", setOf("VK_KHR_surface", "VK_KHR_swapchain"), classPrefix = "Swapchain"),
 }
 
 internal fun vulkanFeatureOf(settingName: String): VulkanFeature =

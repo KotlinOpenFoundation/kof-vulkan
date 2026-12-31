@@ -41,7 +41,9 @@ internal val numberClasses = mapOf(
   "VkSubpassDependency2.dstSubpass" to "VulkanSubpassIndex",
   "VkSubpassDescription.pPreserveAttachments" to "VulkanAttachmentIndex",
   "VkSubpassDescription2.pPreserveAttachments" to "VulkanAttachmentIndex",
+  "VkSwapchainCreateInfoKHR.pQueueFamilyIndices" to "VulkanQueueFamilyIndex",
   "vkGetDeviceQueue.queueFamilyIndex" to "VulkanQueueFamilyIndex",
+  "vkGetPhysicalDeviceSurfaceSupportKHR.queueFamilyIndex" to "VulkanQueueFamilyIndex",
 )
 
 /** Data classes for arrays of fixed size, with a component for each element. */
@@ -60,6 +62,12 @@ internal val arrayClasses = mapOf(
   "VkPipelineColorBlendStateCreateInfo.blendConstants" to "VulkanBlendConstants",
   "vkCmdSetBlendConstants.blendConstants" to "VulkanBlendConstants",
 )
+
+/** Arrays of fixed size that are read as lists, as they have too many elements for a class. */
+internal val arraysReadAsLists = setOf("VkDeviceGroupPresentCapabilitiesKHR.presentMask")
+
+/** Members for results of a hand-written function, which are no properties of the struct. */
+internal val resultMembers = setOf("VkPresentInfoKHR.pResults")
 
 /** Value classes for arrays with a UUID or LUID. */
 internal val identifierClasses = mapOf(
@@ -97,6 +105,7 @@ internal val emptyListConditions = mapOf(
 
 /** What applications have to know in addition to the comment of the registry. */
 internal val additionalComments = mapOf(
+  "VkAcquireNextImageInfoKHR.timeout" to "In nanoseconds",
   "VkAttachmentDescription.stencilLoadOp" to STENCIL_LOAD_COMMENT,
   "VkAttachmentDescription2.stencilLoadOp" to STENCIL_LOAD_COMMENT,
   "VkFramebufferCreateInfo.pAttachments" to "Can only be left out with the flag `Imageless`",
@@ -105,6 +114,8 @@ internal val additionalComments = mapOf(
   "VkPipelineViewportStateCreateInfo.pScissors" to "Can only be left out if the scissors are a dynamic state",
   "VkPipelineViewportStateCreateInfo.pViewports" to "Can only be left out if the viewports are a dynamic state",
   "VkSemaphoreSubmitInfo.value" to "The value of a timeline semaphore; binary semaphores ignore it",
+  "VkSurfaceCapabilitiesKHR.currentExtent" to
+    "both are `UInt.MAX_VALUE` if the swapchain determines the size of the surface",
 )
 
 /** Default values that turn something off or leave it unused: a Kotlin expression, or the C constant of an enum. */
@@ -224,6 +235,8 @@ internal val requiredMembers = setOf(
   "vkCmdWaitEvents.srcStageMask",
   "vkCmdWaitEvents.dstStageMask",
   "vkCmdWriteTimestamp2.stage",
+  "vkGetPhysicalDeviceSurfaceFormatsKHR.surface",
+  "vkGetPhysicalDeviceSurfacePresentModesKHR.surface",
 )
 
 /** Handles that have to be null in some cases, although the registry does not mark them as optional. */
@@ -262,7 +275,7 @@ internal fun checkIndexMembers(membersByKey: Map<String, VulkanMember>) {
 
 /** Fails if a rule belongs to no member or parameter, e.g. because of a typo. */
 internal fun checkMemberRules(membersByKey: Map<String, VulkanMember>) {
-  val rules = numberClasses.keys + arrayClasses.keys + identifierClasses.keys +
+  val rules = numberClasses.keys + arrayClasses.keys + arraysReadAsLists + resultMembers + identifierClasses.keys +
     computedListSizes.keys + explicitCounts + emptyListConditions.keys + additionalComments.keys +
     additionalDefaults.keys + requiredMembers + nullableHandles + requiredHandles
   val unknown = rules - membersByKey.keys

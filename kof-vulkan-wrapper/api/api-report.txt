@@ -5505,7 +5505,6 @@ chains left out, as the wrapper does not have the extended struct
   VkBufferUsageFlags2CreateInfo in VkDescriptorBufferBindingInfoEXT
   VkComputePipelineCreateInfo in VkPipelineCreateInfoKHR
   VkGraphicsPipelineCreateInfo in VkPipelineCreateInfoKHR
-  VkImageFormatListCreateInfo in VkSwapchainCreateInfoKHR
   VkPipelineCreateFlags2CreateInfo in VkRayTracingPipelineCreateInfoKHR
   VkPipelineCreateFlags2CreateInfo in VkRayTracingPipelineCreateInfoNV
   VkPipelineLayoutCreateInfo in VkBindDescriptorBufferEmbeddedSamplersInfoEXT

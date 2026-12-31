@@ -1,0 +1,214 @@
+enum VkColorSpaceKHR
+  SrgbNonlinear = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
+
+flags VkCompositeAlphaFlagsKHR
+  Opaque = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
+  PreMultiplied = VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR
+  PostMultiplied = VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR
+  Inherit = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR
+
+flags VkDeviceGroupPresentModeFlagsKHR
+  Local = VK_DEVICE_GROUP_PRESENT_MODE_LOCAL_BIT_KHR
+  Remote = VK_DEVICE_GROUP_PRESENT_MODE_REMOTE_BIT_KHR
+  Sum = VK_DEVICE_GROUP_PRESENT_MODE_SUM_BIT_KHR
+  LocalMultiDevice = VK_DEVICE_GROUP_PRESENT_MODE_LOCAL_MULTI_DEVICE_BIT_KHR
+
+enum VkPresentModeKHR
+  Immediate = VK_PRESENT_MODE_IMMEDIATE_KHR
+  Mailbox = VK_PRESENT_MODE_MAILBOX_KHR
+  Fifo = VK_PRESENT_MODE_FIFO_KHR
+  FifoRelaxed = VK_PRESENT_MODE_FIFO_RELAXED_KHR
+
+flags VkSurfaceTransformFlagsKHR
+  Identity = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
+  Rotate90 = VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR
+  Rotate180 = VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR
+  Rotate270 = VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR
+  HorizontalMirror = VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_BIT_KHR
+  HorizontalMirrorRotate90 = VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_90_BIT_KHR
+  HorizontalMirrorRotate180 = VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_180_BIT_KHR
+  HorizontalMirrorRotate270 = VK_SURFACE_TRANSFORM_HORIZONTAL_MIRROR_ROTATE_270_BIT_KHR
+  Inherit = VK_SURFACE_TRANSFORM_INHERIT_BIT_KHR
+
+flags VkSwapchainCreateFlagsKHR
+  SplitInstanceBindRegions = VK_SWAPCHAIN_CREATE_SPLIT_INSTANCE_BIND_REGIONS_BIT_KHR
+  Protected = VK_SWAPCHAIN_CREATE_PROTECTED_BIT_KHR
+
+added to VkImageLayout
+  PresentSrc = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
+
+added to VkObjectType
+  Surface = VK_OBJECT_TYPE_SURFACE_KHR
+  Swapchain = VK_OBJECT_TYPE_SWAPCHAIN_KHR
+
+added to VkResult
+  ErrorSurfaceLost = VK_ERROR_SURFACE_LOST_KHR
+  ErrorNativeWindowInUse = VK_ERROR_NATIVE_WINDOW_IN_USE_KHR
+  Suboptimal = VK_SUBOPTIMAL_KHR
+  ErrorOutOfDate = VK_ERROR_OUT_OF_DATE_KHR
+
+handle VkSurfaceKHR: VK_OBJECT_TYPE_SURFACE_KHR
+handle VkSwapchainKHR: VK_OBJECT_TYPE_SWAPCHAIN_KHR
+
+struct VkAcquireNextImageInfoKHR: VK_STRUCTURE_TYPE_ACQUIRE_NEXT_IMAGE_INFO_KHR
+  swapchain: VulkanSwapchainHandle
+  timeout: ULong
+  semaphore: VulkanSemaphoreHandle? = null
+  fence: VulkanFenceHandle? = null
+  deviceMask: UInt
+  @VulkanModuleApi writeTo
+
+struct VkBindImageMemorySwapchainInfoKHR: VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_SWAPCHAIN_INFO_KHR
+  swapchain: VulkanSwapchainHandle
+  imageIndex: UInt
+  @VulkanModuleApi writeChainElement
+  @VulkanModuleApi writeTo
+
+struct VkDeviceGroupPresentCapabilitiesKHR: VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_CAPABILITIES_KHR
+  presentMask: List<UInt>
+  modes: VulkanDeviceGroupPresentModeFlags
+  @VulkanModuleApi prepareForReading
+  @VulkanModuleApi read
+
+struct VkDeviceGroupPresentInfoKHR: VK_STRUCTURE_TYPE_DEVICE_GROUP_PRESENT_INFO_KHR
+  deviceMasks: List<UInt> = emptyList()
+  mode: VulkanDeviceGroupPresentModeFlags
+  @VulkanModuleApi writeChainElement
+  @VulkanModuleApi writeTo
+
+struct VkDeviceGroupSwapchainCreateInfoKHR: VK_STRUCTURE_TYPE_DEVICE_GROUP_SWAPCHAIN_CREATE_INFO_KHR
+  modes: VulkanDeviceGroupPresentModeFlags
+  @VulkanModuleApi writeChainElement
+  @VulkanModuleApi writeTo
+
+struct VkImageSwapchainCreateInfoKHR: VK_STRUCTURE_TYPE_IMAGE_SWAPCHAIN_CREATE_INFO_KHR
+  swapchain: VulkanSwapchainHandle? = null
+  @VulkanModuleApi writeChainElement
+  @VulkanModuleApi writeTo
+
+struct VkPresentInfoKHR: VK_STRUCTURE_TYPE_PRESENT_INFO_KHR
+  waitSemaphores: List<VulkanSemaphoreHandle> = emptyList()
+  swapchains: List<VulkanSwapchainHandle>
+  imageIndices: List<UInt>
+  next: List<VulkanPresentInfoExtension> = emptyList()
+  @VulkanModuleApi writeTo
+
+struct VkSurfaceCapabilitiesKHR
+  minImageCount: UInt
+  maxImageCount: UInt
+  currentExtent: VulkanExtent2D
+  minImageExtent: VulkanExtent2D
+  maxImageExtent: VulkanExtent2D
+  maxImageArrayLayers: UInt
+  supportedTransforms: VulkanSurfaceTransformFlags
+  currentTransform: VulkanSurfaceTransformFlags
+  supportedCompositeAlpha: VulkanCompositeAlphaFlags
+  supportedUsageFlags: VulkanImageUsageFlags
+  @VulkanModuleApi read
+
+struct VkSurfaceFormatKHR
+  format: VulkanFormat
+  colorSpace: VulkanColorSpace
+  @VulkanModuleApi read
+
+struct VkSwapchainCreateInfoKHR: VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR
+  flags: VulkanSwapchainCreateFlags = VulkanSwapchainCreateFlags.None
+  surface: VulkanSurfaceHandle
+  minImageCount: UInt
+  imageFormat: VulkanFormat
+  imageColorSpace: VulkanColorSpace
+  imageExtent: VulkanExtent2D
+  imageArrayLayers: UInt
+  imageUsage: VulkanImageUsageFlags
+  imageSharingMode: VulkanSharingMode
+  queueFamilyIndices: List<VulkanQueueFamilyIndex> = emptyList()
+  preTransform: VulkanSurfaceTransformFlags
+  compositeAlpha: VulkanCompositeAlphaFlags
+  presentMode: VulkanPresentMode
+  clipped: Boolean = false
+  oldSwapchain: VulkanSwapchainHandle? = null
+  next: List<VulkanSwapchainCreateInfoExtension> = emptyList()
+  @VulkanModuleApi writeTo
+
+function vkCreateSwapchainKHR: VulkanSwapchainHandle
+  device: VulkanDeviceHandle
+  createInfo: VulkanSwapchainCreateInfo
+
+function vkDestroySurfaceKHR
+  instance: VulkanInstanceHandle
+  surface: VulkanSurfaceHandle?
+
+function vkDestroySwapchainKHR
+  device: VulkanDeviceHandle
+  swapchain: VulkanSwapchainHandle?
+
+function vkGetDeviceGroupPresentCapabilitiesKHR: VulkanDeviceGroupPresentCapabilities
+  device: VulkanDeviceHandle
+
+function vkGetDeviceGroupSurfacePresentModesKHR: VulkanDeviceGroupPresentModeFlags
+  device: VulkanDeviceHandle
+  surface: VulkanSurfaceHandle
+
+function vkGetPhysicalDevicePresentRectanglesKHR: List<VulkanRect2D>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  surface: VulkanSurfaceHandle
+
+function vkGetPhysicalDeviceSurfaceCapabilitiesKHR: VulkanSurfaceCapabilities
+  physicalDevice: VulkanPhysicalDeviceHandle
+  surface: VulkanSurfaceHandle
+
+function vkGetPhysicalDeviceSurfaceFormatsKHR: List<VulkanSurfaceFormat>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  surface: VulkanSurfaceHandle?
+
+function vkGetPhysicalDeviceSurfacePresentModesKHR: List<VulkanPresentMode>
+  physicalDevice: VulkanPhysicalDeviceHandle
+  surface: VulkanSurfaceHandle?
+
+function vkGetPhysicalDeviceSurfaceSupportKHR: Boolean
+  physicalDevice: VulkanPhysicalDeviceHandle
+  queueFamilyIndex: VulkanQueueFamilyIndex
+  surface: VulkanSurfaceHandle
+
+function vkGetSwapchainImagesKHR: List<VulkanImageHandle>
+  device: VulkanDeviceHandle
+  swapchain: VulkanSwapchainHandle
+
+functions in VulkanSwapchainInstanceFunctions
+  vkDestroySurfaceKHR: VK_KHR_surface
+
+functions in VulkanSwapchainPhysicalDeviceFunctions
+  vkGetPhysicalDevicePresentRectanglesKHR: VK_KHR_swapchain + VK_VERSION_1_1 or VK_KHR_device_group + VK_KHR_surface
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR: VK_KHR_surface
+  vkGetPhysicalDeviceSurfaceFormatsKHR: VK_KHR_surface
+  vkGetPhysicalDeviceSurfacePresentModesKHR: VK_KHR_surface
+  vkGetPhysicalDeviceSurfaceSupportKHR: VK_KHR_surface
+
+functions in VulkanSwapchainDeviceFunctions
+  vkAcquireNextImage2KHR: VK_KHR_swapchain + VK_VERSION_1_1 or VK_KHR_device_group + VK_KHR_swapchain
+  vkAcquireNextImageKHR: VK_KHR_swapchain
+  vkCreateSwapchainKHR: VK_KHR_swapchain
+  vkDestroySwapchainKHR: VK_KHR_swapchain
+  vkGetDeviceGroupPresentCapabilitiesKHR: VK_KHR_swapchain + VK_VERSION_1_1 or VK_KHR_device_group + VK_KHR_surface
+  vkGetDeviceGroupSurfacePresentModesKHR: VK_KHR_swapchain + VK_VERSION_1_1 or VK_KHR_device_group + VK_KHR_surface
+  vkGetSwapchainImagesKHR: VK_KHR_swapchain
+  vkQueuePresentKHR: VK_KHR_swapchain
+
+chains left out, as the wrapper does not have the extended struct
+
+types written by hand
+
+types without a wrapper
+
+functions written by hand
+  vkAcquireNextImage2KHR
+  vkAcquireNextImageKHR
+  vkQueuePresentKHR
+
+constants written by hand
+  VK_KHR_SURFACE_EXTENSION_NAME
+  VK_KHR_SWAPCHAIN_EXTENSION_NAME
+
+constants without a wrapper
+  VK_KHR_SURFACE_SPEC_VERSION
+  VK_KHR_SWAPCHAIN_SPEC_VERSION

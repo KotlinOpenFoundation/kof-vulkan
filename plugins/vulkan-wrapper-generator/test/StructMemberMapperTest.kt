@@ -439,6 +439,30 @@ class StructMemberMapperTest {
   }
 
   @Test
+  fun `a long array of fixed size is read as a list`() {
+    val mask = VulkanMember("presentMask", "uint32_t", arraySize = "VK_MAX_DEVICE_GROUP_SIZE")
+    val returned = struct("VkDeviceGroupPresentCapabilitiesKHR", mask).copy(isReturnedOnly = true)
+
+    val property = mapper.propertiesOf(returned).single()
+
+    assertEquals("List<UInt>", property.type)
+    assertEquals("List(VK_MAX_DEVICE_GROUP_SIZE.toInt()) { index -> presentMask[index] }", property.readExpression)
+  }
+
+  @Test
+  fun `a member for the results of a function is no property`() {
+    val present = struct(
+      "VkPresentInfoKHR",
+      VulkanMember("swapchainCount", "uint32_t"),
+      VulkanMember("pImageIndices", "uint32_t", isPointer = true, length = "swapchainCount"),
+      VulkanMember("pResults", "VkImageLayout", isPointer = true, length = "swapchainCount", isWrittenByVulkan = true),
+    )
+
+    assertTrue(mapper.isSupported(present))
+    assertEquals(listOf("imageIndices"), mapper.propertiesOf(present).map { it.name })
+  }
+
+  @Test
   fun `an array of fixed size has the class of its rule`() {
     val blit = struct("VkImageBlit", VulkanMember("srcOffsets", "VkExtent2D", arraySize = "2"))
 

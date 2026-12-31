@@ -6,6 +6,8 @@ package io.github.kotlinopenfoundation.vulkan.generator
 internal val handWrittenConstants = setOf(
   "VK_EXT_DEBUG_UTILS_EXTENSION_NAME",
   "VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME",
+  "VK_KHR_SURFACE_EXTENSION_NAME",
+  "VK_KHR_SWAPCHAIN_EXTENSION_NAME",
   "VK_LOD_CLAMP_NONE",
   "VK_REMAINING_ARRAY_LAYERS",
   "VK_REMAINING_MIP_LEVELS",
@@ -37,6 +39,8 @@ internal val hiddenConstants = setOf(
   // the versions of the texts of extensions
   "VK_EXT_DEBUG_UTILS_SPEC_VERSION",
   "VK_KHR_PORTABILITY_ENUMERATION_SPEC_VERSION",
+  "VK_KHR_SURFACE_SPEC_VERSION",
+  "VK_KHR_SWAPCHAIN_SPEC_VERSION",
 )
 
 /** Fails if one of the [constantNames] has no rule, so that no constant is left out unnoticed. */

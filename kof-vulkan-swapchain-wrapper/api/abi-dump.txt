@@ -1,0 +1,492 @@
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val SrgbNonlinear
+            final fun <get-SrgbNonlinear>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun contains(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags): kotlin/Boolean
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun minus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final fun plus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val Inherit
+            final fun <get-Inherit>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+        final val None
+            final fun <get-None>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+        final val Opaque
+            final fun <get-Opaque>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+        final val PostMultiplied
+            final fun <get-PostMultiplied>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+        final val PreMultiplied
+            final fun <get-PreMultiplied>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun contains(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags): kotlin/Boolean
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun minus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final fun plus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val Local
+            final fun <get-Local>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+        final val LocalMultiDevice
+            final fun <get-LocalMultiDevice>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+        final val None
+            final fun <get-None>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+        final val Remote
+            final fun <get-Remote>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+        final val Sum
+            final fun <get-Sum>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val Fifo
+            final fun <get-Fifo>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+        final val FifoRelaxed
+            final fun <get-FifoRelaxed>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+        final val Immediate
+            final fun <get-Immediate>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+        final val Mailbox
+            final fun <get-Mailbox>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun contains(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags): kotlin/Boolean
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun minus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final fun plus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val HorizontalMirror
+            final fun <get-HorizontalMirror>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val HorizontalMirrorRotate180
+            final fun <get-HorizontalMirrorRotate180>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val HorizontalMirrorRotate270
+            final fun <get-HorizontalMirrorRotate270>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val HorizontalMirrorRotate90
+            final fun <get-HorizontalMirrorRotate90>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val Identity
+            final fun <get-Identity>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val Inherit
+            final fun <get-Inherit>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val None
+            final fun <get-None>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val Rotate180
+            final fun <get-Rotate180>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val Rotate270
+            final fun <get-Rotate270>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+        final val Rotate90
+            final fun <get-Rotate90>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags {
+    final val vulkanValue
+        final fun <get-vulkanValue>(): kotlin/UInt
+    constructor <init>(kotlin/UInt)
+    final fun contains(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags): kotlin/Boolean
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun minus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+    final fun plus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+    final fun toString(): kotlin/String
+    final object Companion {
+        final val None
+            final fun <get-None>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+        final val Protected
+            final fun <get-Protected>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+        final val SplitInstanceBindRegions
+            final fun <get-SplitInstanceBindRegions>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+    }
+}
+sealed interface io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult {
+    final class Acquired : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult {
+        final val imageIndex
+            final fun <get-imageIndex>(): kotlin/UInt
+        final val isSuboptimal
+            final fun <get-isSuboptimal>(): kotlin/Boolean
+        constructor <init>(kotlin/UInt, kotlin/Boolean)
+        final fun component1(): kotlin/UInt
+        final fun component2(): kotlin/Boolean
+        final fun copy(kotlin/UInt = ..., kotlin/Boolean = ...): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult.Acquired
+        final fun equals(kotlin/Any?): kotlin/Boolean
+        final fun hashCode(): kotlin/Int
+        final fun toString(): kotlin/String
+    }
+    final object NotReady : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult {
+        final fun equals(kotlin/Any?): kotlin/Boolean
+        final fun hashCode(): kotlin/Int
+        final fun toString(): kotlin/String
+    }
+    final object OutOfDate : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult {
+        final fun equals(kotlin/Any?): kotlin/Boolean
+        final fun hashCode(): kotlin/Int
+        final fun toString(): kotlin/String
+    }
+    final object Timeout : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult {
+        final fun equals(kotlin/Any?): kotlin/Boolean
+        final fun hashCode(): kotlin/Int
+        final fun toString(): kotlin/String
+    }
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainDeviceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkAcquireNextImage2KHR
+        final fun <get-vkAcquireNextImage2KHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAcquireNextImageInfoKHR>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    final val vkAcquireNextImageKHR
+        final fun <get-vkAcquireNextImageKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function6<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>?, kotlin/ULong, kotlinx.cinterop/CPointer<cnames.structs/VkSemaphore_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkFence_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    final val vkCreateSwapchainKHR
+        final fun <get-vkCreateSwapchainKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSwapchainCreateInfoKHR>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>>>?, kotlin/Int>>>?
+    final val vkDestroySwapchainKHR
+        final fun <get-vkDestroySwapchainKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    final val vkGetDeviceGroupPresentCapabilitiesKHR
+        final fun <get-vkGetDeviceGroupPresentCapabilitiesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceGroupPresentCapabilitiesKHR>?, kotlin/Int>>>?
+    final val vkGetDeviceGroupSurfacePresentModesKHR
+        final fun <get-vkGetDeviceGroupSurfacePresentModesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    final val vkGetSwapchainImagesKHR
+        final fun <get-vkGetSwapchainImagesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/CPointerVarOf<kotlinx.cinterop/CPointer<cnames.structs/VkImage_T>>>?, kotlin/Int>>>?
+    final val vkQueuePresentKHR
+        final fun <get-vkQueuePresentKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function2<kotlinx.cinterop/CPointer<cnames.structs/VkQueue_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkPresentInfoKHR>?, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+    final object Companion : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainDeviceFunctions> {
+        final val variantsByFunction
+            final fun <get-variantsByFunction>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>
+        final fun load(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainDeviceFunctions
+    }
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainInstanceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkDestroySurfaceKHR
+        final fun <get-vkDestroySurfaceKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkAllocationCallbacks>?, kotlin/Unit>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+    final object Companion : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainInstanceFunctions> {
+        final val variantsByFunction
+            final fun <get-variantsByFunction>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>
+        final fun load(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainInstanceFunctions
+    }
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainPhysicalDeviceFunctions {
+    final val source
+        final fun <get-source>(): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource
+    final val vkGetPhysicalDevicePresentRectanglesKHR
+        final fun <get-vkGetPhysicalDevicePresentRectanglesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkRect2D>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceSurfaceCapabilitiesKHR
+        final fun <get-vkGetPhysicalDeviceSurfaceCapabilitiesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function3<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSurfaceCapabilitiesKHR>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceSurfaceFormatsKHR
+        final fun <get-vkGetPhysicalDeviceSurfaceFormatsKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkSurfaceFormatKHR>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceSurfacePresentModesKHR
+        final fun <get-vkGetPhysicalDeviceSurfacePresentModesKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    final val vkGetPhysicalDeviceSurfaceSupportKHR
+        final fun <get-vkGetPhysicalDeviceSurfaceSupportKHR>(): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function4<kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>?, kotlin/UInt, kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>?, kotlinx.cinterop/CPointer<kotlinx.cinterop/UIntVarOf<kotlin/UInt>>?, kotlin/Int>>>?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
+    final object Companion : io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainPhysicalDeviceFunctions> {
+        final val variantsByFunction
+            final fun <get-variantsByFunction>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>
+        final fun load(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanSwapchainPhysicalDeviceFunctions
+    }
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
+    final val nativePointer
+        final fun <get-nativePointer>(): kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>
+    final val objectHandle
+        final fun <get-objectHandle>(): kotlin/ULong
+    final val objectType
+        final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
+    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkSurfaceKHR_T>)
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final value class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle : io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
+    final val nativePointer
+        final fun <get-nativePointer>(): kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>
+    final val objectHandle
+        final fun <get-objectHandle>(): kotlin/ULong
+    final val objectType
+        final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
+    constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkSwapchainKHR_T>)
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanAcquireNextImageInfo {
+    final val deviceMask
+        final fun <get-deviceMask>(): kotlin/UInt
+    final val fence
+        final fun <get-fence>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanFenceHandle?
+    final val semaphore
+        final fun <get-semaphore>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle?
+    final val swapchain
+        final fun <get-swapchain>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle
+    final val timeout
+        final fun <get-timeout>(): kotlin/ULong
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle, kotlin/ULong, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle? = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanFenceHandle? = ..., kotlin/UInt)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle
+    final fun component2(): kotlin/ULong
+    final fun component3(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle?
+    final fun component4(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanFenceHandle?
+    final fun component5(): kotlin/UInt
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle = ..., kotlin/ULong = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle? = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanFenceHandle? = ..., kotlin/UInt = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanAcquireNextImageInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBindImageMemorySwapchainInfo : io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBindImageMemoryInfoExtension {
+    final val imageIndex
+        final fun <get-imageIndex>(): kotlin/UInt
+    final val swapchain
+        final fun <get-swapchain>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle, kotlin/UInt)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle
+    final fun component2(): kotlin/UInt
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle = ..., kotlin/UInt = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBindImageMemorySwapchainInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final fun writeChainElement(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer): kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentCapabilities {
+    final val modes
+        final fun <get-modes>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final val presentMask
+        final fun <get-presentMask>(): kotlin.collections/List<kotlin/UInt>
+    constructor <init>(kotlin.collections/List<kotlin/UInt>, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags)
+    final fun component1(): kotlin.collections/List<kotlin/UInt>
+    final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final fun copy(kotlin.collections/List<kotlin/UInt> = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentCapabilities
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentInfo : io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfoExtension {
+    final val deviceMasks
+        final fun <get-deviceMasks>(): kotlin.collections/List<kotlin/UInt>
+    final val mode
+        final fun <get-mode>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    constructor <init>(kotlin.collections/List<kotlin/UInt> = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags)
+    final fun component1(): kotlin.collections/List<kotlin/UInt>
+    final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final fun copy(kotlin.collections/List<kotlin/UInt> = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final fun writeChainElement(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer): kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupSwapchainCreateInfo : io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfoExtension {
+    final val modes
+        final fun <get-modes>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupSwapchainCreateInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final fun writeChainElement(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer): kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSwapchainCreateInfo : io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageCreateInfoExtension {
+    final val swapchain
+        final fun <get-swapchain>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle?
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle? = ...)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle?
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle? = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSwapchainCreateInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+    final fun writeChainElement(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer): kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfo {
+    final val imageIndices
+        final fun <get-imageIndices>(): kotlin.collections/List<kotlin/UInt>
+    final val next
+        final fun <get-next>(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfoExtension>
+    final val swapchains
+        final fun <get-swapchains>(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle>
+    final val waitSemaphores
+        final fun <get-waitSemaphores>(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle>
+    constructor <init>(kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle> = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle>, kotlin.collections/List<kotlin/UInt>, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfoExtension> = ...)
+    final fun component1(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle>
+    final fun component2(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle>
+    final fun component3(): kotlin.collections/List<kotlin/UInt>
+    final fun component4(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfoExtension>
+    final fun copy(kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle> = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle> = ..., kotlin.collections/List<kotlin/UInt> = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfoExtension> = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceCapabilities {
+    final val currentExtent
+        final fun <get-currentExtent>(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final val currentTransform
+        final fun <get-currentTransform>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final val maxImageArrayLayers
+        final fun <get-maxImageArrayLayers>(): kotlin/UInt
+    final val maxImageCount
+        final fun <get-maxImageCount>(): kotlin/UInt
+    final val maxImageExtent
+        final fun <get-maxImageExtent>(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final val minImageCount
+        final fun <get-minImageCount>(): kotlin/UInt
+    final val minImageExtent
+        final fun <get-minImageExtent>(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final val supportedCompositeAlpha
+        final fun <get-supportedCompositeAlpha>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final val supportedTransforms
+        final fun <get-supportedTransforms>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final val supportedUsageFlags
+        final fun <get-supportedUsageFlags>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags
+    constructor <init>(kotlin/UInt, kotlin/UInt, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D, kotlin/UInt, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags)
+    final fun component1(): kotlin/UInt
+    final fun component10(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags
+    final fun component2(): kotlin/UInt
+    final fun component3(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final fun component4(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final fun component5(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final fun component6(): kotlin/UInt
+    final fun component7(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final fun component8(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final fun component9(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final fun copy(kotlin/UInt = ..., kotlin/UInt = ..., io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D = ..., io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D = ..., io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D = ..., kotlin/UInt = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceCapabilities
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceFormat {
+    final val colorSpace
+        final fun <get-colorSpace>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace
+    final val format
+        final fun <get-format>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat
+    final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceFormat
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfo {
+    final val clipped
+        final fun <get-clipped>(): kotlin/Boolean
+    final val compositeAlpha
+        final fun <get-compositeAlpha>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final val flags
+        final fun <get-flags>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+    final val imageArrayLayers
+        final fun <get-imageArrayLayers>(): kotlin/UInt
+    final val imageColorSpace
+        final fun <get-imageColorSpace>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace
+    final val imageExtent
+        final fun <get-imageExtent>(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final val imageFormat
+        final fun <get-imageFormat>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat
+    final val imageSharingMode
+        final fun <get-imageSharingMode>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSharingMode
+    final val imageUsage
+        final fun <get-imageUsage>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags
+    final val minImageCount
+        final fun <get-minImageCount>(): kotlin/UInt
+    final val next
+        final fun <get-next>(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfoExtension>
+    final val oldSwapchain
+        final fun <get-oldSwapchain>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle?
+    final val preTransform
+        final fun <get-preTransform>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final val presentMode
+        final fun <get-presentMode>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+    final val queueFamilyIndices
+        final fun <get-queueFamilyIndices>(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex>
+    final val surface
+        final fun <get-surface>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle, kotlin/UInt, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D, kotlin/UInt, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSharingMode, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex> = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode, kotlin/Boolean = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle? = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfoExtension> = ...)
+    final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags
+    final fun component10(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex>
+    final fun component11(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags
+    final fun component12(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags
+    final fun component13(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode
+    final fun component14(): kotlin/Boolean
+    final fun component15(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle?
+    final fun component16(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfoExtension>
+    final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle
+    final fun component3(): kotlin/UInt
+    final fun component4(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat
+    final fun component5(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace
+    final fun component6(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D
+    final fun component7(): kotlin/UInt
+    final fun component8(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags
+    final fun component9(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSharingMode
+    final fun copy(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSwapchainCreateFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle = ..., kotlin/UInt = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanFormat = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanColorSpace = ..., io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanExtent2D = ..., kotlin/UInt = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageUsageFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSharingMode = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex> = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanSurfaceTransformFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanCompositeAlphaFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode = ..., kotlin/Boolean = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle? = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfoExtension> = ...): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfo
+    final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun hashCode(): kotlin/Int
+    final fun toString(): kotlin/String
+}
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_KHR_SURFACE_EXTENSION_NAME
+    final fun <get-VK_KHR_SURFACE_EXTENSION_NAME>(): kotlin/String
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_KHR_SWAPCHAIN_EXTENSION_NAME
+    final fun <get-VK_KHR_SWAPCHAIN_EXTENSION_NAME>(): kotlin/String
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/ErrorNativeWindowInUse
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult.Companion).<get-ErrorNativeWindowInUse>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/ErrorOutOfDate
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult.Companion).<get-ErrorOutOfDate>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/ErrorSurfaceLost
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult.Companion).<get-ErrorSurfaceLost>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/PresentSrc
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout.Companion).<get-PresentSrc>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/Suboptimal
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult.Companion).<get-Suboptimal>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/Surface
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType.Companion).<get-Surface>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
+final val io.github.kotlinopenfoundation.vulkan.wrapper.enums/Swapchain
+    final fun (io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType.Companion).<get-Swapchain>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkAcquireNextImage2KHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanAcquireNextImageInfo): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkAcquireNextImageKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle, kotlin/ULong, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSemaphoreHandle? = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanFenceHandle? = ...): io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanAcquireNextImageResult
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkCreateSwapchainKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfo): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkDestroySurfaceKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle?)
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkDestroySwapchainKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle?)
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetDeviceGroupPresentCapabilitiesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentCapabilities
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetDeviceGroupSurfacePresentModesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDeviceGroupPresentModeFlags
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetPhysicalDevicePresentRectanglesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanRect2D>
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetPhysicalDeviceSurfaceCapabilitiesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceCapabilities
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetPhysicalDeviceSurfaceFormatsKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle?): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceFormat>
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetPhysicalDeviceSurfacePresentModesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle?): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPresentMode>
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetPhysicalDeviceSurfaceSupportKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSurfaceHandle): kotlin/Boolean
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkGetSwapchainImagesKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanSwapchainHandle): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanImageHandle>
+final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/vkQueuePresentKHR(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanQueueHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfo): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanResult>
+final fun (io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceGroupPresentCapabilitiesKHR).io.github.kotlinopenfoundation.vulkan.wrapper.structs/prepareForReading(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceGroupPresentCapabilitiesKHR).io.github.kotlinopenfoundation.vulkan.wrapper.structs/read(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentCapabilities
+final fun (io.github.kotlinopenfoundation.vulkan.cinterop/VkSurfaceCapabilitiesKHR).io.github.kotlinopenfoundation.vulkan.wrapper.structs/read(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceCapabilities
+final fun (io.github.kotlinopenfoundation.vulkan.cinterop/VkSurfaceFormatKHR).io.github.kotlinopenfoundation.vulkan.wrapper.structs/read(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSurfaceFormat
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanAcquireNextImageInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkAcquireNextImageInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBindImageMemorySwapchainInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkBindImageMemorySwapchainInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupPresentInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceGroupPresentInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanDeviceGroupSwapchainCreateInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkDeviceGroupSwapchainCreateInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSwapchainCreateInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkImageSwapchainCreateInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanPresentInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkPresentInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
+final fun (io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSwapchainCreateInfo).io.github.kotlinopenfoundation.vulkan.wrapper.structs/writeTo(io.github.kotlinopenfoundation.vulkan.cinterop/VkSwapchainCreateInfoKHR, io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer)
