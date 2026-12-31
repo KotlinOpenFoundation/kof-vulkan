@@ -11,6 +11,9 @@ apply:
 dependencies:
   - //kof-vulkan-interop
 
+test-dependencies:
+  - //kof-vulkan-wrapper-testing
+
 plugins:
   vulkan-wrapper-generator:
     enabled: true

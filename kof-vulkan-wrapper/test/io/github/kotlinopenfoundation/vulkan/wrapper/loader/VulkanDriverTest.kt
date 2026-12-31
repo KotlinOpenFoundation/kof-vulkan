@@ -88,7 +88,7 @@ class VulkanDriverTest {
 
   @Test
   fun `a real driver describes itself`() {
-    withInstance(VulkanApiVersion.V1_3) { instance ->
+    withInstance(VulkanApiVersion.V1_3) { instance, _ ->
       assertTrue(vkEnumerateInstanceVersion(instance.loader) >= VulkanApiVersion.V1_0)
       assertTrue(vkEnumerateInstanceExtensionProperties(instance.loader).any { it.extensionName == "VK_KHR_surface" })
       val _ = vkEnumerateInstanceLayerProperties(instance.loader)

@@ -10,6 +10,9 @@ dependencies:
   - //kof-vulkan-wrapper: exported
   - $libs.kotlin.logging
 
+test-dependencies:
+  - //kof-vulkan-wrapper-testing
+
 plugins:
   vulkan-wrapper-generator:
     enabled: true

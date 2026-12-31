@@ -3,6 +3,7 @@ modules:
   - kof-vulkan-interop
 #  - kof-vulkan-kotlin
   - kof-vulkan-wrapper
+  - kof-vulkan-wrapper-testing
   - plugins/detekt
   - plugins/vulkan-headers
   - plugins/vulkan-wrapper-generator

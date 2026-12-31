@@ -1,0 +1,17 @@
+# What the tests of several wrapper modules share, so it is not published
+
+product:
+  type: kmp/lib
+  platforms: [ mingwX64, linuxX64, linuxArm64, macosArm64 ]
+
+apply:
+  - //templates/published-library.module-template.yaml
+
+dependencies:
+  - //kof-vulkan-debug-wrapper: exported
+  - //kof-vulkan-interop
+  - $kotlin.test: exported
+
+settings:
+  publishing:
+    enabled: false
