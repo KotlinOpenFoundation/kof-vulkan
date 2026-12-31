@@ -3,12 +3,12 @@
 
 package io.github.kotlinopenfoundation.vulkan.wrapper.functions
 
-import io.github.kotlinopenfoundation.vulkan.cinterop.VK_WHOLE_SIZE
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkMemoryMapInfo
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanException
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
+import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_WHOLE_SIZE
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanMemoryMapFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
@@ -31,7 +31,7 @@ import kotlinx.cinterop.value
  * The Vulkan function `vkMapMemory`.
  * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/vkMapMemory.html).
  *
- * The [size] must not be `VK_WHOLE_SIZE`, as the returned object checks the bounds of the mapped range.
+ * The [size] must not be [VK_WHOLE_SIZE], as the returned object checks the bounds of the mapped range.
  * After [vkUnmapMemory] or [vkFreeMemory] the object must not be used anymore, which is not checked.
  *
  * Other threads must not use at the same time:
@@ -59,7 +59,7 @@ fun vkMapMemory(
  * The Vulkan function `vkMapMemory2`.
  * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/vkMapMemory2.html).
  *
- * The size must not be `VK_WHOLE_SIZE`, as the returned object checks the bounds of the mapped range.
+ * The size must not be [VK_WHOLE_SIZE], as the returned object checks the bounds of the mapped range.
  * After [vkUnmapMemory2] or [vkFreeMemory] the object must not be used anymore, which is not checked.
  *
  * Other threads must not use at the same time:

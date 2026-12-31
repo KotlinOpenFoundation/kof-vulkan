@@ -44,9 +44,31 @@ internal class VulkanRegistry private constructor(root: Element) {
       .filter { it.element.attribute("extends") != null }
       .groupBy { it.element.requiredAttribute("extends") }
 
+  private val coreExtensionConstants: List<ExtensionConstant> =
+    extensions.filter { it.attribute("name") in coreExtensions }.flatMap(::constantsOf)
+
+  /** Fails if the [extension] has more than constants, which the core module would not contain. */
+  private fun constantsOf(extension: Element): List<ExtensionConstant> {
+    val name = identifier(extension.requiredAttribute("name"))
+    return extension.children("require").flatMap { require ->
+      val hasOnlyConstants = require.children("type").isEmpty() && require.children("command").isEmpty()
+      check(hasOnlyConstants && require.attribute("depends") == null) {
+        "The extension $name of the core module has types, functions or conditions"
+      }
+      require.children("enum").map { ExtensionConstant(it, name) }
+    }
+  }
+
+  /** Returns the names of the constants that belong to no enum. */
+  fun coreConstantNames(): Set<String> =
+    (requiredByFeatures("enum").map { it.element } + coreExtensionConstants.map { it.element })
+      .filter { it.attribute("extends") == null }
+      .map { identifier(it.requiredAttribute("name")) }
+      .toSet()
+
   /**
-   * Returns the enums and flags of all versions of the Vulkan core.
-   * Constants of extensions are not included, as they belong to the module of the extension.
+   * Returns the enums and flags of all versions of the Vulkan core, with the constants of the [coreExtensions].
+   * Constants of other extensions are not included, as they belong to the module of the extension.
    */
   fun coreEnumTypes(): List<VulkanEnumType> =
     requiredByFeatures("type")
@@ -188,12 +210,15 @@ internal class VulkanRegistry private constructor(root: Element) {
   private fun enumOf(name: String, version: String): VulkanEnum {
     val elements = constantElements(name, version)
     check(elements.isNotEmpty()) { "The enum $name has no constants in the Vulkan core" }
-    return VulkanEnum(name, version, elements.map(::constantOf), isSigned = elements.any { it.element.isNegative() })
+    val constants = elements.map(::constantOf) + extensionConstantsOf(name, version)
+    return VulkanEnum(name, version, constants, isSigned = elements.any { it.element.isNegative() })
   }
 
   private fun flagsOf(name: String, type: Element, version: String): VulkanFlags {
     val bitsName = type.attribute("requires") ?: type.attribute("bitvalues")
-    val constants = bitsName?.let { constantElements(it, version).map(::constantOf) }.orEmpty()
+    val constants = bitsName?.let {
+      constantElements(it, version).map(::constantOf) + extensionConstantsOf(it, version)
+    }.orEmpty()
 
     val is64Bit = when (val valueType = type.children("type").singleOrNull()?.textContent) {
       "VkFlags" -> false
@@ -209,6 +234,10 @@ internal class VulkanRegistry private constructor(root: Element) {
       .filter { it.element.attribute("alias") == null }
       .distinctBy { it.element.requiredAttribute("name") }
   }
+
+  private fun extensionConstantsOf(enumName: String, enumVersion: String): List<VulkanConstant> =
+    coreExtensionConstants.filter { it.element.attribute("extends") == enumName }
+      .map { constantOf(VersionedElement(it.element, enumVersion)).copy(extension = it.extension) }
 
   private fun enumNamed(name: String): Element =
     checkNotNull(enumsByName[name]) { "The Vulkan registry has no constants for the type $name" }
@@ -227,6 +256,9 @@ internal class VulkanRegistry private constructor(root: Element) {
 
 /** An [element] of the registry with the Vulkan [version] that introduced it. */
 private data class VersionedElement(val element: Element, val version: String)
+
+/** An [element] of the registry that defines a constant of the [extension]. */
+private data class ExtensionConstant(val element: Element, val extension: String)
 
 private fun constantOf(constant: VersionedElement) = VulkanConstant(
   name = identifier(constant.element.requiredAttribute("name")),

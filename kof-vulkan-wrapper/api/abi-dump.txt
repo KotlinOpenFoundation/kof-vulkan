@@ -2057,6 +2057,8 @@ final value class io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanInst
     final fun plus(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanInstanceCreateFlags): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanInstanceCreateFlags
     final fun toString(): kotlin/String
     final object Companion {
+        final val EnumeratePortability
+            final fun <get-EnumeratePortability>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanInstanceCreateFlags
         final val None
             final fun <get-None>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanInstanceCreateFlags
     }
@@ -12429,6 +12431,16 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanWriteDes
     final fun toString(): kotlin/String
     final fun writeChainElement(io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer): kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>
 }
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
+    final fun <get-VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME>(): kotlin/String
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_LOD_CLAMP_NONE
+    final fun <get-VK_LOD_CLAMP_NONE>(): kotlin/Float
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_REMAINING_ARRAY_LAYERS
+    final fun <get-VK_REMAINING_ARRAY_LAYERS>(): kotlin/UInt
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_REMAINING_MIP_LEVELS
+    final fun <get-VK_REMAINING_MIP_LEVELS>(): kotlin/UInt
+final const val io.github.kotlinopenfoundation.vulkan.wrapper.constants/VK_WHOLE_SIZE
+    final fun <get-VK_WHOLE_SIZE>(): kotlin/ULong
 final val io.github.kotlinopenfoundation.vulkan.wrapper.memory/threadScratchBuffer
     final fun <get-threadScratchBuffer>(): io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer
 final fun io.github.kotlinopenfoundation.vulkan.wrapper.functions/checkResult(kotlin/String, kotlin/Int)

@@ -6,10 +6,10 @@ import io.github.kotlinopenfoundation.vulkan.cinterop.PFN_vkMapMemory
 import io.github.kotlinopenfoundation.vulkan.cinterop.PFN_vkMapMemory2
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_MEMORY_MAP_FAILED
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_SUCCESS
-import io.github.kotlinopenfoundation.vulkan.cinterop.VK_WHOLE_SIZE
 import io.github.kotlinopenfoundation.vulkan.wrapper.FakeVulkan
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanException
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
+import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_WHOLE_SIZE
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.deviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.deviceMemoryHandle

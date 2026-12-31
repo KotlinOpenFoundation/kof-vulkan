@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: step 1 is done, and of step 2 the loader and the functions of the core.
+Status: step 1 is done, and of step 2 the loader, the functions and the constants of the core.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -62,7 +62,8 @@ vkDestroyDevice(device)
 vkDestroyInstance(instance)
 ```
 
-On macOS, the Vulkan loader lists MoltenVK only if the instance is created with `VK_KHR_portability_enumeration`
+On macOS, the Vulkan loader lists MoltenVK only if the instance is created with the extension
+`VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME`
 and the flag `VulkanInstanceCreateFlags.EnumeratePortability`.
 
 ## Modules
@@ -187,6 +188,9 @@ so a table in the generator lists the members and parameters with these types.
 
 Other constants, e.g. `VK_WHOLE_SIZE` and `VK_KHR_SWAPCHAIN_EXTENSION_NAME`,
 are top-level constants with their C names, like the functions.
+The sizes of C arrays, e.g. `VK_MAX_DESCRIPTION_SIZE`, are left out,
+as strings, lists and arrays have their own size.
+The generator fails if a constant of the core is neither in the wrapper nor in the list of those left out.
 
 ### Structs
 

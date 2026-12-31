@@ -45,8 +45,15 @@ internal data class VulkanFlags(
  *
  * @param name The name of the C constant, e.g. `VK_IMAGE_LAYOUT_GENERAL`.
  * @param sinceVersion The first Vulkan version with this constant, e.g. `1.1`.
+ * For a constant of an extension it is the version of its type.
  * @param comment The description in the registry, which most constants do not have.
+ * @param extension The extension with this constant, or `null` for a constant of the core.
  */
-internal data class VulkanConstant(val name: String, val sinceVersion: String, val comment: String?)
+internal data class VulkanConstant(
+  val name: String,
+  val sinceVersion: String,
+  val comment: String?,
+  val extension: String? = null,
+)
 
 internal val VulkanEnumType.wrapperName: String get() = "Vulkan" + name.removePrefix("Vk")
