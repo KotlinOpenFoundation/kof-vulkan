@@ -126,6 +126,33 @@ class DebugUtilsStructsTest {
     assertEquals(message, writtenAndRead(message))
   }
 
+  @Test
+  fun `a list that shrinks while it is written has no elements of earlier calls`() {
+    val label = VulkanDebugUtilsLabelEXT("frame")
+    val message = VulkanDebugUtilsMessengerCallbackDataEXT(
+      messageIdNumber = 0,
+      queueLabels = ShrinkingList(label),
+      cmdBufLabels = ShrinkingList(label),
+      objects = ShrinkingList(VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices")),
+    )
+
+    val read = writtenAndRead(message)
+
+    assertEquals(listOf(label, label), read.queueLabels)
+    assertEquals(listOf(label, label), read.cmdBufLabels)
+    assertEquals(listOf<String?>("vertices", "vertices"), read.objects.map { it.objectName })
+  }
+
+  /** Has two elements when its size is read for the first time, and one afterwards. */
+  private class ShrinkingList<T>(private val element: T) : AbstractList<T>() {
+
+    private var isRead = false
+
+    override val size: Int get() = if (isRead) 1 else 2.also { isRead = true }
+
+    override fun get(index: Int): T = element
+  }
+
   private fun writtenAndRead(message: VulkanDebugUtilsMessengerCallbackDataEXT) = withScratchBuffer { scratch ->
     val native = scratch.alloc<VkDebugUtilsMessengerCallbackDataEXT>()
     message.writeTo(native, scratch)

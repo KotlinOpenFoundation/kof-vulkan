@@ -93,7 +93,10 @@ class ScratchBuffer internal constructor(
     usedStructs += struct
   }
 
-  /** Closes the [resource] when the current call returns, unless [takeResources] is called before. */
+  /**
+   * Closes the [resource] when the current call returns, unless [takeResources] is called before.
+   * It must not throw when it is closed, as other resources would stay open.
+   */
   fun closeAfterCall(resource: AutoCloseable) {
     resources += resource
   }
