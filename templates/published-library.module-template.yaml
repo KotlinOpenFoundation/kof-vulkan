@@ -11,6 +11,9 @@ settings:
     version: 0.1.0-SNAPSHOT
     publishSources: true
 
+plugins:
+  detekt: enabled
+
 repositories:
   - url: mavenLocal
     publish: true

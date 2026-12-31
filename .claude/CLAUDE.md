@@ -19,6 +19,7 @@ Built with [Kotlin Toolchain](https://kotlin-toolchain.org/) (Alpha, version pin
 ```bash
 ./kotlin build -p <platform> # mingwX64, linuxX64, linuxArm64 or macosArm64
 ./kotlin test                # Run tests for the current platform
+./kotlin check detekt        # Static analysis of all modules (configuration: detekt.yml)
 ```
 
 On Windows use `kotlin.bat`.
@@ -31,6 +32,8 @@ On Windows use `kotlin.bat`.
   - Package: `io.github.kotlinopenfoundation.vulkan.cinterop`.
 - **`plugins/vulkan-headers`** — Kotlin Toolchain plugin (`jvm/amper-plugin`)
   that downloads the Vulkan headers and generates the cinterop definition.
+- **`plugins/detekt`** — Kotlin Toolchain plugin that registers the `detekt` check,
+  enabled for the library modules by the module template and for `plugins/vulkan-headers` by its `module.yaml`.
 - `kof-vulkan-wrapper` and `kof-vulkan-kotlin` are planned (commented out in `project.yaml`).
 
 ### C Interop
@@ -49,6 +52,8 @@ On Windows use `kotlin.bat`.
 
 - Shared settings of the library modules (Kotlin version, power assert, publishing, repositories):
   `templates/published-library.module-template.yaml`, applied by each `module.yaml`
+- detekt runs without type information, as it cannot read Kotlin/Native libraries:
+  rules needing it, such as the one for `!!`, are silently skipped
 - Publishing version: CI sets `settings.publishing.version` in the module template
   from the latest `vX.Y.Z` git tag via `.github/scripts/set-version-from-git.sh`
 - Publishing only works on macOS; GitHub Packages credentials are in git-ignored `local.properties`
@@ -62,6 +67,10 @@ On Windows use `kotlin.bat`.
 
 GitHub Actions (`.github/workflows/build.yaml`)
 - One job per host platform (Windows, Linux x64, macOS), each building and testing it
+- `code-quality` job: runs detekt and uploads its findings to GitHub code scanning
+- `dependency-submission` job: submits the runtime dependencies of the library modules and the Vulkan headers to GitHub
+  on pushes to `main`, as GitHub cannot read the module files of Kotlin Toolchain
+  (`.github/scripts/create-dependency-snapshot.py`)
 - Linux arm64: the test binary is linked on x64 and runs on `ubuntu-24.04-arm`,
   as Kotlin/Native has no Linux arm64 host compiler
 - `publish` job (macOS, not for pull requests): pushes to `main` publish a `-SNAPSHOT`,

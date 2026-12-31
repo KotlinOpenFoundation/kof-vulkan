@@ -1,5 +1,10 @@
 # Kotlin Vulkan
 
+[![Build](https://github.com/KotlinOpenFoundation/kof-vulkan/actions/workflows/build.yaml/badge.svg?branch=main)](https://github.com/KotlinOpenFoundation/kof-vulkan/actions/workflows/build.yaml?query=branch%3Amain)
+[![Kotlin version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FKotlinOpenFoundation%2Fkof-vulkan%2Fmain%2Ftemplates%2Fpublished-library.module-template.yaml&query=%24.settings.kotlin.version&label=Kotlin&logo=kotlin&color=7F52FF)](https://kotlinlang.org)
+[![Vulkan version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FKotlinOpenFoundation%2Fkof-vulkan%2Fmain%2Fkof-vulkan-interop%2Fmodule.yaml&query=%24.plugins.vulkan-headers.version&label=Vulkan&logo=vulkan&color=A41E22)](https://www.vulkan.org)
+[![License](https://img.shields.io/github/license/KotlinOpenFoundation/kof-vulkan)](LICENSE)
+
 Kotlin/Native bindings for [Vulkan](https://www.vulkan.org), the cross-platform graphics and compute API.
 
 ## Modules
@@ -93,6 +98,12 @@ Build and test the platform of your host:
 # Windows
 kotlin.bat build -p mingwX64
 kotlin.bat test
+```
+
+Check the code quality with [detekt](https://detekt.dev) (configured in `detekt.yml`), as CI does:
+
+```bash
+./kotlin check detekt
 ```
 
 ## Publishing
