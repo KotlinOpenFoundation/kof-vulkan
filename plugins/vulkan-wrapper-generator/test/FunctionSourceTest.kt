@@ -45,11 +45,9 @@ class FunctionSourceTest {
 
   @Test
   fun `the comment has all that a function of an extension needs`() {
-    val variants = listOf(
-      VulkanFunctionVariant("vkUse", setOf("VK_KHR_swapchain", "VK_VERSION_1_1")),
-      VulkanFunctionVariant("vkUse", setOf("VK_KHR_device_group", "VK_KHR_surface")),
-    )
-    val extensionFunction = function.copy(origin = VulkanExtension("VK_KHR_swapchain"), variants = variants)
+    val requirements =
+      listOf(setOf("VK_KHR_swapchain", "VK_VERSION_1_1"), setOf("VK_KHR_device_group", "VK_KHR_surface"))
+    val extensionFunction = function.copy(origin = VulkanExtension("VK_KHR_swapchain", requirements))
 
     assertContains(
       sourceOf(wrapperFunction(extensionFunction)),

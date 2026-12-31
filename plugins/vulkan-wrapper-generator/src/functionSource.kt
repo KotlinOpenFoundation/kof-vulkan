@@ -82,27 +82,12 @@ private fun functionComment(wrapperFunction: WrapperFunction, resultNames: Map<S
     },
     if (wrapperFunction.returnType == "VulkanResult") "@return ${links(results)}" else null,
     if (errors.isEmpty()) null else "@throws VulkanException with ${links(errors)}",
-    sinceTag(function),
+    function.origin.sinceTag,
   )
   val paragraphs = listOfNotNull(introduction + comment, synchronization, tags.joinToString("\n"))
   val lines = paragraphs.joinToString("\n\n").lines()
   return (listOf("/**") + lines.map { " * $it".trimEnd() } + " */").joinToString("\n")
 }
-
-/** Returns the tag with all that is needed, as functions of an extension can need more than the extension. */
-private fun sinceTag(function: VulkanFunction): String {
-  val origin = function.origin
-  val requirements = function.variants.map { it.requirements }
-  if (origin is CoreVersion || requirements.any { it.size == 1 }) return origin.sinceTag
-  return "@since " + requirements.joinToString(", or ") { it.joinToString(" with ", transform = ::requirementText) }
-}
-
-private fun requirementText(requirement: String): String =
-  if (requirement.startsWith("VK_VERSION_")) {
-    "Vulkan ${requirement.removePrefix("VK_VERSION_").replace('_', '.')}"
-  } else {
-    "`$requirement`"
-  }
 
 private fun links(resultNames: List<String>): String = resultNames.map { "[VulkanResult.$it]" }.let { links ->
   if (links.size == 1) links.single() else links.dropLast(1).joinToString() + " or " + links.last()

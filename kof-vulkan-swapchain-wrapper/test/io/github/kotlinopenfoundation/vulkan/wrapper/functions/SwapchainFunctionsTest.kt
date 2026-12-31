@@ -10,6 +10,7 @@ import io.github.kotlinopenfoundation.vulkan.cinterop.PFN_vkQueuePresentKHR
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_DEVICE_LOST
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_OUT_OF_DATE_KHR
+import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_OUT_OF_HOST_MEMORY
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_SURFACE_LOST_KHR
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_NOT_READY
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_STRUCTURE_TYPE_ACQUIRE_NEXT_IMAGE_INFO_KHR
@@ -238,6 +239,17 @@ class SwapchainFunctionsTest {
 
       assertEquals(VulkanResult.ErrorDeviceLost, exception.result)
     }
+  }
+
+  @Test
+  fun `a lost device is thrown rather than a lack of memory`() {
+    SwapchainDriver.result = VK_ERROR_OUT_OF_HOST_MEMORY
+    SwapchainDriver.swapchainResults = listOf(VK_ERROR_OUT_OF_HOST_MEMORY, VK_ERROR_DEVICE_LOST)
+    val presentInfo = VulkanPresentInfo(swapchains = listOf(swapchain, swapchain), imageIndices = listOf(0u, 0u))
+
+    val exception = assertFailsWith<VulkanException> { vkQueuePresentKHR(queue, presentInfo) }
+
+    assertEquals(VulkanResult.ErrorDeviceLost, exception.result)
   }
 
   @Test
