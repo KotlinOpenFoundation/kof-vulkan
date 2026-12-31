@@ -1,0 +1,21 @@
+product:
+  type: kmp/lib
+  platforms: [ mingwX64, linuxX64, linuxArm64, macosArm64 ]
+
+apply:
+  - //templates/published-library.module-template.yaml
+
+dependencies:
+  - //kof-vulkan-interop
+  - //kof-vulkan-wrapper: exported
+  - $libs.kotlin.logging
+
+plugins:
+  vulkan-wrapper-generator:
+    enabled: true
+    feature: debug
+
+settings:
+  publishing:
+    # published together with kof-vulkan-wrapper
+    enabled: false
