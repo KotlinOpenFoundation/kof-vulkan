@@ -127,7 +127,7 @@ class ScratchBufferTest {
     val _ = buffer.alloc(size = 100, align = 8)
     val inner = heap.lastAllocated
     val _ = buffer.alloc(size = 100, align = 8)
-    buffer.releaseTo(usedSize, heapAllocationCount, usedStructCount = 0)
+    buffer.releaseTo(usedSize, heapAllocationCount, usedStructCount = 0, resourceCount = 0)
 
     assertEquals(1, buffer.heapAllocationCount)
     assertEquals(2, heap.freed.size)
@@ -143,6 +143,41 @@ class ScratchBufferTest {
     val _ = buffer.alloc(size = 16, align = 8)
 
     assertEquals(1, buffer.heapAllocationCount)
+  }
+
+  @Test
+  fun `resources are closed in reverse order when their call returns or throws`() {
+    val closed = mutableListOf<String>()
+
+    withScratchBuffer { outer ->
+      outer.closeAfterCall(AutoCloseable { closed += "outer" })
+      assertFailsWith<IllegalStateException> {
+        withScratchBuffer<Unit> { inner ->
+          inner.closeAfterCall(AutoCloseable { closed += "first" })
+          inner.closeAfterCall(AutoCloseable { closed += "second" })
+          error("the call failed")
+        }
+      }
+      assertEquals(listOf("second", "first"), closed)
+    }
+
+    assertEquals(listOf("second", "first", "outer"), closed)
+  }
+
+  @Test
+  fun `resources that were taken are not closed`() {
+    val closed = mutableListOf<String>()
+
+    val taken = withScratchBuffer { buffer ->
+      buffer.closeAfterCall(AutoCloseable { closed += "first" })
+      val resourceCount = buffer.resourceCount
+      buffer.closeAfterCall(AutoCloseable { closed += "second" })
+      buffer.takeResources(resourceCount)
+    }
+
+    assertEquals(listOf("first"), closed)
+    taken.single().close()
+    assertEquals(listOf("first", "second"), closed)
   }
 
   @Test

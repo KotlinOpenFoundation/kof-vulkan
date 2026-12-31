@@ -7,7 +7,10 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanObjectType
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.LoadedFunctionTables
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionSource
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTable
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanPhysicalDeviceFunctions
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.physicalDeviceFunctionVariants
@@ -34,15 +37,23 @@ class VulkanPhysicalDeviceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanPhysicalDeviceFunctions by lazy { VulkanPhysicalDeviceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy {
+  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(physicalDeviceFunctionVariants) }
+
+  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+
+  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
     val available = coreVersionNames(apiVersion) + instance.enabledExtensions
-    VulkanFunctionSource(
+    return VulkanFunctionSource(
       "VkPhysicalDevice",
-      physicalDeviceFunctionVariants,
+      variantsByFunction,
       isAvailable = { it in available || it in supportedExtensions },
-      instance::functionAddress,
+      addressOf = { instance.functionAddress(it.name) },
     )
   }
+
+  /** Returns the functions of an extension module, which are loaded at the first call. */
+  @VulkanModuleApi
+  fun <T : Any> functionsOf(table: VulkanFunctionTable<T>): T = moduleFunctions.functionsOf(table)
 
   // extensions of a device cannot be enabled before there is a device, so it is enough that they are supported
   private val supportedExtensions: Set<String> by lazy { readSupportedExtensions(nativePointer, instance) }

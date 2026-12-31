@@ -23,12 +23,12 @@ class VulkanFunctionSource(
   private val owner: String,
   private val variantsByFunction: Map<String, List<VulkanFunctionVariant>>,
   private val isAvailable: (String) -> Boolean,
-  private val addressOf: (String) -> PFN_vkVoidFunction?,
+  private val addressOf: (VulkanFunctionVariant) -> PFN_vkVoidFunction?,
 ) {
 
   /** Returns `null` if the function is not available. */
   fun find(functionName: String): PFN_vkVoidFunction? =
-    availableVariants(functionName).firstNotNullOfOrNull { addressOf(it.name) }
+    availableVariants(functionName).firstNotNullOfOrNull(addressOf)
 
   /** Reports the call of a function for which [find] returned `null`. */
   fun notAvailable(functionName: String): Nothing {
@@ -46,7 +46,7 @@ class VulkanFunctionSource(
     variantsOf(functionName).asSequence().filter { it.requirements.all(isAvailable) }
 
   private fun variantsOf(functionName: String): List<VulkanFunctionVariant> =
-    requireNotNull(variantsByFunction[functionName]) { "The Vulkan core has no function $functionName for a $owner" }
+    requireNotNull(variantsByFunction[functionName]) { "The wrapper has no function $functionName for a $owner" }
 }
 
 private const val VERSION_PREFIX = "VK_VERSION_"

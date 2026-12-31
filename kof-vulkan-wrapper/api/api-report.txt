@@ -4895,9 +4895,6 @@ function vkDestroyImageView
   device: VulkanDeviceHandle
   imageView: VulkanImageViewHandle?
 
-function vkDestroyInstance
-  instance: VulkanInstanceHandle
-
 function vkDestroyPipeline
   device: VulkanDeviceHandle
   pipeline: VulkanPipelineHandle?
@@ -5551,6 +5548,7 @@ functions written by hand
   vkCreateDevice
   vkCreateGraphicsPipelines
   vkCreateInstance
+  vkDestroyInstance
   vkEnumerateInstanceVersion
   vkEnumeratePhysicalDeviceGroups
   vkGetPipelineCacheData

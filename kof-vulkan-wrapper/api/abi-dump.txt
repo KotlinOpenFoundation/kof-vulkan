@@ -4057,9 +4057,14 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanDevice
     constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource)
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource {
-    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<kotlin/String, kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?>)
+    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>, kotlin/Function1<kotlin/String, kotlin/Boolean>, kotlin/Function1<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant, kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?>)
     final fun find(kotlin/String): kotlinx.cinterop/CPointer<kotlinx.cinterop/CFunction<kotlin/Function0<kotlin/Unit>>>?
     final fun notAvailable(kotlin/String): kotlin/Nothing
+}
+abstract interface <#A: out kotlin/Any> io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable {
+    abstract val variantsByFunction
+        abstract fun <get-variantsByFunction>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant>>
+    abstract fun load(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionSource): #A
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionVariant {
     final val name
@@ -4261,6 +4266,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanDeviceHa
         final fun <get-physicalDevice>(): io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle
     constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkDevice_T>, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysicalDeviceHandle, kotlin.collections/Collection<kotlin/String>)
     final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun <#A1: kotlin/Any> functionsOf(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<#A1>): #A1
     final fun hashCode(): kotlin/Int
     final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
@@ -4354,9 +4360,14 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstance
         final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
     constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkInstance_T>, io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoader, io.github.kotlinopenfoundation.vulkan.wrapper/VulkanApiVersion, kotlin.collections/Collection<kotlin/String>)
     final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun <#A1: kotlin/Any> functionsOf(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<#A1>): #A1
     final fun hashCode(): kotlin/Int
     final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
+}
+final object io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceResources {
+    final fun add(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject, kotlin.collections/List<kotlin/AutoCloseable>)
+    final fun remove(io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject): kotlin.collections/List<kotlin/AutoCloseable>
 }
 abstract interface io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanObject {
     abstract val objectHandle
@@ -4379,6 +4390,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanPhysical
         final fun <get-objectType>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanObjectType
     constructor <init>(kotlinx.cinterop/CPointer<cnames.structs/VkPhysicalDevice_T>, io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanInstanceHandle)
     final fun equals(kotlin/Any?): kotlin/Boolean
+    final fun <#A1: kotlin/Any> functionsOf(io.github.kotlinopenfoundation.vulkan.wrapper.functions/VulkanFunctionTable<#A1>): #A1
     final fun hashCode(): kotlin/Int
     final fun supportsFunction(kotlin/String): kotlin/Boolean
     final fun toString(): kotlin/String
@@ -4594,12 +4606,16 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.loader/VulkanLoaderNot
 final class io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer : kotlinx.cinterop/NativePlacement {
     final val heapAllocationCount
         final fun <get-heapAllocationCount>(): kotlin/Int
+    final val resourceCount
+        final fun <get-resourceCount>(): kotlin/Int
     final var usedSize
         final fun <get-usedSize>(): kotlin/Long
     final val usedStructCount
         final fun <get-usedStructCount>(): kotlin/Int
     final fun alloc(kotlin/Long, kotlin/Int): kotlinx.cinterop/NativePointed
-    final fun releaseTo(kotlin/Long, kotlin/Int, kotlin/Int)
+    final fun closeAfterCall(kotlin/AutoCloseable)
+    final fun releaseTo(kotlin/Long, kotlin/Int, kotlin/Int, kotlin/Int)
+    final fun takeResources(kotlin/Int): kotlin.collections/List<kotlin/AutoCloseable>
     final fun useOnce(kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>)
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.memory/VulkanMappedMemory {
