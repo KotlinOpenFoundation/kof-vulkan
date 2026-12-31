@@ -2,6 +2,8 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.enums
 
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 
+private const val HEXADECIMAL = 16
+
 /**
  * Returns the name of the flags [value], e.g. `Vertex + Fragment`.
  *
@@ -10,11 +12,12 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
  */
 @VulkanModuleApi
 fun flagNames(value: ULong, nameOf: (ULong) -> String?): String {
-  nameOf(value)?.let { return it }
+  val name = nameOf(value)
+  if (name != null) return name
   if (value == 0uL) return "None"
 
   return (0 until ULong.SIZE_BITS)
     .map { position -> 1uL shl position }
     .filter { bit -> (value and bit) != 0uL }
-    .joinToString(" + ") { bit -> nameOf(bit) ?: "0x${bit.toString(16)}" }
+    .joinToString(" + ") { bit -> nameOf(bit) ?: "0x${bit.toString(HEXADECIMAL)}" }
 }

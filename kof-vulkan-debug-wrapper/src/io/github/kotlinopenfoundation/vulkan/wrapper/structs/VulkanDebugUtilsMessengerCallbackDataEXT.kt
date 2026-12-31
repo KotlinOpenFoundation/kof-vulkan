@@ -23,6 +23,7 @@ import kotlinx.cinterop.toKString
  *
  * Structs that a layer adds to its chain are ignored.
  *
+ * @param flags Reserved by Vulkan.
  * @param messageIdName The kind of the message, e.g. the name of the rule that was violated.
  * @param messageIdNumber The number of the kind of the message.
  * @param queueLabels The active labels of the queue, usually beginning with the latest one.

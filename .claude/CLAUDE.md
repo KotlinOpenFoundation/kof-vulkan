@@ -33,7 +33,7 @@ On Windows use `kotlin.bat`.
 - **`plugins/vulkan-headers`** — Kotlin Toolchain plugin (`jvm/amper-plugin`)
   that downloads the Vulkan headers and generates the cinterop definition.
 - **`plugins/detekt`** — Kotlin Toolchain plugin that registers the `detekt` check,
-  enabled for the library modules by the module template and for `plugins/vulkan-headers` by its `module.yaml`.
+  enabled for the library modules by the module template and for the other plugins by their `module.yaml`.
 - **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress.
   - Package: `io.github.kotlinopenfoundation.vulkan.wrapper`, design: `docs/wrapper-design.md`.
   - `api/` of each wrapper module contains its API for reviews:

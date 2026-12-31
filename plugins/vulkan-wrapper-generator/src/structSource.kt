@@ -71,17 +71,7 @@ private fun dataClass(
   val supertypes = extendedStructs.joinToString { it.extensionInterface }
   val inheritance = if (supertypes.isEmpty()) "" else " : $supertypes"
 
-  val members = listOfNotNull(
-    if (hasNativePointer || allProperties.any { it.isArray }) equalityFunctions(struct, allProperties) else null,
-    if (hasNativePointer) textFunction(struct, allProperties) else null,
-    if (isReadable && struct.chain?.isExtensible == true) chainAccessFunction(struct) else null,
-    if (extendedStructs.any { !it.isReturnedOnly }) chainElementFunction(struct) else null,
-    if (isReadable && extendedStructs.any { it.chain?.isFilledByVulkan == true }) {
-      chainKey(struct, properties)
-    } else {
-      null
-    },
-  )
+  val members = classMembers(struct, properties, isReadable, extendedStructs)
   val body = if (members.isEmpty()) "" else " {\n\n${members.joinToString("\n\n").indented()}\n}"
 
   return """
@@ -93,6 +83,27 @@ private fun dataClass(
     |$classKeyword ${struct.wrapperName}$constructor
     |$parameters
     |)$inheritance$body""".trimMargin()
+}
+
+private fun classMembers(
+  struct: VulkanStruct,
+  properties: List<StructProperty>,
+  isReadable: Boolean,
+  extendedStructs: List<VulkanStruct>,
+): List<String> {
+  val allProperties = allProperties(struct, properties)
+  val hasNativePointer = allProperties.any { it.isNativePointer }
+  return listOfNotNull(
+    if (hasNativePointer || allProperties.any { it.isArray }) equalityFunctions(struct, allProperties) else null,
+    if (hasNativePointer) textFunction(struct, allProperties) else null,
+    if (isReadable && struct.chain?.isExtensible == true) chainAccessFunction(struct) else null,
+    if (extendedStructs.any { !it.isReturnedOnly }) chainElementFunction(struct) else null,
+    if (isReadable && extendedStructs.any { it.chain?.isFilledByVulkan == true }) {
+      chainKey(struct, properties)
+    } else {
+      null
+    },
+  )
 }
 
 /** Returns the [properties] followed by the chain, if there are structs for it. */

@@ -13,6 +13,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanObjectType
 @SubclassOptInRequired(VulkanModuleApi::class)
 interface VulkanObject {
 
+  /** The constant for the type, e.g. `VulkanObjectType.Buffer`. */
   val objectType: VulkanObjectType
 
   /** The Vulkan handle as a number, as in the C struct `VkDebugUtilsObjectNameInfoEXT`. */

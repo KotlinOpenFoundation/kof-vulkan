@@ -33,60 +33,70 @@ class VulkanMappedMemory @VulkanNativeInterop constructor(
   val size: ULong,
 ) {
 
+  /** Writes the elements of the [source] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun write(source: ByteArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = source.size) {
     copy(ArrayRange(source.size, startIndex, endIndex, Byte.SIZE_BYTES), offset) { mapped, byteCount ->
       source.usePinned { memcpy(mapped, it.addressOf(startIndex), byteCount.convert()) }
     }
   }
 
+  /** Writes the elements of the [source] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun write(source: ShortArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = source.size) {
     copy(ArrayRange(source.size, startIndex, endIndex, Short.SIZE_BYTES), offset) { mapped, byteCount ->
       source.usePinned { memcpy(mapped, it.addressOf(startIndex), byteCount.convert()) }
     }
   }
 
+  /** Writes the elements of the [source] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun write(source: IntArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = source.size) {
     copy(ArrayRange(source.size, startIndex, endIndex, Int.SIZE_BYTES), offset) { mapped, byteCount ->
       source.usePinned { memcpy(mapped, it.addressOf(startIndex), byteCount.convert()) }
     }
   }
 
+  /** Writes the elements of the [source] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun write(source: LongArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = source.size) {
     copy(ArrayRange(source.size, startIndex, endIndex, Long.SIZE_BYTES), offset) { mapped, byteCount ->
       source.usePinned { memcpy(mapped, it.addressOf(startIndex), byteCount.convert()) }
     }
   }
 
+  /** Writes the elements of the [source] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun write(source: FloatArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = source.size) {
     copy(ArrayRange(source.size, startIndex, endIndex, Float.SIZE_BYTES), offset) { mapped, byteCount ->
       source.usePinned { memcpy(mapped, it.addressOf(startIndex), byteCount.convert()) }
     }
   }
 
+  /** Reads the elements of the [destination] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun read(destination: ByteArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = destination.size) {
     copy(ArrayRange(destination.size, startIndex, endIndex, Byte.SIZE_BYTES), offset) { mapped, byteCount ->
       destination.usePinned { memcpy(it.addressOf(startIndex), mapped, byteCount.convert()) }
     }
   }
 
+  /** Reads the elements of the [destination] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun read(destination: ShortArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = destination.size) {
     copy(ArrayRange(destination.size, startIndex, endIndex, Short.SIZE_BYTES), offset) { mapped, byteCount ->
       destination.usePinned { memcpy(it.addressOf(startIndex), mapped, byteCount.convert()) }
     }
   }
 
+  /** Reads the elements of the [destination] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun read(destination: IntArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = destination.size) {
     copy(ArrayRange(destination.size, startIndex, endIndex, Int.SIZE_BYTES), offset) { mapped, byteCount ->
       destination.usePinned { memcpy(it.addressOf(startIndex), mapped, byteCount.convert()) }
     }
   }
 
+  /** Reads the elements of the [destination] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun read(destination: LongArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = destination.size) {
     copy(ArrayRange(destination.size, startIndex, endIndex, Long.SIZE_BYTES), offset) { mapped, byteCount ->
       destination.usePinned { memcpy(it.addressOf(startIndex), mapped, byteCount.convert()) }
     }
   }
 
+  /** Reads the elements of the [destination] from [startIndex] to before [endIndex] at the [offset] in bytes. */
   fun read(destination: FloatArray, offset: ULong = 0u, startIndex: Int = 0, endIndex: Int = destination.size) {
     copy(ArrayRange(destination.size, startIndex, endIndex, Float.SIZE_BYTES), offset) { mapped, byteCount ->
       destination.usePinned { memcpy(it.addressOf(startIndex), mapped, byteCount.convert()) }

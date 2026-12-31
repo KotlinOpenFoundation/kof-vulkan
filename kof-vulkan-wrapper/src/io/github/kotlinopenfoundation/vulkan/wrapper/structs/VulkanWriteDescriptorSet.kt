@@ -28,6 +28,7 @@ sealed interface VulkanWriteDescriptorSet {
   /** The descriptor set to write, or `null` for push descriptors, which have none. */
   val dstSet: VulkanDescriptorSetHandle?
 
+  /** The number of the binding in the layout of the set. */
   val dstBinding: UInt
 
   /** The first array element of the binding to write. */
@@ -38,7 +39,11 @@ sealed interface VulkanWriteDescriptorSet {
   /** Structs that extend this one. */
   val next: List<VulkanWriteDescriptorSetExtension>
 
-  /** For samplers, images and input attachments. */
+  /**
+   * For samplers, images and input attachments.
+   *
+   * @param imageInfos One for each descriptor.
+   */
   data class Images(
     override val dstSet: VulkanDescriptorSetHandle?,
     override val dstBinding: UInt,
@@ -48,7 +53,11 @@ sealed interface VulkanWriteDescriptorSet {
     override val next: List<VulkanWriteDescriptorSetExtension> = emptyList(),
   ) : VulkanWriteDescriptorSet
 
-  /** For uniform and storage buffers, also dynamic ones. */
+  /**
+   * For uniform and storage buffers, also dynamic ones.
+   *
+   * @param bufferInfos One for each descriptor.
+   */
   data class Buffers(
     override val dstSet: VulkanDescriptorSetHandle?,
     override val dstBinding: UInt,
