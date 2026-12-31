@@ -2,9 +2,10 @@
 
 package io.github.kotlinopenfoundation.vulkan.wrapper.memory
 
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkBaseOutStructure
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import kotlinx.cinterop.ByteVar
-import kotlinx.cinterop.COpaquePointer
+import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.NativeFreeablePlacement
 import kotlinx.cinterop.NativePlacement
@@ -14,6 +15,7 @@ import kotlinx.cinterop.convert
 import kotlinx.cinterop.interpretCPointer
 import kotlinx.cinterop.interpretOpaquePointed
 import kotlinx.cinterop.nativeHeap
+import kotlinx.cinterop.pointed
 import platform.posix.memset
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.ref.createCleaner
@@ -44,7 +46,7 @@ class ScratchBuffer internal constructor(
 
   private val heapAllocations = ArrayList<NativePtr>()
 
-  private val usedStructs = ArrayList<COpaquePointer>()
+  private val usedStructs = ArrayList<CPointer<VkBaseOutStructure>>()
 
   private val resources = ArrayList<AutoCloseable>()
 
@@ -78,14 +80,16 @@ class ScratchBuffer internal constructor(
   }
 
   /**
-   * Fails if the [struct] of the application was already used in the current call or in one around it.
+   * Prepares a [struct] of the application for being linked in a chain, which changes its `pNext`.
+   * It is `null` before that and when the call returned, as it could point to memory of this buffer.
    *
-   * The wrapper links such a struct by changing it, so using it again would change the other chain.
+   * Fails if it was already used in the current call or in one around it, as this would change the other chain.
    */
-  fun useOnce(struct: COpaquePointer) {
+  fun useOnce(struct: CPointer<VkBaseOutStructure>) {
     require(struct !in usedStructs) {
-      "The raw struct at $struct is used twice in a call, but can only be in one chain"
+      "The raw struct at $struct is needed twice in a call, but can only be in one chain"
     }
+    struct.pointed.pNext = null
     usedStructs += struct
   }
 
@@ -103,12 +107,13 @@ class ScratchBuffer internal constructor(
   /** Releases everything taken since the counts and [usedSize] had these values. */
   @PublishedApi
   internal fun releaseTo(usedSize: Long, heapAllocationCount: Int, usedStructCount: Int, resourceCount: Int) {
+    // before any memory is freed, as it can contain the structs
+    while (usedStructs.size > usedStructCount) {
+      usedStructs.removeAt(usedStructs.lastIndex).pointed.pNext = null
+    }
     this.usedSize = usedSize
     while (heapAllocations.size > heapAllocationCount) {
       heap.free(heapAllocations.removeAt(heapAllocations.lastIndex))
-    }
-    while (usedStructs.size > usedStructCount) {
-      usedStructs.removeAt(usedStructs.lastIndex)
     }
     while (resources.size > resourceCount) {
       resources.removeAt(resources.lastIndex).close()

@@ -46,20 +46,23 @@ fun vkGetPipelineCacheData(
       if (dataSize.value == 0uL) return@withScratchBuffer ByteArray(0)
 
       // the data can have several megabytes, so Vulkan writes it directly into the array
-      val array = ByteArray(arraySize("vkGetPipelineCacheData", dataSize.value))
+      val array = ByteArray(arraySize(dataSize.value))
       val result = array.usePinned {
         function(device.nativePointer, pipelineCache.nativePointer, dataSize.ptr, it.addressOf(0))
       }
       checkResult("vkGetPipelineCacheData", result)
       // the cache grew between the calls if the data is incomplete
-      if (result == VK_INCOMPLETE) null else array.copyOf(dataSize.value.toInt())
+      when {
+        result == VK_INCOMPLETE -> null
+        dataSize.value == array.size.toULong() -> array
+        else -> array.copyOf(dataSize.value.toInt())
+      }
     }
     if (data != null) return data
   }
 }
 
-/** Returns the size of an array for [dataSize] bytes. */
-internal fun arraySize(functionName: String, dataSize: ULong): Int {
-  require(dataSize <= Int.MAX_VALUE.toULong()) { "The $dataSize bytes of $functionName do not fit into an array" }
+private fun arraySize(dataSize: ULong): Int {
+  check(dataSize <= Int.MAX_VALUE.toULong()) { "The $dataSize bytes of the pipeline cache do not fit into an array" }
   return dataSize.toInt()
 }

@@ -1393,9 +1393,9 @@ struct VkBufferMemoryBarrier: VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER
 
 struct VkBufferMemoryBarrier2: VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2
   srcStageMask: VulkanPipelineStageFlags2
-  srcAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  srcAccessMask: VulkanAccessFlags2
   dstStageMask: VulkanPipelineStageFlags2
-  dstAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  dstAccessMask: VulkanAccessFlags2
   srcQueueFamilyIndex: VulkanQueueFamilyIndex = VulkanQueueFamilyIndex.Ignored
   dstQueueFamilyIndex: VulkanQueueFamilyIndex = VulkanQueueFamilyIndex.Ignored
   buffer: VulkanBufferHandle
@@ -2035,9 +2035,9 @@ struct VkImageMemoryBarrier: VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER
 
 struct VkImageMemoryBarrier2: VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2
   srcStageMask: VulkanPipelineStageFlags2
-  srcAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  srcAccessMask: VulkanAccessFlags2
   dstStageMask: VulkanPipelineStageFlags2
-  dstAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  dstAccessMask: VulkanAccessFlags2
   oldLayout: VulkanImageLayout
   newLayout: VulkanImageLayout
   srcQueueFamilyIndex: VulkanQueueFamilyIndex = VulkanQueueFamilyIndex.Ignored
@@ -2184,9 +2184,9 @@ struct VkMemoryBarrier: VK_STRUCTURE_TYPE_MEMORY_BARRIER
 
 struct VkMemoryBarrier2: VK_STRUCTURE_TYPE_MEMORY_BARRIER_2
   srcStageMask: VulkanPipelineStageFlags2
-  srcAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  srcAccessMask: VulkanAccessFlags2
   dstStageMask: VulkanPipelineStageFlags2
-  dstAccessMask: VulkanAccessFlags2 = VulkanAccessFlags2.None
+  dstAccessMask: VulkanAccessFlags2
   next: List<VulkanMemoryBarrier2Extension> = emptyList()
   @VulkanModuleApi writeChainElement
   @VulkanModuleApi writeTo
@@ -4131,8 +4131,8 @@ struct VkSubpassDependency
   dstSubpass: VulkanSubpassIndex
   srcStageMask: VulkanPipelineStageFlags
   dstStageMask: VulkanPipelineStageFlags
-  srcAccessMask: VulkanAccessFlags = VulkanAccessFlags.None
-  dstAccessMask: VulkanAccessFlags = VulkanAccessFlags.None
+  srcAccessMask: VulkanAccessFlags
+  dstAccessMask: VulkanAccessFlags
   dependencyFlags: VulkanDependencyFlags = VulkanDependencyFlags.None
   @VulkanModuleApi writeTo
   @VulkanModuleApi read
@@ -4142,8 +4142,8 @@ struct VkSubpassDependency2: VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2
   dstSubpass: VulkanSubpassIndex
   srcStageMask: VulkanPipelineStageFlags
   dstStageMask: VulkanPipelineStageFlags
-  srcAccessMask: VulkanAccessFlags = VulkanAccessFlags.None
-  dstAccessMask: VulkanAccessFlags = VulkanAccessFlags.None
+  srcAccessMask: VulkanAccessFlags
+  dstAccessMask: VulkanAccessFlags
   dependencyFlags: VulkanDependencyFlags = VulkanDependencyFlags.None
   viewOffset: Int = 0
   next: List<VulkanSubpassDependency2Extension> = emptyList()

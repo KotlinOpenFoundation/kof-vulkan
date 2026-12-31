@@ -26,7 +26,6 @@ internal fun rawStructSource(extensibleStructs: List<VulkanStruct>): String = ge
     "$WRAPPER_PACKAGE.memory.ScratchBuffer",
     "kotlinx.cinterop.COpaquePointer",
     "kotlinx.cinterop.CPointer",
-    "kotlinx.cinterop.pointed",
     "kotlinx.cinterop.reinterpret",
   ),
   optIns = listOf("VulkanModuleApi", "VulkanNativeInterop"),
@@ -35,7 +34,8 @@ internal fun rawStructSource(extensibleStructs: List<VulkanStruct>): String = ge
     | * A struct in native memory, for structs that this wrapper does not have.
     | *
     | * It can be passed to Vulkan in a chain, or used as a key to let Vulkan fill it.
-    | * The wrapper overwrites its `pNext`, so it can only be used once in a call.
+    | * The wrapper overwrites its `pNext`, which is `null` after the call, so it can only be used once in a call.
+    | * As a key it can therefore not be used for a list, whose elements each need a struct.
     | *
     | * @param nativePointer Points to a single struct with its `sType`, and has to be valid until the call returns.
     | */
@@ -60,9 +60,8 @@ internal fun rawStructSource(extensibleStructs: List<VulkanStruct>): String = ge
     |  override fun toString(): String = "VulkanRawStruct(nativePointer=${'$'}nativePointer)"
     |
     |  private fun unlinkedStruct(scratch: ScratchBuffer): CPointer<VkBaseOutStructure> {
-    |    scratch.useOnce(nativePointer)
     |    val struct = nativePointer.reinterpret<VkBaseOutStructure>()
-    |    struct.pointed.pNext = null
+    |    scratch.useOnce(struct)
     |    return struct
     |  }
     |}""".trimMargin(),

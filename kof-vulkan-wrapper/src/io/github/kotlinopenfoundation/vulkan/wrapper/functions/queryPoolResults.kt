@@ -54,7 +54,7 @@ class VulkanQueryPoolResults(val result: VulkanResult, val data: ByteArray) {
  *
  * With the flag `VulkanQueryResultFlags.Wait` it blocks the thread, and canceling a coroutine does not interrupt it.
  *
- * @param dataSize The size of the results of all queries in bytes.
+ * @param dataSize The size of the results of all queries in bytes; a query can have more than one number.
  * @param stride The distance between the results of two queries in bytes.
  * @throws VulkanException with [VulkanResult.ErrorOutOfHostMemory], [VulkanResult.ErrorOutOfDeviceMemory]
  * or [VulkanResult.ErrorDeviceLost]
@@ -69,13 +69,34 @@ fun vkGetQueryPoolResults(
   stride: ULong,
   flags: VulkanQueryResultFlags = VulkanQueryResultFlags.None,
 ): VulkanQueryPoolResults {
-  require(dataSize > 0u) { "vkGetQueryPoolResults needs a size for the results of $queryCount queries" }
+  require(haveSpaceForNumbers(dataSize, queryCount, stride, flags)) {
+    "The $dataSize bytes for vkGetQueryPoolResults are too few for $queryCount queries with a distance of $stride bytes"
+  }
+  require(dataSize <= Int.MAX_VALUE.toULong()) {
+    "The $dataSize bytes for vkGetQueryPoolResults do not fit into an array"
+  }
 
-  val data = ByteArray(arraySize("vkGetQueryPoolResults", dataSize))
+  val data = ByteArray(dataSize.toInt())
   val result = data.usePinned {
     vkGetQueryPoolResults(device, queryPool, firstQuery, queryCount, dataSize, it.addressOf(0), stride, flags)
   }
   return VulkanQueryPoolResults(result, data)
+}
+
+/** Whether at least one number of each query fits, without which a driver could write behind the array. */
+private fun haveSpaceForNumbers(
+  dataSize: ULong,
+  queryCount: UInt,
+  stride: ULong,
+  flags: VulkanQueryResultFlags,
+): Boolean {
+  val numberSize = if (VulkanQueryResultFlags.Result64 in flags) ULong.SIZE_BYTES else UInt.SIZE_BYTES
+  val numberCount = if (VulkanQueryResultFlags.WithAvailability in flags) 2 else 1
+  val lastSize = (numberSize * numberCount).toULong()
+  if (dataSize < lastSize) return false
+
+  // a division, as a product could overflow
+  return queryCount <= 1u || stride <= (dataSize - lastSize) / (queryCount - 1u)
 }
 
 /**

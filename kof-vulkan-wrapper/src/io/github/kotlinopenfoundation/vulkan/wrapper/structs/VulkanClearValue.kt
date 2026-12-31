@@ -44,14 +44,27 @@ fun VulkanClearValue.writeTo(native: VkClearValue, scratch: ScratchBuffer) {
 /** [scratch] is not used, but generated code passes it to the functions of all types. */
 @VulkanModuleApi
 fun VulkanClearColorValue.writeTo(native: VkClearColorValue, @Suppress("unused") scratch: ScratchBuffer) {
+  // not with a list, as it is called while commands are recorded
   when (this) {
-    is VulkanClearColorValue.Float32 ->
-      listOf(red, green, blue, alpha).forEachIndexed { index, value -> native.float32[index] = value }
+    is VulkanClearColorValue.Float32 -> {
+      native.float32[0] = red
+      native.float32[1] = green
+      native.float32[2] = blue
+      native.float32[3] = alpha
+    }
 
-    is VulkanClearColorValue.Int32 ->
-      listOf(red, green, blue, alpha).forEachIndexed { index, value -> native.int32[index] = value }
+    is VulkanClearColorValue.Int32 -> {
+      native.int32[0] = red
+      native.int32[1] = green
+      native.int32[2] = blue
+      native.int32[3] = alpha
+    }
 
-    is VulkanClearColorValue.UInt32 ->
-      listOf(red, green, blue, alpha).forEachIndexed { index, value -> native.uint32[index] = value }
+    is VulkanClearColorValue.UInt32 -> {
+      native.uint32[0] = red
+      native.uint32[1] = green
+      native.uint32[2] = blue
+      native.uint32[3] = alpha
+    }
   }
 }
