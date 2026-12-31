@@ -344,7 +344,8 @@ An out-of-date swapchain is an expected outcome, not an error.
 
 `vkQueuePresentKHR` returns a `VulkanResult` for each swapchain, also if it is out of date or its surface was lost,
 as the other swapchains were presented nevertheless.
-It throws only for errors of the whole call, such as a lost device, also if the driver stores them only for a swapchain.
+It throws only for a lost device, a lack of memory, and errors that no swapchain has.
+Drivers can store the first two for a single swapchain, so the others may have been presented nevertheless.
 
 ### Pipelines
 
@@ -545,7 +546,7 @@ Release build, Windows x64, Intel UHD Graphics 770, median of 300 frames, the ra
 | C bindings with reused native arrays       | 0.07 to 0.10 ms            |
 
 The slowest frames took up to 2.9 ms with new lists, and the times of all variants vary together between the runs.
-At 60 frames per second, 1000 draws with new lists need 3.5 to 5.5 percent of the time of a frame.
+At 60 frames per second, 1000 draws with new lists need 3.4 to 5.3 percent of the time of a frame.
 This is acceptable, so there are no additional functions without lists.
 Applications with many more draws should reuse the lists, or store the data for all draws in a few buffers.
 Creating a list with a single element by `listOf` takes about 0.13 µs, more than twice as long as one with two.

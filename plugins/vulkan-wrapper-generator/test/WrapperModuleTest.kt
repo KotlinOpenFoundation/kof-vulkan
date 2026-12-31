@@ -102,6 +102,22 @@ class WrapperModuleTest {
   }
 
   @Test
+  fun `the origin has all that a part of an extension needs`() {
+    val label = """<type name="VkLabelEXT"/>"""
+    val xml = DEBUG_REGISTRY.replace(label, "")
+      .replace("""<require depends="VK_VERSION_1_1">""", """<require depends="VK_VERSION_1_1">$label""")
+      .replace("""<enum name="VK_OTHER"/>""", label)
+
+    val module = wrapperModuleOf(registry(xml), VulkanFeature.Debug)
+
+    assertEquals("@since `VK_EXT_debug_utils`", module.handles.single().origin.sinceTag)
+    assertEquals(
+      "@since `VK_EXT_debug_utils` with Vulkan 1.1, or `VK_KHR_other`",
+      module.structs.single().struct.origin.sinceTag,
+    )
+  }
+
+  @Test
   fun `parts that are left out are in the report`() {
     val report = apiReport(debug, moduleSources(debug, usableEnumTypes(VulkanFeature.Debug)))
 

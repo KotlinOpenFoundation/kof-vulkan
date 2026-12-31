@@ -35,8 +35,9 @@ import kotlinx.cinterop.ptr
  * @return The result for each swapchain in the order of [presentInfo]: [VulkanResult.Success],
  * [VulkanResult.Suboptimal], or an error of only this swapchain, such as [VulkanResult.ErrorOutOfDate]
  * or [VulkanResult.ErrorSurfaceLost].
- * @throws VulkanException if the whole call failed, with [VulkanResult.ErrorOutOfHostMemory],
- * [VulkanResult.ErrorOutOfDeviceMemory] or [VulkanResult.ErrorDeviceLost]
+ * @throws VulkanException with [VulkanResult.ErrorDeviceLost], [VulkanResult.ErrorOutOfHostMemory]
+ * or [VulkanResult.ErrorOutOfDeviceMemory], also if only one swapchain has this error;
+ * the others may have been presented nevertheless
  * @since `VK_KHR_swapchain`
  */
 fun vkQueuePresentKHR(queue: VulkanQueueHandle, presentInfo: VulkanPresentInfo): List<VulkanResult> {
@@ -52,7 +53,7 @@ fun vkQueuePresentKHR(queue: VulkanQueueHandle, presentInfo: VulkanPresentInfo):
 
     val result = VulkanResult(function(queue.nativePointer, nativePresentInfo.ptr))
     val results = nativeResults.readList(swapchainCount) { array, index -> VulkanResult(array[index]) }
-    val callError = (listOf(result) + results).firstOrNull { it in generalErrors }
+    val callError = generalErrors.firstOrNull { it == result || it in results }
       ?: result.takeIf { it.vulkanValue < 0 && it !in results }
     if (callError != null) throw VulkanException("vkQueuePresentKHR", callError)
     results
@@ -60,8 +61,8 @@ fun vkQueuePresentKHR(queue: VulkanQueueHandle, presentInfo: VulkanPresentInfo):
 }
 
 /**
- * Errors that make the results of the swapchains meaningless.
+ * Errors that do not concern a single swapchain, the most severe first.
  * Some drivers only store them there, and return the first result of a swapchain that is not a success.
  */
 private val generalErrors =
-  setOf(VulkanResult.ErrorOutOfHostMemory, VulkanResult.ErrorOutOfDeviceMemory, VulkanResult.ErrorDeviceLost)
+  listOf(VulkanResult.ErrorDeviceLost, VulkanResult.ErrorOutOfHostMemory, VulkanResult.ErrorOutOfDeviceMemory)

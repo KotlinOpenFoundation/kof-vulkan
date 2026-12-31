@@ -170,11 +170,15 @@ internal class VulkanRegistry private constructor(private val root: Element, pri
 
   /** Returns a variant for each combination of extensions with the function [name]. */
   private fun extensionVariants(name: String): List<VulkanFunctionVariant> =
+    extensionRequirements("command", name).map { VulkanFunctionVariant(name, it) }
+
+  /** Returns the alternatives of versions and extensions that are needed together for an element with the [name]. */
+  private fun extensionRequirements(tagName: String, name: String): List<Set<String>> =
     extensions.flatMap { extension ->
       extension.children("require")
-        .filter { require -> require.children("command").any { it.attribute("name") == name } }
+        .filter { require -> require.children(tagName).any { it.attribute("name") == name } }
         .flatMap { alternativesOf(it.attribute("depends")) }
-        .map { VulkanFunctionVariant(name, setOf(identifier(extension.requiredAttribute("name"))) + it) }
+        .map { setOf(identifier(extension.requiredAttribute("name"))) + it }
     }.distinct()
 
   /** Returns the elements of all [features]: those of the core by their versions, then those of extensions. */
@@ -187,9 +191,11 @@ internal class VulkanRegistry private constructor(private val root: Element, pri
     }
     val extensionNames = features.flatMap { it.extensions }
     val elementsOfExtensions = extensions.filter { it.attribute("name") in extensionNames }.flatMap { extension ->
-      val origin = VulkanExtension(identifier(extension.requiredAttribute("name")))
-      extension.children("require").filter { isInWrapper(extension, it) }.flatMap { it.children(tagName) }
-        .map { RequiredElement(it, origin) }
+      val extensionName = identifier(extension.requiredAttribute("name"))
+      extension.children("require").filter { isInWrapper(extension, it) }.flatMap { it.children(tagName) }.map {
+        val requirements = extensionRequirements(tagName, it.requiredAttribute("name"))
+        RequiredElement(it, VulkanExtension(extensionName, requirements))
+      }
     }
     return elementsOfCore + elementsOfExtensions
   }
