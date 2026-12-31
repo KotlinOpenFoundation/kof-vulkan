@@ -41,6 +41,7 @@ On Windows use `kotlin.bat`.
     CI fails if the files are outdated
 - **`kof-vulkan-debug-wrapper`** — Adds the extension `VK_EXT_debug_utils`, in the same packages.
   - Such a module names its `feature` in `module.yaml`; `VulkanFeature` in the generator lists the extensions of each.
+- **`kof-vulkan-swapchain-wrapper`** — Adds the extensions `VK_KHR_surface` and `VK_KHR_swapchain` in the same way.
 - **`kof-vulkan-wrapper-testing`** — Fake driver, and access to a real one with the validation layers,
   for the tests of the wrapper modules; not published.
 - **`plugins/vulkan-wrapper-generator`** — Kotlin Toolchain plugin that generates the wrapper from `vk.xml`,

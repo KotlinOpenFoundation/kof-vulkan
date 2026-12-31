@@ -2,6 +2,9 @@ package io.github.kotlinopenfoundation.vulkan.generator
 
 private const val BLOCKS_THREAD = "It blocks the thread, and canceling a coroutine does not interrupt it."
 
+private const val SURFACELESS_QUERY =
+  "The surface can only be `null` if the extension `VK_GOOGLE_surfaceless_query` is enabled."
+
 /** Functions that only the wrapper itself calls, to load all others. */
 internal val hiddenFunctions = setOf("vkGetDeviceProcAddr", "vkGetInstanceProcAddr")
 
@@ -14,6 +17,9 @@ private val globalFunctions = setOf(
 )
 
 internal val handWrittenFunctions = setOf(
+  // an image that is not available is an expected outcome
+  "vkAcquireNextImage2KHR",
+  "vkAcquireNextImageKHR",
   // several pipelines can fail independently
   "vkCreateComputePipelines",
   "vkCreateGraphicsPipelines",
@@ -27,6 +33,8 @@ internal val handWrittenFunctions = setOf(
   "vkCreateDebugUtilsMessengerEXT",
   // an old loader without this function has a known version
   "vkEnumerateInstanceVersion",
+  // each swapchain has its own result
+  "vkQueuePresentKHR",
   // the handles in the structs need the instance
   "vkEnumeratePhysicalDeviceGroups",
   // an object is passed as its type and address
@@ -48,7 +56,15 @@ internal val handWrittenFunctions = setOf(
 internal val functionComments = mapOf(
   "vkBeginCommandBuffer" to
     "Each coroutine that records commands needs its own command pool, as coroutines on one thread can interleave.",
+  "vkCreateSwapchainKHR" to
+    "The old swapchain cannot be used for acquiring images afterwards, also if the call fails.\n" +
+    "Other threads must not use it or the surface at the same time.",
+  "vkDestroySurfaceKHR" to
+    "The surface must not have been created with an allocator, e.g. by another library.",
   "vkDeviceWaitIdle" to BLOCKS_THREAD,
+  "vkGetPhysicalDeviceSurfaceFormatsKHR" to SURFACELESS_QUERY,
+  "vkGetPhysicalDeviceSurfacePresentModesKHR" to SURFACELESS_QUERY,
+  "vkGetSwapchainImagesKHR" to "The images belong to the swapchain, so they must not be destroyed.",
   "vkQueueWaitIdle" to BLOCKS_THREAD,
   "vkWaitForFences" to "$BLOCKS_THREAD\nThe timeout is in nanoseconds.",
   "vkWaitSemaphores" to "$BLOCKS_THREAD\nThe timeout is in nanoseconds.",

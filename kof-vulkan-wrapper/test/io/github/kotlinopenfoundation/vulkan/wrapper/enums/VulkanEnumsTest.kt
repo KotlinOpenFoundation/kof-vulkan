@@ -4,7 +4,7 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.enums
 
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_ERROR_DEVICE_LOST
 import io.github.kotlinopenfoundation.vulkan.cinterop.VK_FORMAT_R8G8B8A8_UNORM
-import io.github.kotlinopenfoundation.vulkan.cinterop.VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
+import io.github.kotlinopenfoundation.vulkan.cinterop.VK_IMAGE_LAYOUT_VIDEO_DECODE_DST_KHR
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,9 +24,9 @@ class VulkanEnumsTest {
 
   @Test
   fun `a value without a constant is kept and printed with its number`() {
-    val presentSource = VulkanImageLayout(VK_IMAGE_LAYOUT_PRESENT_SRC_KHR)
+    val videoTarget = VulkanImageLayout(VK_IMAGE_LAYOUT_VIDEO_DECODE_DST_KHR)
 
-    assertEquals(VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, presentSource.vulkanValue)
-    assertEquals("VulkanImageLayout(1000001002)", presentSource.toString())
+    assertEquals(VK_IMAGE_LAYOUT_VIDEO_DECODE_DST_KHR, videoTarget.vulkanValue)
+    assertEquals("VulkanImageLayout(1000024000)", videoTarget.toString())
   }
 }
