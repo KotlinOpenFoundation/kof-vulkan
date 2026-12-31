@@ -51,7 +51,8 @@ class VulkanLoader @VulkanNativeInterop constructor(
     /**
      * Opens the Vulkan loader of the system, which stays loaded until the process ends.
      *
-     * On macOS it is also found where the Vulkan SDK and Homebrew install it.
+     * On macOS it is also found in `/usr/local/lib`, where the system-wide installation of the Vulkan SDK puts it,
+     * and in the directory of Homebrew.
      * For other locations, e.g. in an application bundle, pass `vkGetInstanceProcAddr` to the constructor.
      *
      * @throws VulkanLoaderNotFoundException if the system has no Vulkan loader.

@@ -17,11 +17,16 @@ class VulkanLoaderTest {
       libraryFunction(listOf("no-such-library", "nor-this-one"), "vkGetInstanceProcAddr")
     }
 
-    assertContains(failure.message.orEmpty(), "Cannot load no-such-library or nor-this-one")
+    val message = failure.message.orEmpty()
+    assertContains(message, "Cannot load no-such-library or nor-this-one")
+    // Windows only has a number for the reason
+    if (Platform.osFamily != OsFamily.WINDOWS) {
+      assertContains(message.substringAfter(": "), Regex("no-such-library.*; .*nor-this-one"))
+    }
   }
 
   @Test
-  fun `the first library that exists is loaded`() {
+  fun `the first library that can be loaded is used`() {
     val (libraryName, functionName) = when (Platform.osFamily) {
       OsFamily.WINDOWS -> "kernel32.dll" to "GetTickCount"
       OsFamily.MACOSX -> "/usr/lib/libSystem.B.dylib" to "getpid"

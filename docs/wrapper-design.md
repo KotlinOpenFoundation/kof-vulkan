@@ -379,8 +379,9 @@ It uses a given `vkGetInstanceProcAddr`, e.g. from GLFW, or opens the Vulkan loa
 |----------|---------------------|------------------------------------------------------------------|
 | Windows  | `vulkan-1.dll`      | only the system directory, so that no planted DLL is loaded      |
 | Linux    | `libvulkan.so.1`    | default search of the system                                     |
-| macOS    | `libvulkan.1.dylib` | default search, then the directories of the Vulkan SDK and Homebrew |
+| macOS    | `libvulkan.1.dylib` | `/usr/local/lib` (system-wide Vulkan SDK), the directory of Homebrew, default search |
 
+The default search of macOS can include the current directory, so it comes last.
 The library is never unloaded, as handles and driver threads may outlive the `VulkanLoader` object.
 If the system does not have it, `VulkanLoader.open` throws `VulkanLoaderNotFoundException`,
 so that applications can fall back to something else.
