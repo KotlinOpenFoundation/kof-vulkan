@@ -1,0 +1,23 @@
+# Deviations from the default configuration of detekt, which applies to everything not listed here.
+# https://detekt.dev/docs/introduction/configurations
+#
+# The default excludes do not match the platform-specific test directories of Kotlin Toolchain (test@linux, ...).
+
+comments:
+  # the KDoc of the public API is part of the product
+  UndocumentedPublicClass:
+    active: true
+    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+    ignoreDefaultCompanionObject: true
+  UndocumentedPublicFunction:
+    active: true
+    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+  UndocumentedPublicProperty:
+    active: true
+    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+    ignoreEnumEntries: true
+
+naming:
+  InvalidPackageDeclaration:
+    # the sources of the plugins are not in package directories
+    excludes: [ '**/plugins/**' ]

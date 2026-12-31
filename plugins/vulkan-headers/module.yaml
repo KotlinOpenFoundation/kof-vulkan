@@ -2,3 +2,6 @@ product: jvm/amper-plugin
 
 pluginInfo:
   settingsClass: io.github.kotlinopenfoundation.vulkan.headers.VulkanHeadersSettings
+
+plugins:
+  detekt: enabled
