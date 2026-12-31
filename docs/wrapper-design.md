@@ -6,9 +6,6 @@ The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `ko
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
 and differs where Vulkan requires it, see [Differences from kof-glfw](#differences-from-kof-glfw).
 
-A throwaway generator following these rules produced most of the first release.
-Its code compiled, and the example below ran on a real driver on Windows.
-
 ## Decisions
 
 | Topic      | Decision                                                                       |
@@ -382,7 +379,7 @@ It uses a given `vkGetInstanceProcAddr`, e.g. from GLFW, or opens the Vulkan loa
 |----------|---------------------|------------------------------------------------------------------|
 | Windows  | `vulkan-1.dll`      | only the system directory, so that no planted DLL is loaded      |
 | Linux    | `libvulkan.so.1`    | default search of the system                                     |
-| macOS    | `libvulkan.1.dylib` | default search; for other locations pass `vkGetInstanceProcAddr` |
+| macOS    | `libvulkan.1.dylib` | default search, then the directories of the Vulkan SDK and Homebrew |
 
 The library is never unloaded, as handles and driver threads may outlive the `VulkanLoader` object.
 If the system does not have it, `VulkanLoader.open` throws `VulkanLoaderNotFoundException`,
@@ -551,9 +548,6 @@ This is acceptable, so there are no additional functions without lists.
 Applications with many more draws should reuse the lists, or store the data for all draws in a few buffers.
 Creating a list with a single element by `listOf` takes about 0.13 µs, more than twice as long as one with two.
 
-The core of the throwaway generator compiled in 26 seconds to a klib of 1.87 MB,
-without most of the hand-written structs and functions.
-
 ## Tests
 
 - **Generator**: unit tests with small registry fragments, one per mapping rule,
@@ -613,3 +607,6 @@ as the types are useless without functions.
 
 - Swapchains were not tried out on macOS, and no multi-GPU system was available for the functions of device groups.
 - Kotlin Toolchain is an Alpha, so the API for plugins may change.
+- Kotlin Toolchain 0.15.0 leaves the generated sources out of the sources JAR for common code,
+  but not out of those for the platforms.
+  IDEs may therefore show no sources for most of the wrapper in the common code of applications.

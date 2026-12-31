@@ -51,12 +51,12 @@ class VulkanLoader @VulkanNativeInterop constructor(
     /**
      * Opens the Vulkan loader of the system, which stays loaded until the process ends.
      *
-     * On macOS it is only found in the default locations of libraries.
+     * On macOS it is also found where the Vulkan SDK and Homebrew install it.
      * For other locations, e.g. in an application bundle, pass `vkGetInstanceProcAddr` to the constructor.
      *
      * @throws VulkanLoaderNotFoundException if the system has no Vulkan loader.
      */
     fun open(): VulkanLoader =
-      VulkanLoader(libraryFunction(vulkanLibraryName, "vkGetInstanceProcAddr").reinterpret())
+      VulkanLoader(libraryFunction(vulkanLibraryNames, "vkGetInstanceProcAddr").reinterpret())
   }
 }

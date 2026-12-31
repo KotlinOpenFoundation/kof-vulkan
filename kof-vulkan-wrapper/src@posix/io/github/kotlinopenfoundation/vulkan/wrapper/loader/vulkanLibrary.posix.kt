@@ -12,13 +12,18 @@ import platform.posix.dlopen
 import platform.posix.dlsym
 import kotlin.experimental.ExperimentalNativeApi
 
-internal actual val vulkanLibraryName: String
-  get() = if (Platform.osFamily == OsFamily.MACOSX) "libvulkan.1.dylib" else "libvulkan.so.1"
+// macOS does not search the directories in which the Vulkan SDK and Homebrew install the loader
+private val macosLibraryNames =
+  listOf("libvulkan.1.dylib", "/usr/local/lib/libvulkan.1.dylib", "/opt/homebrew/lib/libvulkan.1.dylib")
 
-internal actual fun libraryFunction(libraryName: String, functionName: String): COpaquePointer {
-  val library = dlopen(libraryName, RTLD_NOW or RTLD_LOCAL)
-    ?: throw VulkanLoaderNotFoundException("Cannot load $libraryName: ${dlerror()?.toKString()}")
+internal actual val vulkanLibraryNames: List<String>
+  get() = if (Platform.osFamily == OsFamily.MACOSX) macosLibraryNames else listOf("libvulkan.so.1")
+
+internal actual fun libraryFunction(libraryNames: List<String>, functionName: String): COpaquePointer {
+  val names = libraryNames.joinToString(" or ")
+  val library = libraryNames.firstNotNullOfOrNull { dlopen(it, RTLD_NOW or RTLD_LOCAL) }
+    ?: throw VulkanLoaderNotFoundException("Cannot load $names: ${dlerror()?.toKString()}")
 
   return dlsym(library, functionName)
-    ?: throw VulkanLoaderNotFoundException("$libraryName has no function $functionName")
+    ?: throw VulkanLoaderNotFoundException("$names has no function $functionName")
 }
