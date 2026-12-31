@@ -85,7 +85,8 @@ fun main() {
 - Structs are data classes, and `sType` is set by the wrapper.
   `next` takes the structs that extend another one, e.g. `VulkanPhysicalDeviceVulkan13Features` for creating a device.
 - A function fails with an `IllegalStateException` if its Vulkan version or extension is not enabled.
-  `supportsFunction` of the handles tells whether it is available.
+  For functions of the core, `supportsFunction` of the handles tells whether they are available,
+  and for those of the other modules, `enabledExtensions` of the instance or device.
 - The wrapper does not destroy objects, and does not check whether Vulkan is used correctly.
   Enable the layer `VK_LAYER_KHRONOS_validation` for that during development,
   and receive its messages with `kof-vulkan-debug-wrapper`.
@@ -175,5 +176,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), including the rules for AI-generated cod
 ## License
 
 This project is distributed under the MIT license, see [LICENSE](LICENSE).
-The bindings are generated from the [Vulkan headers](https://github.com/KhronosGroup/Vulkan-Headers),
-which are licensed under Apache-2.0 or MIT.
+The bindings and the wrapper, including its comments, are generated from the
+[Vulkan headers](https://github.com/KhronosGroup/Vulkan-Headers) and the registry `vk.xml` in them,
+which are copyrighted by The Khronos Group Inc. and licensed under Apache-2.0 or MIT.

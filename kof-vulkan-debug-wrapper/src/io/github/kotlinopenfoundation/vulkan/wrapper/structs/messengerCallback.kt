@@ -15,7 +15,8 @@ import kotlinx.cinterop.asStableRef
 import kotlinx.cinterop.pointed
 import kotlinx.cinterop.staticCFunction
 
-private val logger = KotlinLogging.logger("io.github.kotlinopenfoundation.vulkan.wrapper.debug")
+// only created for a failure, as kotlin-logging prints a line to the standard output when it is initialized
+private val logger by lazy { KotlinLogging.logger("io.github.kotlinopenfoundation.vulkan.wrapper.debug") }
 
 /** The C function of all messengers, whose user data is a reference to their [VulkanDebugUtilsMessengerCallbackEXT]. */
 internal val messengerCallback: PFN_vkDebugUtilsMessengerCallbackEXT =
