@@ -18,6 +18,7 @@ import kotlinx.cinterop.reinterpret
  * The Vulkan struct
  * [VkShaderModuleCreateInfo](https://registry.khronos.org/vulkan/specs/latest/man/html/VkShaderModuleCreateInfo.html).
  *
+ * @param flags Reserved by Vulkan.
  * @param code The SPIR-V code, in an array as code is large and a list would have an object per number.
  * @param next Structs that extend this one
  * @since Vulkan 1.0

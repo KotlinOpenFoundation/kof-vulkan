@@ -36,6 +36,7 @@ typealias VulkanDebugUtilsMessengerCallbackEXT = (
  *
  * In the chain of [VulkanInstanceCreateInfo] it receives the messages of `vkCreateInstance` and `vkDestroyInstance`.
  *
+ * @param flags Reserved by Vulkan.
  * @param messageSeverity The severities of the messages to receive.
  * @param messageType The types of the messages to receive.
  * @param userCallback Is kept until the messenger or the instance is destroyed.

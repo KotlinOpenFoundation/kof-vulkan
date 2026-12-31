@@ -25,6 +25,9 @@ import kotlinx.cinterop.toKString
 import kotlinx.cinterop.toLong
 import kotlinx.cinterop.value
 
+/** The distance between the addresses of functions, as real ones are aligned, too. */
+private const val ADDRESS_ALIGNMENT = 16L
+
 /**
  * A Vulkan loader with a driver that has the functions of every version and extension, as real drivers can have too.
  * Except for [callableFunctions] and those that the wrapper calls to load other functions,
@@ -78,7 +81,7 @@ object FakeVulkan {
       "vkGetDeviceProcAddr" -> getDeviceProcAddr.reinterpret()
       "vkGetPhysicalDeviceProperties" -> getProperties.reinterpret()
       "vkEnumerateDeviceExtensionProperties" -> enumerateExtensions.reinterpret()
-      else -> addressesByName.getOrPut(name) { (addressesByName.size + 1) * 16L }.toCPointer()
+      else -> addressesByName.getOrPut(name) { (addressesByName.size + 1) * ADDRESS_ALIGNMENT }.toCPointer()
     }
   }
 }

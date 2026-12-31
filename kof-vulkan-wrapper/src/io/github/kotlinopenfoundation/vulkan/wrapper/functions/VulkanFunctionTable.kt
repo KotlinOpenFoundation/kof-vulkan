@@ -29,9 +29,9 @@ internal class LoadedFunctionTables(
   private val loadedTables = AtomicReference(emptyList<LoadedTable>())
 
   /** Loads the functions if this was not done yet; threads that do this at the same time get the same object. */
-  fun <T : Any> functionsOf(table: VulkanFunctionTable<T>): T {
-    find(table)?.let { return it }
+  fun <T : Any> functionsOf(table: VulkanFunctionTable<T>): T = find(table) ?: load(table)
 
+  private fun <T : Any> load(table: VulkanFunctionTable<T>): T {
     val loaded = LoadedTable(table, table.load(sourceOf(table.variantsByFunction)))
     while (true) {
       val current = loadedTables.load()

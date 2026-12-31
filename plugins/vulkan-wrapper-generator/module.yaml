@@ -2,3 +2,6 @@ product: jvm/amper-plugin
 
 pluginInfo:
   settingsClass: io.github.kotlinopenfoundation.vulkan.generator.VulkanWrapperGeneratorSettings
+
+plugins:
+  detekt: enabled

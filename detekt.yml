@@ -4,20 +4,51 @@
 # The default excludes do not match the platform-specific test directories of Kotlin Toolchain (test@linux, ...).
 
 comments:
-  # the KDoc of the public API is part of the product
+  # the KDoc of the public API is part of the product;
+  # what is marked with VulkanModuleApi is only for the modules of the wrapper, and the testing module is not published
   UndocumentedPublicClass:
     active: true
-    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+    excludes: &notPublic [ '**/test/**', '**/test@*/**', '**/plugins/**', '**/kof-vulkan-wrapper-testing/**' ]
+    ignoreAnnotated: [ 'VulkanModuleApi' ]
     ignoreDefaultCompanionObject: true
   UndocumentedPublicFunction:
     active: true
-    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+    excludes: *notPublic
+    ignoreAnnotated: [ 'VulkanModuleApi' ]
   UndocumentedPublicProperty:
     active: true
-    excludes: [ '**/test/**', '**/test@*/**', '**/plugins/**' ]
+    excludes: *notPublic
+    ignoreAnnotated: [ 'VulkanModuleApi' ]
     ignoreEnumEntries: true
+
+complexity:
+  CyclomaticComplexMethod:
+    # a "when" with one line for each case reads like a table
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    # many small private functions are easier to read than a few long ones
+    ignorePrivate: true
+    # the testing module has one function for each kind of handle
+    excludes: [ '**/test/**', '**/test@*/**', '**/kof-vulkan-wrapper-testing/**' ]
+
+exceptions:
+  TooGenericExceptionCaught:
+    # an exception in a callback of a C function would end the process
+    excludes: [ '**/test/**', '**/test@*/**', '**/messengerCallback.kt' ]
 
 naming:
   InvalidPackageDeclaration:
     # the sources of the plugins are not in package directories
+    excludes: [ '**/plugins/**' ]
+
+style:
+  MagicNumber:
+    excludes: [ '**/test/**', '**/test@*/**' ]
+    # up to 3, as the indices of the components of a color
+    ignoreNumbers: [ '-1', '0', '1', '2', '3' ]
+  ReturnCount:
+    # the coding guidelines ask for guard clauses
+    excludeGuardClauses: true
+  StringShouldBeRawString:
+    # the generator writes lines of code, whose ends are easier to see as escaped characters
     excludes: [ '**/plugins/**' ]

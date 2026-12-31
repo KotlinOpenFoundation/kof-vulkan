@@ -14,6 +14,7 @@ import kotlinx.cinterop.get
 /**
  * The Vulkan struct `VkPhysicalDeviceGroupProperties`, which is only returned by Vulkan.
  *
+ * @param physicalDevices The devices of the group, which one logical device can use together.
  * @param subsetAllocation Whether memory can be allocated on only some of the devices.
  * @since Vulkan 1.1
  */

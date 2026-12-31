@@ -118,7 +118,7 @@ class VulkanFunctionTableTest {
 }
 
 /** Without functions, as the fake driver can only be called by one thread. */
-private class EmptyFunctions {
+private class EmptyFunctions private constructor() {
   companion object : VulkanFunctionTable<EmptyFunctions> {
     override val variantsByFunction = emptyMap<String, List<VulkanFunctionVariant>>()
 
