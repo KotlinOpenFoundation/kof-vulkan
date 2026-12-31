@@ -8,6 +8,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanSharingMode
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanBufferHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.createDevice
+import io.github.kotlinopenfoundation.vulkan.wrapper.loader.isMesaOnWindows
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.isValidated
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.queueFamily
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.submitCommands
@@ -64,7 +65,10 @@ class DebugUtilsDriverTest {
     withDevice(VulkanApiVersion.V1_3, features) { device ->
       val buffer = createBuffer(device)
       vkSetDebugUtilsObjectNameEXT(device, VulkanDebugUtilsObjectNameInfoEXT(buffer, "vertices"))
-      vkSetDebugUtilsObjectNameEXT(device, VulkanDebugUtilsObjectNameInfoEXT(buffer, null))
+      // it reports a missing name as a lack of memory
+      if (!isMesaOnWindows(device.physicalDevice)) {
+        vkSetDebugUtilsObjectNameEXT(device, VulkanDebugUtilsObjectNameInfoEXT(buffer, null))
+      }
       vkSetDebugUtilsObjectTagEXT(device, VulkanDebugUtilsObjectTagInfoEXT(buffer, 1u, byteArrayOf(1, 2, 3)))
 
       val label = VulkanDebugUtilsLabelEXT("draw", VulkanDebugUtilsLabelColorEXT(1f, 0f, 0f, 1f))
