@@ -55,6 +55,14 @@ class ConstantNamesTest {
   }
 
   @Test
+  fun `the suffix of Khronos extensions is dropped`() {
+    val constant = "VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR"
+
+    assertEquals("EnumeratePortability", flagNameOf("VkInstanceCreateFlags", constant))
+    assertEquals("PresentSrc", nameOf("VkImageLayout", "VK_IMAGE_LAYOUT_PRESENT_SRC_KHR"))
+  }
+
+  @Test
   fun `the number of flags is part of the prefix`() {
     assertEquals("Copy", flagNameOf("VkPipelineStageFlags2", "VK_PIPELINE_STAGE_2_COPY_BIT"))
   }

@@ -4,7 +4,9 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.loader
 
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanException
+import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanCommandBufferLevel
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanInstanceCreateFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkAllocateCommandBuffers
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkBeginCommandBuffer
@@ -15,6 +17,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyDevice
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyFence
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyInstance
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEndCommandBuffer
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateInstanceExtensionProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumeratePhysicalDevices
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceQueue
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetFenceStatus
@@ -97,9 +100,8 @@ fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle) -> U
   } catch (exception: VulkanLoaderNotFoundException) {
     return skip(exception.message)
   }
-  val createInfo = VulkanInstanceCreateInfo(applicationInfo = VulkanApplicationInfo(apiVersion = apiVersion))
   val instance = try {
-    vkCreateInstance(loader, createInfo)
+    vkCreateInstance(loader, instanceCreateInfo(loader, apiVersion))
   } catch (exception: VulkanException) {
     if (exception.result != VulkanResult.ErrorIncompatibleDriver) throw exception
     return skip("no driver for Vulkan $apiVersion")
@@ -109,6 +111,18 @@ fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle) -> U
   } finally {
     vkDestroyInstance(instance)
   }
+}
+
+/** Also lists drivers such as MoltenVK, if the loader supports it. */
+private fun instanceCreateInfo(loader: VulkanLoader, apiVersion: VulkanApiVersion): VulkanInstanceCreateInfo {
+  val createInfo = VulkanInstanceCreateInfo(applicationInfo = VulkanApplicationInfo(apiVersion = apiVersion))
+  val extensionNames = vkEnumerateInstanceExtensionProperties(loader).map { it.extensionName }
+  if (VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME !in extensionNames) return createInfo
+
+  return createInfo.copy(
+    flags = VulkanInstanceCreateFlags.EnumeratePortability,
+    enabledExtensionNames = listOf(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME),
+  )
 }
 
 private fun skip(reason: String?) {

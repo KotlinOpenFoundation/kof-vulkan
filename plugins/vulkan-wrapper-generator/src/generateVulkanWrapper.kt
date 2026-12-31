@@ -28,6 +28,7 @@ fun generateVulkanWrapper(
   val registry = VulkanRegistry.read(registryFile)
   checkTypeRules(registry.coreTypeNames())
   checkForUnknownTypes(registry)
+  checkConstantRules(registry.coreConstantNames())
 
   val enumTypes = registry.coreEnumTypes().filter { it.name !in hiddenTypes }
   val handles = registry.coreHandles().filter { !it.isDispatchable }

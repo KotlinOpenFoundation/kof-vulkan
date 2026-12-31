@@ -99,12 +99,16 @@ private fun constantProperties(type: VulkanEnumType, namesByConstant: Map<String
 
 private fun constantDocumentation(constant: VulkanConstant, type: VulkanEnumType): String {
   val description = listOfNotNull("`${constant.name}`", constant.comment?.let(::escapedForKDoc)).joinToString(": ")
-  if (constant.sinceVersion == type.sinceVersion) return "    /** $description */"
+  val requirement = when {
+    constant.extension != null -> "Requires the extension `${constant.extension}`."
+    constant.sinceVersion != type.sinceVersion -> "@since Vulkan ${constant.sinceVersion}"
+    else -> return "    /** $description */"
+  }
 
   return """
     |    /**
     |     * $description
     |     *
-    |     * @since Vulkan ${constant.sinceVersion}
+    |     * $requirement
     |     */""".trimMargin()
 }

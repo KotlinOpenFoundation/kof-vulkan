@@ -34,6 +34,15 @@ class EnumTypeSourceTest {
   }
 
   @Test
+  fun `the extension of a constant is documented`() {
+    val constant = VulkanConstant("VK_LAYOUT_PRESENT_KHR", "1.0", null, extension = "VK_KHR_swapchain")
+
+    val source = enumTypeSource(VulkanEnum("VkLayout", "1.0", listOf(constant), isSigned = false))
+
+    assertContains(source, "`VK_LAYOUT_PRESENT_KHR`\n     *\n     * Requires the extension `VK_KHR_swapchain`.\n")
+  }
+
+  @Test
   fun `flags get a constant for no flags`() {
     val source = enumTypeSource(flagsWith("VK_USAGE_SRC_BIT"))
 

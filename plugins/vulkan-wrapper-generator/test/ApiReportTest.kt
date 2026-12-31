@@ -108,6 +108,14 @@ class ApiReportTest {
   }
 
   @Test
+  fun `constants that belong to no enum are listed`() {
+    val report = reportOf()
+
+    assertContains(report, "constants written by hand\n  VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME\n")
+    assertContains(report, "constants without a wrapper\n  VK_ATTACHMENT_UNUSED\n")
+  }
+
+  @Test
   fun `functions written by hand are listed`() {
     assertContains(reportOf(), "functions written by hand\n  vkCmdPushConstants\n")
   }

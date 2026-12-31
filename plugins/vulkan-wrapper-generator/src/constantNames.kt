@@ -22,7 +22,7 @@ private fun kotlinNameOf(constantName: String, type: VulkanEnumType): String {
   val typeNumber = flagsSuffix.find(type.name)?.groupValues?.get(1).orEmpty()
   val prefix = if (typeNumber.isEmpty()) typeWords else typeWords + typeNumber
 
-  val constantWords = constantName.split('_')
+  val constantWords = constantName.split('_').withoutKhronosSuffix()
   val prefixLength = constantWords.zip(prefix).takeWhile { (word, prefixWord) -> word.equals(prefixWord, true) }.size
   val words = constantWords.drop(prefixLength).let { if (type is VulkanFlags) it.withoutBitSuffix() else it }
   check(words.isNotEmpty()) { "The constant $constantName consists only of the name of its type ${type.name}" }
@@ -30,6 +30,8 @@ private fun kotlinNameOf(constantName: String, type: VulkanEnumType): String {
   val name = words.map(::capitalizeLetters).reduce(::joinWords)
   return if (name.first().isDigit()) typeWords.last() + name else name
 }
+
+private fun List<String>.withoutKhronosSuffix(): List<String> = if (last() == "KHR") dropLast(1) else this
 
 private fun List<String>.withoutBitSuffix(): List<String> = if (last() == "BIT") dropLast(1) else this
 
