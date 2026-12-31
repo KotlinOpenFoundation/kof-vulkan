@@ -17,8 +17,3 @@ plugins:
   vulkan-wrapper-generator:
     enabled: true
     feature: debug
-
-settings:
-  publishing:
-    # published together with kof-vulkan-wrapper
-    enabled: false

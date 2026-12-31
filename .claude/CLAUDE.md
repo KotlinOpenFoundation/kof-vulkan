@@ -34,10 +34,15 @@ On Windows use `kotlin.bat`.
   that downloads the Vulkan headers and generates the cinterop definition.
 - **`plugins/detekt`** — Kotlin Toolchain plugin that registers the `detekt` check,
   enabled for the library modules by the module template and for `plugins/vulkan-headers` by its `module.yaml`.
-- **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress and not published yet.
+- **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress.
   - Package: `io.github.kotlinopenfoundation.vulkan.wrapper`, design: `docs/wrapper-design.md`.
-  - `api/` contains its API for reviews: after changing it, run `sh .github/scripts/update-api-dump.sh`,
+  - `api/` of each wrapper module contains its API for reviews:
+    after changing it, run `sh .github/scripts/update-api-dump.sh`,
     CI fails if the files are outdated
+- **`kof-vulkan-debug-wrapper`** — Adds the extension `VK_EXT_debug_utils`, in the same packages.
+  - Such a module names its `feature` in `module.yaml`; `VulkanFeature` in the generator lists the extensions of each.
+- **`kof-vulkan-wrapper-testing`** — Fake driver, and access to a real one with the validation layers,
+  for the tests of the wrapper modules; not published.
 - **`plugins/vulkan-wrapper-generator`** — Kotlin Toolchain plugin that generates the wrapper from `vk.xml`,
   which `vulkan-headers` copies to `build/deps/vulkan/registry`.
 - `kof-vulkan-kotlin` is planned (commented out in `project.yaml`).
@@ -74,6 +79,8 @@ On Windows use `kotlin.bat`.
 
 GitHub Actions (`.github/workflows/build.yaml`)
 - One job per host platform (Windows, Linux x64, macOS), each building and testing it
+- Windows and Linux x64 install a software driver and the validation layers;
+  `KOF_REQUIRE_VULKAN` and `KOF_REQUIRE_VALIDATION` make the tests fail instead of skipping what needs them
 - The Linux x64 job also runs the tests of the plugins, which are JVM modules, and checks the API dump
 - `code-quality` job: runs detekt and uploads its findings to GitHub code scanning
 - `dependency-submission` job: submits the runtime dependencies of the library modules and the Vulkan headers to GitHub

@@ -15,8 +15,8 @@ Whether you're fixing a bug, adding a feature, or improving documentation, we ap
    ./kotlin test
    ./kotlin check detekt
    ```
-5. If you changed the API of `kof-vulkan-wrapper`, or the version of the Vulkan headers,
-   update and commit the files in `kof-vulkan-wrapper/api`:
+5. If you changed the API of a wrapper module, or the version of the Vulkan headers,
+   update and commit the files in the `api` directory of each module:
    ```bash
    sh .github/scripts/update-api-dump.sh
    ```

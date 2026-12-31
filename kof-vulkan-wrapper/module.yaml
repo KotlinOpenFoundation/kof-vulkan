@@ -18,8 +18,3 @@ plugins:
   vulkan-wrapper-generator:
     enabled: true
     feature: core
-
-settings:
-  publishing:
-    # the types are useless without the Vulkan functions, see the steps in docs/wrapper-design.md
-    enabled: false

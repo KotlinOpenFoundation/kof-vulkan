@@ -73,6 +73,7 @@ and the flag `VulkanInstanceCreateFlags.EnumeratePortability`.
 | `kof-vulkan-wrapper`               | Vulkan 1.0 to 1.4 core, `VK_KHR_portability_enumeration` |
 | `kof-vulkan-swapchain-wrapper`     | `VK_KHR_surface`, `VK_KHR_swapchain`                     |
 | `kof-vulkan-debug-wrapper`         | `VK_EXT_debug_utils`                                     |
+| `kof-vulkan-wrapper-testing`       | Fake driver and access to a real one, not published      |
 | `plugins/vulkan-wrapper-generator` | The generator, applied by each wrapper module            |
 
 These modules are the first release; others, e.g. for ray tracing, can follow.
@@ -92,7 +93,8 @@ plugins:
     feature: swapchain
 ```
 
-One table in the generator assigns each extension to one feature, and lists the features each one depends on.
+One table in the generator assigns each extension to one feature.
+Each feature depends on the core and on no other one.
 It cannot be split over the `module.yaml` files, as a plugin does not see the settings of other modules.
 The generator fails if a member or parameter needs a type that neither its module nor a dependency provides.
 
@@ -546,7 +548,7 @@ without most of the hand-written structs and functions.
 CI needs these changes:
 
 - a software Vulkan driver and the validation layers on Windows and Linux x64, as `kof-glfw` does for the driver
-- on Windows the Vulkan loader in the system directory:
+- on Windows the Vulkan loader in the system directory, which the installer of the Vulkan SDK does:
   `kof-glfw` puts it next to the test binaries, where `VulkanLoader` does not search
 - the test binaries of new modules in the Linux arm64 job, which names each module
 

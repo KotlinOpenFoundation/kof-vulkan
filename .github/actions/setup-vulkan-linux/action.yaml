@@ -1,0 +1,11 @@
+name: 'Set up Vulkan on Linux'
+description: 'Installs a software Vulkan driver and the validation layers, and makes the tests require them'
+runs:
+  using: "composite"
+  steps:
+    - name: Install Vulkan
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libvulkan1 mesa-vulkan-drivers vulkan-validationlayers
+        printf 'KOF_REQUIRE_VULKAN=true\nKOF_REQUIRE_VALIDATION=true\n' >> "$GITHUB_ENV"
