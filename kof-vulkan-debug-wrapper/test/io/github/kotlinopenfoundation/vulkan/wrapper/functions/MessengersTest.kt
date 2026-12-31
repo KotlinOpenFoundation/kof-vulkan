@@ -39,6 +39,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanDebugUtilsMes
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanInstanceCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.writeTo
 import io.github.oshai.kotlinlogging.Appender
+import io.github.oshai.kotlinlogging.DirectLoggerFactory
 import io.github.oshai.kotlinlogging.KLoggingEvent
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
 import kotlinx.cinterop.COpaquePointer
@@ -138,6 +139,7 @@ private class CollectingAppender : Appender {
 class MessengersTest {
 
   private val instance = instanceHandle(80, enabledExtensions = listOf(VK_EXT_DEBUG_UTILS_EXTENSION_NAME))
+  private val defaultLoggerFactory = KotlinLoggingConfiguration.loggerFactory
   private val defaultAppender = KotlinLoggingConfiguration.direct.appender
 
   @BeforeTest
@@ -153,9 +155,16 @@ class MessengersTest {
     )
   }
 
+  @BeforeTest
+  fun useAppenders() {
+    // the default on macOS is the log of the system, which ignores the appenders
+    KotlinLoggingConfiguration.loggerFactory = DirectLoggerFactory
+  }
+
   @AfterTest
   fun resetLogging() {
     KotlinLoggingConfiguration.direct.appender = defaultAppender
+    KotlinLoggingConfiguration.loggerFactory = defaultLoggerFactory
   }
 
   @Test

@@ -8,6 +8,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_EXT_DEBUG_UTIL
 import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanCommandBufferLevel
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanInstanceCreateFlags
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPhysicalDeviceType
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkAllocateCommandBuffers
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkBeginCommandBuffer
@@ -25,6 +26,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateInstan
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumeratePhysicalDevices
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceQueue
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetFenceStatus
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkQueueSubmit2
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkWaitForFences
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanCommandBufferHandle
@@ -46,6 +48,9 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanSubmitInfo2
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
 import platform.posix.getenv
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.OsFamily
+import kotlin.native.Platform
 import kotlin.test.assertEquals
 
 /** Set to fail instead of skipping the tests on a machine without a Vulkan driver. */
@@ -171,6 +176,12 @@ private fun instanceCreateInfo(
 
 /** Whether [withInstance] uses the validation layers. */
 fun isValidated(instance: VulkanInstanceHandle): Boolean = validationLayers(instance.loader).isNotEmpty()
+
+/** Whether the driver is probably the software driver of the Windows CI job, whose old version has bugs. */
+@OptIn(ExperimentalNativeApi::class)
+fun isMesaOnWindows(physicalDevice: VulkanPhysicalDeviceHandle): Boolean =
+  Platform.osFamily == OsFamily.WINDOWS &&
+    vkGetPhysicalDeviceProperties(physicalDevice).deviceType == VulkanPhysicalDeviceType.Cpu
 
 private fun validationLayers(loader: VulkanLoader): List<String> =
   vkEnumerateInstanceLayerProperties(loader).map { it.layerName }.filter { it == VALIDATION_LAYER }

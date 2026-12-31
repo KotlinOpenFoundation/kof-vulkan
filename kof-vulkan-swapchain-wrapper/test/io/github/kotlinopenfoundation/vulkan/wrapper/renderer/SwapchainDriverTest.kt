@@ -8,7 +8,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanFormat
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanImageAspectFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanImageLayout
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanMemoryPropertyFlags
-import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPhysicalDeviceType
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPipelineStageFlags2
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPresentMode
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
@@ -31,7 +30,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceGroupP
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceGroupSurfacePresentModesKHR
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceMemoryProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDevicePresentRectanglesKHR
-import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceSurfacePresentModesKHR
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkMapMemory
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkUnmapMemory
@@ -41,7 +39,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceMemoryHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanFenceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanImageHandle
-import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanPhysicalDeviceHandle
+import io.github.kotlinopenfoundation.vulkan.wrapper.loader.isMesaOnWindows
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanAcquireNextImageInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanBufferCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanBufferImageCopy
@@ -54,9 +52,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanImageSubresou
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanMemoryAllocateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanMemoryBarrier2
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanOffset3D
-import kotlin.experimental.ExperimentalNativeApi
-import kotlin.native.OsFamily
-import kotlin.native.Platform
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -149,11 +144,6 @@ class SwapchainDriverTest {
     vkGetPhysicalDevicePresentRectanglesKHR(physicalDevice, renderer.surface)
       .forEach { assertTrue(it.extent.width > 0u) }
   }
-
-  @OptIn(ExperimentalNativeApi::class)
-  private fun isMesaOnWindows(physicalDevice: VulkanPhysicalDeviceHandle): Boolean =
-    Platform.osFamily == OsFamily.WINDOWS &&
-      vkGetPhysicalDeviceProperties(physicalDevice).deviceType == VulkanPhysicalDeviceType.Cpu
 
   private fun waitFor(device: VulkanDeviceHandle, fences: List<VulkanFenceHandle>) =
     assertEquals(VulkanResult.Success, vkWaitForFences(device, fences, waitAll = true, timeout = ONE_SECOND))
