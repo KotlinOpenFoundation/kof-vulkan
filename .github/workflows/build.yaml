@@ -65,6 +65,15 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v6
 
+      - name: Set up Vulkan (Windows)
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/setup-vulkan-windows
+
+      # macOS runners have no driver, so the tests that need one are skipped there
+      - name: Set up Vulkan (Linux)
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/setup-vulkan-linux
+
       # kotlin.bat extracts the toolchain with tar: use Windows' tar.exe, not Git's GNU tar (can't handle C:\ paths)
       - name: Build (Windows)
         if: runner.os == 'Windows'

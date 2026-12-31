@@ -1,0 +1,42 @@
+name: 'Set up Vulkan on Windows'
+description: 'Installs a software Vulkan driver, the loader and the validation layers, and makes the tests require them'
+runs:
+  using: "composite"
+  steps:
+
+    - name: Install the driver
+      shell: pwsh
+      env:
+        URL: https://github.com/pal1000/mesa-dist-win/releases/download/24.0.1/mesa3d-24.0.1-release-msvc.7z
+        SHA256: 74081695d60ef07c319e587b7c3c5803caea6dd5ccbdc063466b6732da091030
+      run: |
+        $archive = Join-Path $env:RUNNER_TEMP "mesa.7z"
+        Invoke-WebRequest $env:URL -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 5
+        if ((Get-FileHash $archive).Hash -ne $env:SHA256) { throw "$env:URL has an unexpected hash" }
+        $driverDir = Join-Path $env:RUNNER_TEMP "vulkan-driver"
+        7z e $archive "-o$driverDir" x64/vulkan_lvp.dll x64/lvp_icd.x86_64.json
+        if ($LASTEXITCODE -ne 0) { throw "Extracting the Vulkan driver failed" }
+
+        # the loader ignores VK_DRIVER_FILES in elevated processes, which all processes of the runner are
+        $driversKey = "HKLM:\SOFTWARE\Khronos\Vulkan\Drivers"
+        $manifest = Join-Path $driverDir "lvp_icd.x86_64.json" -Resolve
+        if (-not (Test-Path $driversKey)) { New-Item $driversKey -Force | Out-Null }
+        New-ItemProperty $driversKey -Name $manifest -Value 0 -PropertyType DWord -Force | Out-Null
+
+    # the installer of the SDK also registers the layers, and puts the loader into the system directory,
+    # the only one where VulkanLoader searches it
+    - name: Install the loader and the validation layers
+      shell: pwsh
+      env:
+        URL: https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/vulkansdk-windows-X64-1.4.370.0.exe
+        SHA256: 05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102
+      run: |
+        $installer = Join-Path $env:RUNNER_TEMP "vulkan-sdk.exe"
+        Invoke-WebRequest $env:URL -OutFile $installer -MaximumRetryCount 3 -RetryIntervalSec 5
+        if ((Get-FileHash $installer).Hash -ne $env:SHA256) { throw "$env:URL has an unexpected hash" }
+        $arguments = "--accept-licenses", "--default-answer", "--confirm-command", "install"
+        $process = Start-Process $installer -ArgumentList $arguments -Wait -PassThru
+        if ($process.ExitCode -ne 0) { throw "Installing the Vulkan SDK failed with $($process.ExitCode)" }
+        if (-not (Test-Path "$env:SystemRoot\System32\vulkan-1.dll")) { throw "The SDK did not install the loader" }
+
+        "KOF_REQUIRE_VULKAN=true", "KOF_REQUIRE_VALIDATION=true" >> $env:GITHUB_ENV
