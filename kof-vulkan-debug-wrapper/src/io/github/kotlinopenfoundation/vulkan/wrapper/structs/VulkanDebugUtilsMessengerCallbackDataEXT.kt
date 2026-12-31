@@ -25,8 +25,8 @@ import kotlinx.cinterop.toKString
  *
  * @param messageIdName The kind of the message, e.g. the name of the rule that was violated.
  * @param messageIdNumber The number of the kind of the message.
- * @param queueLabels The active labels of the queue, beginning with the latest one.
- * @param cmdBufLabels The active labels of the command buffer, beginning with the latest one.
+ * @param queueLabels The active labels of the queue, usually beginning with the latest one.
+ * @param cmdBufLabels The active labels of the command buffer, usually beginning with the latest one.
  * @param objects What the message is about; the first object is the most important one.
  * @since `VK_EXT_debug_utils`
  */

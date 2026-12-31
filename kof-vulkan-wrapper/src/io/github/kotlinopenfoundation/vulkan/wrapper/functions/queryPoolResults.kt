@@ -18,6 +18,9 @@ import kotlinx.cinterop.invoke
 import kotlinx.cinterop.usePinned
 import platform.posix.memcpy
 
+/** The bytes of a query of the core: a number of 64 bits for each of 32 possible flags, and the availability. */
+private const val MAX_QUERY_SIZE = (32 + 1) * ULong.SIZE_BYTES
+
 /**
  * What `vkGetQueryPoolResults` returned.
  *
@@ -72,18 +75,19 @@ fun vkGetQueryPoolResults(
   require(haveSpaceForNumbers(dataSize, queryCount, stride, flags)) {
     "The $dataSize bytes for vkGetQueryPoolResults are too few for $queryCount queries with a distance of $stride bytes"
   }
-  require(dataSize <= Int.MAX_VALUE.toULong()) {
+  require(dataSize <= (Int.MAX_VALUE - MAX_QUERY_SIZE).toULong()) {
     "The $dataSize bytes for vkGetQueryPoolResults do not fit into an array"
   }
 
-  val data = ByteArray(dataSize.toInt())
+  // drivers can write all numbers of the last query, also if the size is too small for them
+  val data = ByteArray(dataSize.toInt() + MAX_QUERY_SIZE)
   val result = data.usePinned {
     vkGetQueryPoolResults(device, queryPool, firstQuery, queryCount, dataSize, it.addressOf(0), stride, flags)
   }
-  return VulkanQueryPoolResults(result, data)
+  return VulkanQueryPoolResults(result, data.copyOf(dataSize.toInt()))
 }
 
-/** Whether at least one number of each query fits, without which a driver could write behind the array. */
+/** Whether at least one number of each query fits, so that no query starts behind the results. */
 private fun haveSpaceForNumbers(
   dataSize: ULong,
   queryCount: UInt,

@@ -269,6 +269,7 @@ which has to stay valid until the call returns.
 It contains a single struct, whose `pNext` the wrapper overwrites to link the chain.
 Using it twice in a call is an error, as linking it again would change the other chain.
 After the call `pNext` is `null`, as it would point to released memory.
+Several threads must not use a raw element at the same time, unlike all other structs.
 
 **Structs filled by Vulkan** are only read, and some, such as features, can also be passed to Vulkan.
 The caller names the chained structs to query and gets them from the result by the same name.
@@ -328,7 +329,8 @@ The data can be converted to numbers of 32 or 64 bits, depending on the flags of
 As `pAllocator` is always `null`, objects created with an allocator elsewhere,
 e.g. by `glfwCreateWindowSurface`, must not be destroyed with the wrapper.
 
-Except for the sizes of lists and zero characters in text, which would cut it off,
+Except for the sizes of lists, the space for query results in memory of the wrapper,
+and zero characters in text, which would cut it off,
 the wrapper does not validate calls, and it does not track lifetimes:
 that is the task of the validation layers and of the planned `kof-vulkan-kotlin`.
 
