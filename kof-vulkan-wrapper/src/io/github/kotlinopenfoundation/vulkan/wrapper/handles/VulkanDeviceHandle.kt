@@ -3,12 +3,16 @@
 package io.github.kotlinopenfoundation.vulkan.wrapper.handles
 
 import io.github.kotlinopenfoundation.vulkan.cinterop.PFN_vkGetDeviceProcAddr
+import io.github.kotlinopenfoundation.vulkan.cinterop.PFN_vkVoidFunction
 import io.github.kotlinopenfoundation.vulkan.cinterop.VkDevice
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanObjectType
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.LoadedFunctionTables
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanDeviceFunctions
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionSource
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTable
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.deviceFunctionVariants
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.withScratchBuffer
@@ -40,18 +44,35 @@ class VulkanDeviceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanDeviceFunctions by lazy { VulkanDeviceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy {
-    val instance = physicalDevice.instance
-    val available =
-      coreVersionNames(physicalDevice.apiVersion) + instance.enabledExtensions + this.enabledExtensions
-    val address = instance.functionAddress("vkGetDeviceProcAddr")
-    val vkGetDeviceProcAddr: PFN_vkGetDeviceProcAddr =
-      checkNotNull(address) { "$instance has no function vkGetDeviceProcAddr" }.reinterpret()
+  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(deviceFunctionVariants) }
 
-    VulkanFunctionSource("VkDevice", deviceFunctionVariants, available::contains) { functionName ->
-      withScratchBuffer { vkGetDeviceProcAddr(nativePointer, it.writeString(functionName)) }
-    }
+  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+
+  private val vkGetDeviceProcAddr: PFN_vkGetDeviceProcAddr by lazy {
+    val instance = physicalDevice.instance
+    val address = instance.functionAddress("vkGetDeviceProcAddr")
+    checkNotNull(address) { "$instance has no function vkGetDeviceProcAddr" }.reinterpret()
   }
+
+  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
+    val available =
+      coreVersionNames(physicalDevice.apiVersion) + physicalDevice.instance.enabledExtensions + enabledExtensions
+    return VulkanFunctionSource("VkDevice", variantsByFunction, available::contains, ::functionAddress)
+  }
+
+  private fun functionAddress(variant: VulkanFunctionVariant): PFN_vkVoidFunction? {
+    val address = withScratchBuffer { vkGetDeviceProcAddr(nativePointer, it.writeString(variant.name)) }
+    if (address != null) return address
+
+    // old loaders do not return the functions of instance extensions such as VK_EXT_debug_utils for a device
+    val instance = physicalDevice.instance
+    val isOfInstanceExtension = variant.requirements.any { it in instance.enabledExtensions }
+    return if (isOfInstanceExtension) instance.functionAddress(variant.name) else null
+  }
+
+  /** Returns the functions of an extension module, which are loaded at the first call. */
+  @VulkanModuleApi
+  fun <T : Any> functionsOf(table: VulkanFunctionTable<T>): T = moduleFunctions.functionsOf(table)
 
   override val objectType: VulkanObjectType get() = VulkanObjectType.Device
 

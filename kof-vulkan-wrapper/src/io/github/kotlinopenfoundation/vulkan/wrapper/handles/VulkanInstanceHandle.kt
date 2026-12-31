@@ -8,7 +8,10 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanObjectType
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.LoadedFunctionTables
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionSource
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTable
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanInstanceFunctions
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.instanceFunctionVariants
@@ -45,10 +48,18 @@ class VulkanInstanceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanInstanceFunctions by lazy { VulkanInstanceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy {
-    val available = coreVersionNames(this.apiVersion) + this.enabledExtensions
-    VulkanFunctionSource("VkInstance", instanceFunctionVariants, available::contains, ::functionAddress)
+  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(instanceFunctionVariants) }
+
+  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+
+  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
+    val available = coreVersionNames(apiVersion) + enabledExtensions
+    return VulkanFunctionSource("VkInstance", variantsByFunction, available::contains) { functionAddress(it.name) }
   }
+
+  /** Returns the functions of an extension module, which are loaded at the first call. */
+  @VulkanModuleApi
+  fun <T : Any> functionsOf(table: VulkanFunctionTable<T>): T = moduleFunctions.functionsOf(table)
 
   override val objectType: VulkanObjectType get() = VulkanObjectType.Instance
 

@@ -31,7 +31,7 @@ class VulkanLoader @VulkanNativeInterop constructor(
 
   // there is no version to ask for yet, so only the address tells whether an old loader has a function
   private val functionSource =
-    VulkanFunctionSource("VulkanLoader", globalFunctionVariants, isAvailable = { true }, ::functionAddress)
+    VulkanFunctionSource("VulkanLoader", globalFunctionVariants, isAvailable = { true }) { functionAddress(it.name) }
 
   /**
    * Returns whether the loader has the function of the Vulkan core with this name.

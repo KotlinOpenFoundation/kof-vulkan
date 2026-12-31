@@ -46,6 +46,8 @@ class ScratchBuffer internal constructor(
 
   private val usedStructs = ArrayList<COpaquePointer>()
 
+  private val resources = ArrayList<AutoCloseable>()
+
   @PublishedApi
   internal var usedSize: Long = 0
     private set
@@ -55,6 +57,9 @@ class ScratchBuffer internal constructor(
 
   @PublishedApi
   internal val usedStructCount: Int get() = usedStructs.size
+
+  /** The number of resources of the current call and those around it, see [closeAfterCall]. */
+  val resourceCount: Int get() = resources.size
 
   /** Returns zeroed memory, which is valid until the [withScratchBuffer] call around it returns. */
   override fun alloc(size: Long, align: Int): NativePointed {
@@ -84,15 +89,29 @@ class ScratchBuffer internal constructor(
     usedStructs += struct
   }
 
-  /** Releases everything taken since [usedSize], [heapAllocationCount] and [usedStructCount] had these values. */
+  /** Closes the [resource] when the current call returns, unless [takeResources] is called before. */
+  fun closeAfterCall(resource: AutoCloseable) {
+    resources += resource
+  }
+
+  /** Returns the resources added since [resourceCount] had this value, which the caller has to close. */
+  fun takeResources(resourceCount: Int): List<AutoCloseable> {
+    val added = resources.subList(resourceCount, resources.size)
+    return added.toList().also { added.clear() }
+  }
+
+  /** Releases everything taken since the counts and [usedSize] had these values. */
   @PublishedApi
-  internal fun releaseTo(usedSize: Long, heapAllocationCount: Int, usedStructCount: Int) {
+  internal fun releaseTo(usedSize: Long, heapAllocationCount: Int, usedStructCount: Int, resourceCount: Int) {
     this.usedSize = usedSize
     while (heapAllocations.size > heapAllocationCount) {
       heap.free(heapAllocations.removeAt(heapAllocations.lastIndex))
     }
     while (usedStructs.size > usedStructCount) {
       usedStructs.removeAt(usedStructs.lastIndex)
+    }
+    while (resources.size > resourceCount) {
+      resources.removeAt(resources.lastIndex).close()
     }
   }
 }
@@ -112,9 +131,10 @@ inline fun <T> withScratchBuffer(crossinline block: (ScratchBuffer) -> T): T {
   val usedSize = scratchBuffer.usedSize
   val heapAllocationCount = scratchBuffer.heapAllocationCount
   val usedStructCount = scratchBuffer.usedStructCount
+  val resourceCount = scratchBuffer.resourceCount
   try {
     return block(scratchBuffer)
   } finally {
-    scratchBuffer.releaseTo(usedSize, heapAllocationCount, usedStructCount)
+    scratchBuffer.releaseTo(usedSize, heapAllocationCount, usedStructCount, resourceCount)
   }
 }

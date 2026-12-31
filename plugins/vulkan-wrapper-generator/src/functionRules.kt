@@ -20,6 +20,8 @@ internal val handWrittenFunctions = setOf(
   // the new handles need the version and the enabled extensions
   "vkCreateDevice",
   "vkCreateInstance",
+  // what Vulkan uses until then is released afterwards
+  "vkDestroyInstance",
   // an old loader without this function has a known version
   "vkEnumerateInstanceVersion",
   // the handles in the structs need the instance

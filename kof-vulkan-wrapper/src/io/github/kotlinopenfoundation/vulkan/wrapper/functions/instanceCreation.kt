@@ -11,6 +11,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanInstanceHandle
+import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanInstanceResources
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.VulkanLoader
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.withScratchBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeVariable
@@ -62,14 +63,38 @@ fun vkCreateInstance(
   val functions = loader.functions
   val function = functions.vkCreateInstance ?: functions.source.notAvailable("vkCreateInstance")
   return withScratchBuffer { scratch ->
+    val resourceCount = scratch.resourceCount
     val nativeCreateInfo = scratch.writeVariable<VkInstanceCreateInfo> { createInfo.writeTo(it, scratch) }
     val nativeInstance = scratch.alloc<VkInstanceVar>()
     checkResult("vkCreateInstance", function(nativeCreateInfo, null, nativeInstance.ptr))
-    VulkanInstanceHandle(
+    val instance = VulkanInstanceHandle(
       checkNotNull(nativeInstance.value) { "vkCreateInstance returned no instance" },
       loader,
       createInfo.applicationInfo?.apiVersion ?: VulkanApiVersion.V1_0,
       createInfo.enabledExtensionNames,
     )
+    // Vulkan can use what is in the chain until the instance is destroyed
+    VulkanInstanceResources.add(instance, instance, scratch.takeResources(resourceCount))
+    instance
   }
+}
+
+/**
+ * The Vulkan function `vkDestroyInstance`.
+ * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyInstance.html).
+ *
+ * Other threads must not use at the same time:
+ * - `instance`
+ * - all `VkPhysicalDevice` objects enumerated from `instance`
+ *
+ * @since Vulkan 1.0
+ */
+fun vkDestroyInstance(
+  instance: VulkanInstanceHandle,
+) {
+  val functions = instance.functions
+  val function = functions.vkDestroyInstance ?: functions.source.notAvailable("vkDestroyInstance")
+  val resources = VulkanInstanceResources.remove(instance, instance)
+  function(instance.nativePointer, null)
+  resources.forEach { it.close() }
 }

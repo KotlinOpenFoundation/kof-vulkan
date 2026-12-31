@@ -38,6 +38,9 @@ object FakeVulkan {
   var deviceExtensions = emptyList<String>()
   var missingFunctions = emptySet<String>()
 
+  /** Functions that only the instance returns, as in old loaders. */
+  var functionsMissingForDevices = emptySet<String>()
+
   /** Functions of a test by their names; each has to have the parameters of the Vulkan function. */
   var callableFunctions = emptyMap<String, CPointer<*>>()
 
@@ -57,6 +60,7 @@ object FakeVulkan {
     deviceVersion = VulkanApiVersion.V1_4
     deviceExtensions = emptyList()
     missingFunctions = emptySet()
+    functionsMissingForDevices = emptySet()
     callableFunctions = emptyMap()
     enumerationResults = listOf(VK_SUCCESS)
     listOf(globalNames, instanceNames, deviceNames).forEach { it.clear() }
@@ -90,7 +94,7 @@ private fun instanceFunction(instance: VkInstance?, name: CPointer<ByteVar>?): P
 private val getDeviceProcAddr: PFN_vkGetDeviceProcAddr = staticCFunction { _, name ->
   val functionName = checkNotNull(name).toKString()
   FakeVulkan.deviceNames += functionName
-  FakeVulkan.addressOf(functionName)
+  if (functionName in FakeVulkan.functionsMissingForDevices) null else FakeVulkan.addressOf(functionName)
 }
 
 private val getProperties: PFN_vkGetPhysicalDeviceProperties = staticCFunction { _, properties ->
