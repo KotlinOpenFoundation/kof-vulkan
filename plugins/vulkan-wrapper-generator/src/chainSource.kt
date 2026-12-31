@@ -35,6 +35,7 @@ internal fun rawStructSource(extensibleStructs: List<VulkanStruct>): String = ge
     | *
     | * It can be passed to Vulkan in a chain, or used as a key to let Vulkan fill it.
     | * The wrapper overwrites its `pNext`, which is `null` after the call, so it can only be used once in a call.
+    | * Several threads must not use it at the same time, also not in different structs.
     | * As a key it can therefore not be used for a list, whose elements each need a struct.
     | *
     | * @param nativePointer Points to a single struct with its `sType`, and has to be valid until the call returns.

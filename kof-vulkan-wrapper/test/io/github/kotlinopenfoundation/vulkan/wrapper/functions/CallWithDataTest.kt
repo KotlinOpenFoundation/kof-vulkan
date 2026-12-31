@@ -222,6 +222,17 @@ class CallWithDataTest {
   }
 
   @Test
+  fun `numbers behind the size of the query results are ignored`() {
+    // as many numbers of 64 bits as a query of pipeline statistics can have, with the availability
+    DataDriver.data = ByteArray(33 * ULong.SIZE_BYTES) { 1 }
+
+    val results = vkGetQueryPoolResults(device, queryPoolHandle(32), 0u, 1u, dataSize = 4u, stride = 4u)
+
+    assertContentEquals(byteArrayOf(1, 1, 1, 1), results.data)
+    assertEquals(4L, DataDriver.arguments[3])
+  }
+
+  @Test
   fun `results that are not ready are returned with those that are`() {
     DataDriver.data = byteArrayOf(5, 0, 0, 0)
     DataDriver.results = listOf(VK_NOT_READY)
