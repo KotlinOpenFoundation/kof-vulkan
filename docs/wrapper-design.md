@@ -1,6 +1,6 @@
 # Design of the Vulkan wrapper
 
-Status: steps 1 and 2 are done.
+Status: steps 1 to 3 are done.
 
 The wrapper is the second tier of `kof-vulkan`: a thin type-safe layer above `kof-vulkan-interop`.
 It follows `kof-glfw-wrapper` (functions named like the C functions, typed handles, exceptions, no C types in the API)
@@ -530,9 +530,23 @@ median of 7 rounds with 1,000,000 calls each, measured with a prototype:
 With the scratch buffer, 1000 calls with one barrier created per call have an overhead of about 0.17 ms.
 Functions without structs and lists, such as `vkCmdDraw`, copy nothing.
 
-These numbers leave out the driver, garbage collection, several threads and the objects for the elements of lists,
-which `vkCmdBindDescriptorSets` and `vkCmdBindVertexBuffers` create many times per frame.
-A frame loop with a real driver is therefore measured in step 3.
+These numbers leave out the driver, garbage collection and the objects for the elements of lists,
+which `vkCmdBindDescriptorSets` and `vkCmdBindVertexBuffers` need many times per frame.
+`FrameLoopBenchmark` in the tests of `kof-vulkan-swapchain-wrapper` therefore records 1000 draws per frame
+in a frame loop with a real driver, each with a dynamic descriptor set and two vertex buffers, so 3000 calls.
+Release build, Windows x64, Intel UHD Graphics 770, median of 300 frames, the range of four runs:
+
+| Variant                                    | Time for recording a frame |
+|--------------------------------------------|----------------------------|
+| Lists created per call                     | 0.56 to 0.89 ms            |
+| Lists reused                               | 0.31 to 0.45 ms            |
+| C bindings with reused native arrays       | 0.07 to 0.10 ms            |
+
+The slowest frames took up to 2.9 ms with new lists, and the times of all variants vary together between the runs.
+At 60 frames per second, 1000 draws with new lists need 3.5 to 5.5 percent of the time of a frame.
+This is acceptable, so there are no additional functions without lists.
+Applications with many more draws should reuse the lists, or store the data for all draws in a few buffers.
+Creating a list with a single element by `listOf` takes about 0.13 µs, more than twice as long as one with two.
 
 The core of the throwaway generator compiled in 26 seconds to a klib of 1.87 MB,
 without most of the hand-written structs and functions.
@@ -550,6 +564,7 @@ without most of the hand-written structs and functions.
   and with the flag for MoltenVK on macOS.
   Skipped without a driver, or failing if `KOF_REQUIRE_VULKAN` is set, as in CI.
 - **Minimal renderer** with a swapchain, a pipeline and a barrier: shows whether the default values are practical.
+  Its surface is a hidden window on Windows and a headless one (`VK_EXT_headless_surface`) on other platforms.
 
 CI has for this:
 
@@ -593,6 +608,5 @@ as the types are useless without functions.
 
 ## Open risks
 
-- Swapchains, pipelines, validation layers and several threads were not tried out with the prototypes,
-  which ran only on Windows x64.
+- Swapchains were not tried out on macOS, and no multi-GPU system was available for the functions of device groups.
 - Kotlin Toolchain is an Alpha, so the API for plugins may change.

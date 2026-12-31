@@ -181,4 +181,5 @@ fun skip(reason: String?) {
   println("Skipped the test with a Vulkan driver: $reason")
 }
 
-private fun isSet(variable: String): Boolean = !getenv(variable)?.toKString().isNullOrEmpty()
+/** Whether the environment has the [variable] with any value. */
+fun isSet(variable: String): Boolean = !getenv(variable)?.toKString().isNullOrEmpty()
