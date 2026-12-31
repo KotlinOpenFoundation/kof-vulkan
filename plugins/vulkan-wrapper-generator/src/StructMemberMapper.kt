@@ -94,7 +94,8 @@ internal class StructMemberMapper(
     val isRequired = struct.isReturnedOnly || key in requiredMembers || key in explicitCounts
     return property.copy(
       defaultValue = if (isRequired) null else property.defaultValue,
-      comment = listOfNotNull(property.comment, additionalComments[key]).joinToString("; ").ifEmpty { null },
+      comment = listOfNotNull(replacedComments[key] ?: property.comment, additionalComments[key])
+        .joinToString("; ").ifEmpty { null },
     )
   }
 

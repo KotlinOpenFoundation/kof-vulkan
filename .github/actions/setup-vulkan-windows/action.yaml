@@ -23,6 +23,9 @@ runs:
         if (-not (Test-Path $driversKey)) { New-Item $driversKey -Force | Out-Null }
         New-ItemProperty $driversKey -Name $manifest -Value 0 -PropertyType DWord -Force | Out-Null
 
+        # with threads for rendering, this version often crashes when an instance is destroyed
+        "LP_NUM_THREADS=0" >> $env:GITHUB_ENV
+
     # the installer of the SDK also registers the layers, and puts the loader into the system directory,
     # the only one where VulkanLoader searches it
     - name: Install the loader and the validation layers

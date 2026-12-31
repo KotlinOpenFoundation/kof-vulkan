@@ -105,6 +105,8 @@ internal val emptyListConditions = mapOf(
 
 /** What applications have to know in addition to the comment of the registry. */
 internal val additionalComments = mapOf(
+  "VkAcquireNextImageInfoKHR.fence" to "Is signaled when the image can be used; it or the `semaphore` is required",
+  "VkAcquireNextImageInfoKHR.semaphore" to "Is signaled when the image can be used; it or the `fence` is required",
   "VkAcquireNextImageInfoKHR.timeout" to "In nanoseconds",
   "VkAttachmentDescription.stencilLoadOp" to STENCIL_LOAD_COMMENT,
   "VkAttachmentDescription2.stencilLoadOp" to STENCIL_LOAD_COMMENT,
@@ -114,8 +116,15 @@ internal val additionalComments = mapOf(
   "VkPipelineViewportStateCreateInfo.pScissors" to "Can only be left out if the scissors are a dynamic state",
   "VkPipelineViewportStateCreateInfo.pViewports" to "Can only be left out if the viewports are a dynamic state",
   "VkSemaphoreSubmitInfo.value" to "The value of a timeline semaphore; binary semaphores ignore it",
+)
+
+/** Comments instead of those of the registry, which are wrong or not understandable on their own. */
+internal val replacedComments = mapOf(
   "VkSurfaceCapabilitiesKHR.currentExtent" to
-    "both are `UInt.MAX_VALUE` if the swapchain determines the size of the surface",
+    "Current size of the surface; no swapchain can be created while it is (0, 0), e.g. for a minimized window; " +
+    "both are `UInt.MAX_VALUE` if the swapchain determines the size",
+  "VkSurfaceFormatKHR.colorSpace" to "Color space that is supported together with the `format`",
+  "VkSurfaceFormatKHR.format" to "Format that is supported together with the `colorSpace`",
 )
 
 /** Default values that turn something off or leave it unused: a Kotlin expression, or the C constant of an enum. */
@@ -277,7 +286,7 @@ internal fun checkIndexMembers(membersByKey: Map<String, VulkanMember>) {
 internal fun checkMemberRules(membersByKey: Map<String, VulkanMember>) {
   val rules = numberClasses.keys + arrayClasses.keys + arraysReadAsLists + resultMembers + identifierClasses.keys +
     computedListSizes.keys + explicitCounts + emptyListConditions.keys + additionalComments.keys +
-    additionalDefaults.keys + requiredMembers + nullableHandles + requiredHandles
+    replacedComments.keys + additionalDefaults.keys + requiredMembers + nullableHandles + requiredHandles
   val unknown = rules - membersByKey.keys
   check(unknown.isEmpty()) { "The Vulkan registry has no members $unknown, for which the generator has rules" }
 }

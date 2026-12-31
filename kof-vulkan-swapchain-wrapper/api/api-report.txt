@@ -196,6 +196,9 @@ functions in VulkanSwapchainDeviceFunctions
 
 chains left out, as the wrapper does not have the extended struct
 
+members left out, as functions return them
+  VkPresentInfoKHR.pResults
+
 types written by hand
 
 types without a wrapper

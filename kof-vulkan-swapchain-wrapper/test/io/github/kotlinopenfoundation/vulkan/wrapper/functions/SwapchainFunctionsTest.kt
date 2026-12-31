@@ -227,6 +227,20 @@ class SwapchainFunctionsTest {
   }
 
   @Test
+  fun `a lost device is thrown also if it is only the result of a swapchain`() {
+    SwapchainDriver.swapchainResults = listOf(VK_ERROR_OUT_OF_DATE_KHR, VK_ERROR_DEVICE_LOST)
+    val presentInfo = VulkanPresentInfo(swapchains = listOf(swapchain, swapchain), imageIndices = listOf(0u, 0u))
+
+    listOf(VK_ERROR_OUT_OF_DATE_KHR, VK_SUBOPTIMAL_KHR).forEach { result ->
+      SwapchainDriver.result = result
+
+      val exception = assertFailsWith<VulkanException> { vkQueuePresentKHR(queue, presentInfo) }
+
+      assertEquals(VulkanResult.ErrorDeviceLost, exception.result)
+    }
+  }
+
+  @Test
   fun `an error that no swapchain has is thrown`() {
     SwapchainDriver.result = VK_ERROR_OUT_OF_DATE_KHR
     SwapchainDriver.swapchainResults = listOf(VK_SUCCESS)

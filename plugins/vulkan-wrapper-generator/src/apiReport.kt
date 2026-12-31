@@ -22,6 +22,7 @@ internal fun apiReport(module: WrapperModule, sourcesByFile: Map<String, String>
       .map { (owner, functions) -> tableSection(owner.tableName(module.feature), functions) } +
     omittedChainsSection(module) +
     omittedPartsSection(module) +
+    resultMembersSection(module) +
     section("types written by hand", handWrittenTypes intersect module.typeNames) +
     section("types without a wrapper", hiddenTypes intersect module.typeNames) +
     section("functions written by hand", handWrittenFunctions intersect functionNames) +
@@ -85,6 +86,12 @@ private fun omittedPartsSection(module: WrapperModule): String =
   if (module.omittedParts.isEmpty()) "" else {
     section("parts of extensions left out, as they need extensions of other modules", module.omittedParts)
   }
+
+private fun resultMembersSection(module: WrapperModule): String {
+  val structNames = module.structs.map { it.struct.name }.toSet()
+  val members = resultMembers.filter { it.substringBefore('.') in structNames }
+  return if (members.isEmpty()) "" else section("members left out, as functions return them", members.sorted())
+}
 
 private fun section(title: String, names: Set<String>): String = section(title, names.sorted())
 
