@@ -268,10 +268,12 @@ For structs the wrapper does not have, a chain accepts a raw element with a nati
 which has to stay valid until the call returns.
 It contains a single struct, whose `pNext` the wrapper overwrites to link the chain.
 Using it twice in a call is an error, as linking it again would change the other chain.
+After the call `pNext` is `null`, as it would point to released memory.
 
 **Structs filled by Vulkan** are only read, and some, such as features, can also be passed to Vulkan.
 The caller names the chained structs to query and gets them from the result by the same name.
 A raw element can be queried too; Vulkan then writes into the memory of the application.
+This does not work for functions that return a list, whose elements each need a struct.
 
 ```kotlin
 val properties = vkGetPhysicalDeviceProperties2(physicalDevice, VulkanPhysicalDeviceVulkan13Properties)
@@ -283,7 +285,7 @@ Those of `VkPresentInfoKHR` are part of the result of `vkQueuePresentKHR`.
 `VkPipelineCreationFeedbackCreateInfo` and `VkBindMemoryStatus` can only be passed as raw elements.
 
 **Read-only, not immutable.** Applications must not change lists and arrays after passing them to a struct.
-The generated code reads the size of a list once and never writes more elements than it allocated,
+The wrapper reads the size of a list once and never writes more elements than it allocated,
 so a list changed by another thread cannot cause a write beyond the native memory.
 
 ### Names

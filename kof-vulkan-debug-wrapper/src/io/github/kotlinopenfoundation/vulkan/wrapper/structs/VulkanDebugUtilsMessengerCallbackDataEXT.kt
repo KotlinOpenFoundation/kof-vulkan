@@ -45,21 +45,26 @@ fun VulkanDebugUtilsMessengerCallbackDataEXT.writeTo(
   native: VkDebugUtilsMessengerCallbackDataEXT,
   scratch: ScratchBuffer,
 ) {
+  // read once, as another thread could change the lists
+  val queueLabelCount = queueLabels.size
+  val cmdBufLabelCount = cmdBufLabels.size
+  val objectCount = objects.size
+
   native.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT
   native.flags = flags.vulkanValue
   native.pMessageIdName = messageIdName?.let(scratch::writeString)
   native.messageIdNumber = messageIdNumber
   native.pMessage = message?.let(scratch::writeString)
-  native.queueLabelCount = queueLabels.size.toUInt()
-  native.pQueueLabels = scratch.writeList(queueLabels, queueLabels.size) { value, label: VkDebugUtilsLabelEXT ->
+  native.queueLabelCount = queueLabelCount.toUInt()
+  native.pQueueLabels = scratch.writeList(queueLabels, queueLabelCount) { value, label: VkDebugUtilsLabelEXT ->
     value.writeTo(label, scratch)
   }
-  native.cmdBufLabelCount = cmdBufLabels.size.toUInt()
-  native.pCmdBufLabels = scratch.writeList(cmdBufLabels, cmdBufLabels.size) { value, label: VkDebugUtilsLabelEXT ->
+  native.cmdBufLabelCount = cmdBufLabelCount.toUInt()
+  native.pCmdBufLabels = scratch.writeList(cmdBufLabels, cmdBufLabelCount) { value, label: VkDebugUtilsLabelEXT ->
     value.writeTo(label, scratch)
   }
-  native.objectCount = objects.size.toUInt()
-  native.pObjects = scratch.writeList(objects, objects.size) { value, info: VkDebugUtilsObjectNameInfoEXT ->
+  native.objectCount = objectCount.toUInt()
+  native.pObjects = scratch.writeList(objects, objectCount) { value, info: VkDebugUtilsObjectNameInfoEXT ->
     value.writeTo(info, scratch)
   }
 }

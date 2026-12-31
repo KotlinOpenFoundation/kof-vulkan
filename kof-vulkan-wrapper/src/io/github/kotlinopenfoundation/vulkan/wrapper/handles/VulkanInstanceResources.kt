@@ -20,7 +20,10 @@ object VulkanInstanceResources {
   // changes are rare, so each one replaces the map
   private val resourcesByOwner = AtomicReference(emptyMap<Owner, List<AutoCloseable>>())
 
-  /** Keeps the [resources] until the [owner] is removed: the [instance] itself, or an object that belongs to it. */
+  /**
+   * Keeps the [resources] until the [owner] is removed: the [instance] itself, or an object that belongs to it.
+   * They must not throw when they are closed, as others would stay open.
+   */
   fun add(instance: VulkanInstanceHandle, owner: VulkanObject, resources: List<AutoCloseable>) {
     if (resources.isEmpty()) return
 
