@@ -9,7 +9,7 @@ Part of the Kotlin Open Foundation; the sibling project `kof-glfw` has the same 
 
 Three-tier API design:
 1. **C interop** — 1:1 bindings to the Vulkan C API
-2. **Wrapper** — Thin type-safe wrapper around the C bindings (in progress)
+2. **Wrapper** — Thin type-safe wrapper around the C bindings
 3. **Kotlin API** — Kotlin-first idiomatic API (planned)
 
 ## Build Commands
@@ -34,7 +34,7 @@ On Windows use `kotlin.bat`.
   that downloads the Vulkan headers and generates the cinterop definition.
 - **`plugins/detekt`** — Kotlin Toolchain plugin that registers the `detekt` check,
   enabled for the library modules by the module template and for the other plugins by their `module.yaml`.
-- **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry; in progress.
+- **`kof-vulkan-wrapper`** — Type-safe wrapper, generated from the Vulkan registry.
   - Package: `io.github.kotlinopenfoundation.vulkan.wrapper`, design: `docs/wrapper-design.md`.
   - `api/` of each wrapper module contains its API for reviews:
     after changing it, run `sh .github/scripts/update-api-dump.sh`,
