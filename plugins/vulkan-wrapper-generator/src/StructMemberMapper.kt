@@ -305,7 +305,7 @@ internal class StructMemberMapper(
       "char" -> stringMapping
       in enumTypesByName -> enumMapping(enumTypesByName.getValue(typeName))
       in handlesByName -> handleMapping(member, key, handlesByName.getValue(typeName))
-      in handWrittenTypes -> ElementMapping("Vulkan${typeName.removePrefix("Vk")}", isStruct = true, fromNative = null)
+      in handWrittenTypes -> ElementMapping(wrapperNameOf(typeName), isStruct = true, fromNative = null)
       else -> structMapping(structsByName.getValue(typeName))
     }
   }

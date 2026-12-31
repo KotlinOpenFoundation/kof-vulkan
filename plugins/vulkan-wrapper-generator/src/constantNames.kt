@@ -17,21 +17,23 @@ internal fun constantNames(type: VulkanEnumType): Map<String, String> {
 }
 
 private fun kotlinNameOf(constantName: String, type: VulkanEnumType): String {
-  val typeWords = type.name.replace(flagsSuffix, "").split(wordStart)
+  val typeName = type.name.removeSuffix(extensionSuffixOf(type.name))
+  val typeWords = typeName.replace(flagsSuffix, "").split(wordStart)
   // the constants of VkAccessFlags2 start with VK_ACCESS_2
-  val typeNumber = flagsSuffix.find(type.name)?.groupValues?.get(1).orEmpty()
+  val typeNumber = flagsSuffix.find(typeName)?.groupValues?.get(1).orEmpty()
   val prefix = if (typeNumber.isEmpty()) typeWords else typeWords + typeNumber
 
-  val constantWords = constantName.split('_').withoutKhronosSuffix()
+  val suffix = extensionSuffixOf(constantName)
+  val constantWords = constantName.removeSuffix("_$suffix").split('_')
   val prefixLength = constantWords.zip(prefix).takeWhile { (word, prefixWord) -> word.equals(prefixWord, true) }.size
   val words = constantWords.drop(prefixLength).let { if (type is VulkanFlags) it.withoutBitSuffix() else it }
   check(words.isNotEmpty()) { "The constant $constantName consists only of the name of its type ${type.name}" }
 
-  val name = words.map(::capitalizeLetters).reduce(::joinWords)
+  // the type already says that its own constants belong to the extension
+  val keptSuffix = if (suffix == "KHR" || type.name.endsWith(suffix)) "" else suffix
+  val name = words.map(::capitalizeLetters).reduce(::joinWords) + keptSuffix
   return if (name.first().isDigit()) typeWords.last() + name else name
 }
-
-private fun List<String>.withoutKhronosSuffix(): List<String> = if (last() == "KHR") dropLast(1) else this
 
 private fun List<String>.withoutBitSuffix(): List<String> = if (last() == "BIT") dropLast(1) else this
 

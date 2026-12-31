@@ -8,7 +8,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionSource
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanGlobalFunctions
-import io.github.kotlinopenfoundation.vulkan.wrapper.functions.globalFunctionVariants
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.withScratchBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeString
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -30,8 +29,12 @@ class VulkanLoader @VulkanNativeInterop constructor(
   val functions: VulkanGlobalFunctions by lazy { VulkanGlobalFunctions(functionSource) }
 
   // there is no version to ask for yet, so only the address tells whether an old loader has a function
-  private val functionSource =
-    VulkanFunctionSource("VulkanLoader", globalFunctionVariants, isAvailable = { true }) { functionAddress(it.name) }
+  private val functionSource = VulkanFunctionSource(
+    "VulkanLoader",
+    VulkanGlobalFunctions.variantsByFunction,
+    isAvailable = { true },
+    addressOf = { functionAddress(it.name) },
+  )
 
   /**
    * Returns whether the loader has the function of the Vulkan core with this name.

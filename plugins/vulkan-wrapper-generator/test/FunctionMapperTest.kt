@@ -14,7 +14,7 @@ private val allocator = VulkanMember("pAllocator", "VkAllocationCallbacks", isPo
 class FunctionMapperTest {
 
   private val cullMode =
-    VulkanFlags("VkCullModeFlags", "1.0", emptyList(), is64Bit = false, bitsName = "VkCullModeFlagBits")
+    VulkanFlags("VkCullModeFlags", VERSION_1_0, emptyList(), is64Bit = false, bitsName = "VkCullModeFlagBits")
 
   private val handles =
     listOf("VkInstance", "VkPhysicalDevice", "VkDevice", "VkQueue", "VkCommandBuffer").map { handle(it, true) } +
@@ -32,7 +32,8 @@ class FunctionMapperTest {
     ),
   )
 
-  private val mapper = FunctionMapper(StructMemberMapper(listOf(cullMode), handles, structs), structs)
+  private val mapper =
+    FunctionMapper(VulkanFeature.Core, StructMemberMapper(listOf(cullMode), handles, structs), structs)
 
   @Test
   fun `a function without a result calls the pointer of the table`() {
@@ -339,7 +340,7 @@ class FunctionMapperTest {
     mapper.wrapperFunctionOf(function(name, "VkResult", *parameters).copy(successCodes = listOf("VK_SUCCESS")))
 
   private fun function(name: String, returnType: String, vararg parameters: VulkanMember) =
-    VulkanFunction(name, "1.0", returnType, parameters.toList(), variants = emptyList())
+    VulkanFunction(name, VERSION_1_0, returnType, parameters.toList(), variants = emptyList())
 
   private fun output(name: String, typeName: String) =
     VulkanMember(name, typeName, isPointer = true, isWrittenByVulkan = true)
@@ -347,8 +348,9 @@ class FunctionMapperTest {
   private fun list(name: String, typeName: String, length: String) =
     VulkanMember(name, typeName, isPointer = true, length = length)
 
-  private fun handle(name: String, isDispatchable: Boolean) = VulkanHandle(name, "1.0", "VK_OBJECT", isDispatchable)
+  private fun handle(name: String, isDispatchable: Boolean) =
+    VulkanHandle(name, VERSION_1_0, "VK_OBJECT", isDispatchable)
 
   private fun struct(name: String, vararg members: VulkanMember) =
-    VulkanStruct(name, "1.0", isReturnedOnly = false, members.toList())
+    VulkanStruct(name, VERSION_1_0, isReturnedOnly = false, members.toList())
 }

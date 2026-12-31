@@ -14,7 +14,7 @@ internal fun handleSource(handle: VulkanHandle, objectTypeName: String): String 
     imports = listOf(
       "$WRAPPER_PACKAGE.VulkanModuleApi",
       "$WRAPPER_PACKAGE.VulkanNativeInterop",
-      "$WRAPPER_PACKAGE.enums.VulkanObjectType",
+      "$WRAPPER_PACKAGE.enums.*",
       "kotlinx.cinterop.toLong",
     ),
     optIns = listOf("VulkanModuleApi", "VulkanNativeInterop"),
@@ -25,7 +25,7 @@ internal fun handleSource(handle: VulkanHandle, objectTypeName: String): String 
       | * It must not be used after its object was destroyed.
       | *
       | * @param nativePointer The Vulkan handle, for use with the C bindings and other libraries.
-      | * @since Vulkan ${handle.sinceVersion}
+      | * ${handle.origin.sinceTag}
       | */
       |inline value class $className @VulkanNativeInterop constructor(
       |  @property:VulkanNativeInterop val nativePointer: ${handle.name},

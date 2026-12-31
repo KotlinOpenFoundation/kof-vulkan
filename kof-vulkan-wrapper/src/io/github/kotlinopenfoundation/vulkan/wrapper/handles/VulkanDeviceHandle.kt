@@ -14,7 +14,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionSou
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTable
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
-import io.github.kotlinopenfoundation.vulkan.wrapper.functions.deviceFunctionVariants
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.withScratchBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeString
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -44,9 +43,9 @@ class VulkanDeviceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanDeviceFunctions by lazy { VulkanDeviceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(deviceFunctionVariants) }
+  private val functionSource: VulkanFunctionSource by lazy { sourceOf(VulkanDeviceFunctions.variantsByFunction) }
 
-  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+  private val moduleFunctions = LoadedFunctionTables(::sourceOf)
 
   private val vkGetDeviceProcAddr: PFN_vkGetDeviceProcAddr by lazy {
     val instance = physicalDevice.instance
@@ -54,7 +53,7 @@ class VulkanDeviceHandle @VulkanNativeInterop constructor(
     checkNotNull(address) { "$instance has no function vkGetDeviceProcAddr" }.reinterpret()
   }
 
-  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
+  private fun sourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
     val available =
       coreVersionNames(physicalDevice.apiVersion) + physicalDevice.instance.enabledExtensions + enabledExtensions
     return VulkanFunctionSource("VkDevice", variantsByFunction, available::contains, ::functionAddress)

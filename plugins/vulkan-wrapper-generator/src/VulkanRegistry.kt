@@ -12,10 +12,13 @@ private val arraySize = Regex("\\[(\\w+)]")
 /** Types that have no class in the wrapper: C code, and other names for numbers. */
 private val ignoredCategories = setOf("include", "define", "basetype")
 
-/** The Vulkan registry (`vk.xml`), without the parts that only concern Vulkan SC. */
-internal class VulkanRegistry private constructor(root: Element) {
+/**
+ * The Vulkan registry (`vk.xml`), limited to the types, constants and functions of some [features] of the wrapper.
+ * It does not have the parts that only concern Vulkan SC.
+ */
+internal class VulkanRegistry private constructor(private val root: Element, private val features: Set<VulkanFeature>) {
 
-  private val features = root.children("feature")
+  private val versions = root.children("feature")
 
   private val typesByName = root.children("types").flatMap { it.children("type") }
     .mapNotNull { type -> type.typeName()?.let { it to type } }
@@ -39,50 +42,34 @@ internal class VulkanRegistry private constructor(root: Element) {
       checkNotNull(elements.singleOrNull()) { "The Vulkan registry has ${elements.size} lists of constants for $name" }
     }
 
-  private val addedConstantsByEnum: Map<String, List<VersionedElement>> =
-    requiredByFeatures("enum")
+  private val addedConstantsByEnum: Map<String, List<RequiredElement>> =
+    requiredElements("enum")
       .filter { it.element.attribute("extends") != null }
       .groupBy { it.element.requiredAttribute("extends") }
 
-  private val coreExtensionConstants: List<ExtensionConstant> =
-    extensions.filter { it.attribute("name") in coreExtensions }.flatMap(::constantsOf)
+  /** Returns the same registry for other [features]. */
+  fun limitedTo(features: Set<VulkanFeature>): VulkanRegistry = VulkanRegistry(root, features)
 
-  /** Fails if the [extension] has more than constants, which the core module would not contain. */
-  private fun constantsOf(extension: Element): List<ExtensionConstant> {
-    val name = identifier(extension.requiredAttribute("name"))
-    return extension.children("require").flatMap { require ->
-      val hasOnlyConstants = require.children("type").isEmpty() && require.children("command").isEmpty()
-      check(hasOnlyConstants && require.attribute("depends") == null) {
-        "The extension $name of the core module has types, functions or conditions"
-      }
-      require.children("enum").map { ExtensionConstant(it, name) }
-    }
-  }
+  /** Returns the enums and flags, with the constants of all [features]. */
+  fun enumTypes(): List<VulkanEnumType> =
+    requiredElements("type")
+      .distinctBy { it.element.requiredAttribute("name") }
+      .mapNotNull { (type, origin) -> enumTypeOf(identifier(type.requiredAttribute("name")), origin) }
 
   /** Returns the names of the constants that belong to no enum. */
-  fun coreConstantNames(): Set<String> =
-    (requiredByFeatures("enum").map { it.element } + coreExtensionConstants.map { it.element })
-      .filter { it.attribute("extends") == null }
-      .map { identifier(it.requiredAttribute("name")) }
+  fun constantNames(): Set<String> =
+    requiredElements("enum")
+      .filter { it.element.attribute("extends") == null }
+      .map { identifier(it.element.requiredAttribute("name")) }
       .toSet()
 
-  /**
-   * Returns the enums and flags of all versions of the Vulkan core, with the constants of the [coreExtensions].
-   * Constants of other extensions are not included, as they belong to the module of the extension.
-   */
-  fun coreEnumTypes(): List<VulkanEnumType> =
-    requiredByFeatures("type")
+  fun handles(): List<VulkanHandle> =
+    requiredElements("type")
       .distinctBy { it.element.requiredAttribute("name") }
-      .mapNotNull { (type, version) -> enumTypeOf(identifier(type.requiredAttribute("name")), version) }
-
-  /** Returns the handles of all versions of the Vulkan core. */
-  fun coreHandles(): List<VulkanHandle> =
-    requiredByFeatures("type")
-      .distinctBy { it.element.requiredAttribute("name") }
-      .mapNotNull { (type, version) -> handleOf(identifier(type.requiredAttribute("name")), version) }
+      .mapNotNull { (type, origin) -> handleOf(identifier(type.requiredAttribute("name")), origin) }
 
   /** Returns `null` for other kinds of types. */
-  private fun handleOf(name: String, version: String): VulkanHandle? {
+  private fun handleOf(name: String, origin: VulkanOrigin): VulkanHandle? {
     val type = typesByName[name]?.takeIf { it.attribute("category") == "handle" } ?: return null
 
     val isDispatchable = when (val macro = type.children("type").singleOrNull()?.textContent) {
@@ -90,52 +77,52 @@ internal class VulkanRegistry private constructor(root: Element) {
       "VK_DEFINE_NON_DISPATCHABLE_HANDLE" -> false
       else -> error("The handle $name is defined with the unknown macro $macro")
     }
-    return VulkanHandle(name, version, type.requiredAttribute("objtypeenum"), isDispatchable)
+    return VulkanHandle(name, origin, type.requiredAttribute("objtypeenum"), isDispatchable)
   }
 
-  /** Returns the names of all types of the Vulkan core, also of those without a definition. */
-  fun coreTypeNames(): Set<String> =
-    requiredByFeatures("type").map { identifier(it.element.requiredAttribute("name")) }.toSet()
+  /** Returns the names of all types, also of those without a definition. */
+  fun typeNames(): Set<String> =
+    requiredElements("type").map { identifier(it.element.requiredAttribute("name")) }.toSet()
 
   /**
-   * Returns the names of the types of the core that no other function returns, such as unions and function pointers.
+   * Returns the names of the types that no other function returns, such as unions and function pointers.
    * Aliases of structs, C code and other names for numbers are not included, as nothing has to be generated for them.
    */
-  fun otherCoreTypeNames(): Set<String> {
-    val enumTypes = coreEnumTypes()
-    val structNames = coreStructs().map { it.name }.toSet()
+  fun otherTypeNames(): Set<String> {
+    val enumTypes = enumTypes()
+    val structNames = structs().map { it.name }.toSet()
     val bitsNames = enumTypes.filterIsInstance<VulkanFlags>().mapNotNull { it.bitsName }
-    val returnedNames = structNames + enumTypes.map { it.name } + bitsNames + coreHandles().map { it.name }
+    val returnedNames = structNames + enumTypes.map { it.name } + bitsNames + handles().map { it.name }
 
-    return (coreTypeNames() - returnedNames).filterNot { name ->
+    return (typeNames() - returnedNames).filterNot { name ->
       val type = typesByName[name]
       type?.attribute("category") in ignoredCategories || type?.attribute("alias") in structNames
     }.toSet()
   }
 
   /**
-   * Returns the structs of all versions of the Vulkan core, without aliases.
+   * Returns the structs, without aliases.
    * Unions are not included.
    */
-  fun coreStructs(): List<VulkanStruct> =
-    requiredByFeatures("type")
+  fun structs(): List<VulkanStruct> =
+    requiredElements("type")
       .distinctBy { it.element.requiredAttribute("name") }
-      .mapNotNull { (type, version) -> structOf(identifier(type.requiredAttribute("name")), version) }
+      .mapNotNull { (type, origin) -> structOf(identifier(type.requiredAttribute("name")), origin) }
 
   /** Returns `null` for other kinds of types. */
-  private fun structOf(name: String, version: String): VulkanStruct? {
+  private fun structOf(name: String, origin: VulkanOrigin): VulkanStruct? {
     val type = typesByName[name]?.takeIf { it.attribute("category") == "struct" } ?: return null
     if (type.attribute("alias") != null) return null
 
     val isReturnedOnly = type.attribute("returnedonly") == "true"
     val members = type.children("member")
     val chain = chainOf(name, type, members)
-      ?: return VulkanStruct(name, version, isReturnedOnly, members.map(::memberOf))
+      ?: return VulkanStruct(name, origin, isReturnedOnly, members.map(::memberOf))
 
     val ownMembers = members.drop(2).map(::memberOf)
     // not marked as returned, as applications have to provide the memory for the lists
     val isFilledByVulkan = chain.isFilledByVulkan && ownMembers.any { it.isWrittenByVulkan }
-    return VulkanStruct(name, version, isReturnedOnly || isFilledByVulkan, ownMembers, chain)
+    return VulkanStruct(name, origin, isReturnedOnly || isFilledByVulkan, ownMembers, chain)
   }
 
   /** Returns `null` if the struct has no chain, or no own `sType` like `VkBaseInStructure`. */
@@ -153,25 +140,27 @@ internal class VulkanRegistry private constructor(root: Element) {
     )
   }
 
-  /** Returns the functions of all versions of the Vulkan core. */
-  fun coreFunctions(): List<VulkanFunction> =
-    requiredByFeatures("command")
+  fun functions(): List<VulkanFunction> =
+    requiredElements("command")
       .distinctBy { it.element.requiredAttribute("name") }
-      .map { (command, version) -> functionOf(identifier(command.requiredAttribute("name")), version) }
+      .map { (command, origin) -> functionOf(identifier(command.requiredAttribute("name")), origin) }
 
-  private fun functionOf(name: String, version: String): VulkanFunction {
+  private fun functionOf(name: String, origin: VulkanOrigin): VulkanFunction {
     val command = checkNotNull(commandsByName[name]) { "The Vulkan registry does not define the function $name" }
     val parameters = command.children("param")
     check(parameters.isNotEmpty()) { "The function $name has no parameters" }
 
-    val coreVariant = VulkanFunctionVariant(name, setOf("VK_VERSION_${version.replace('.', '_')}"))
+    val ownVariants = when (origin) {
+      is CoreVersion -> listOf(VulkanFunctionVariant(name, setOf("VK_VERSION_${origin.version.replace('.', '_')}")))
+      is VulkanExtension -> extensionVariants(name)
+    }
     val aliases = aliasNamesByCommand[name].orEmpty().map(::identifier)
     return VulkanFunction(
       name = name,
-      sinceVersion = version,
+      origin = origin,
       returnType = identifier(command.children("proto").single().children("type").single().textContent),
       parameters = parameters.map(::memberOf),
-      variants = listOf(coreVariant) + aliases.flatMap(::extensionVariants),
+      variants = ownVariants + aliases.flatMap(::extensionVariants),
       successCodes = command.resultCodes("successcodes"),
       errorCodes = command.resultCodes("errorcodes"),
       synchronizedObjects = parameters.mapNotNull(::synchronizedObject) +
@@ -188,81 +177,88 @@ internal class VulkanRegistry private constructor(root: Element) {
         .map { VulkanFunctionVariant(name, setOf(identifier(extension.requiredAttribute("name"))) + it) }
     }.distinct()
 
-  private fun requiredByFeatures(tagName: String): List<VersionedElement> =
-    features.flatMap { feature ->
-      val version = feature.requiredAttribute("number")
+  /** Returns the elements of all [features]: those of the core by their versions, then those of extensions. */
+  private fun requiredElements(tagName: String): List<RequiredElement> {
+    val elementsOfCore = versions.filter { VulkanFeature.Core in features }.flatMap { version ->
+      val number = version.requiredAttribute("number")
       // it is copied into the generated code, like names
-      require(vulkanVersion.matches(version)) { "The Vulkan registry contains the version '$version'" }
-      feature.children("require").flatMap { it.children(tagName) }.map { VersionedElement(it, version) }
+      require(vulkanVersion.matches(number)) { "The Vulkan registry contains the version '$number'" }
+      version.children("require").flatMap { it.children(tagName) }.map { RequiredElement(it, CoreVersion(number)) }
     }
+    val extensionNames = features.flatMap { it.extensions }
+    val elementsOfExtensions = extensions.filter { it.attribute("name") in extensionNames }.flatMap { extension ->
+      val origin = VulkanExtension(identifier(extension.requiredAttribute("name")))
+      extension.children("require").filter(::isInWrapper).flatMap { it.children(tagName) }
+        .map { RequiredElement(it, origin) }
+    }
+    return elementsOfCore + elementsOfExtensions
+  }
+
+  /** Whether the condition of a part of an extension needs nothing that the wrapper does not have. */
+  private fun isInWrapper(require: Element): Boolean {
+    val extensionNames = (features + VulkanFeature.Core).flatMap { it.extensions }
+    return alternativesOf(require.attribute("depends")).any { requirements ->
+      requirements.all { it.startsWith("VK_VERSION_") || it in extensionNames }
+    }
+  }
 
   /** Returns `null` for other kinds of types, and for `FlagBits` types, which are part of their flags. */
-  private fun enumTypeOf(name: String, version: String): VulkanEnumType? {
+  private fun enumTypeOf(name: String, origin: VulkanOrigin): VulkanEnumType? {
     val type = typesByName[name] ?: return null
 
     return when (type.attribute("category")) {
-      "enum" -> if (enumNamed(name).attribute("type") == "bitmask") null else enumOf(name, version)
-      "bitmask" -> flagsOf(name, type, version)
+      "enum" -> if (enumNamed(name).attribute("type") == "bitmask") null else enumOf(name, origin)
+      "bitmask" -> flagsOf(name, type, origin)
       else -> null
     }
   }
 
-  private fun enumOf(name: String, version: String): VulkanEnum {
-    val elements = constantElements(name, version)
-    check(elements.isNotEmpty()) { "The enum $name has no constants in the Vulkan core" }
-    val constants = elements.map(::constantOf) + extensionConstantsOf(name, version)
-    return VulkanEnum(name, version, constants, isSigned = elements.any { it.element.isNegative() })
+  private fun enumOf(name: String, origin: VulkanOrigin): VulkanEnum {
+    val elements = constantElements(name, origin)
+    check(elements.isNotEmpty()) { "The enum $name has no constants in $features" }
+    return VulkanEnum(name, origin, elements.map(::constantOf), isSigned = elements.any { it.element.isNegative() })
   }
 
-  private fun flagsOf(name: String, type: Element, version: String): VulkanFlags {
+  private fun flagsOf(name: String, type: Element, origin: VulkanOrigin): VulkanFlags {
     val bitsName = type.attribute("requires") ?: type.attribute("bitvalues")
-    val constants = bitsName?.let {
-      constantElements(it, version).map(::constantOf) + extensionConstantsOf(it, version)
-    }.orEmpty()
+    val constants = bitsName?.let { constantElements(it, origin).map(::constantOf) }.orEmpty()
 
     val is64Bit = when (val valueType = type.children("type").singleOrNull()?.textContent) {
       "VkFlags" -> false
       "VkFlags64" -> true
       else -> error("The flags $name have the unknown value type $valueType")
     }
-    return VulkanFlags(name, version, constants, is64Bit, bitsName)
+    return VulkanFlags(name, origin, constants, is64Bit, bitsName)
   }
 
-  private fun constantElements(enumName: String, enumVersion: String): List<VersionedElement> {
-    val initialConstants = enumNamed(enumName).children("enum").map { VersionedElement(it, enumVersion) }
+  private fun constantElements(enumName: String, enumOrigin: VulkanOrigin): List<RequiredElement> {
+    val initialConstants = enumNamed(enumName).children("enum").map { RequiredElement(it, enumOrigin) }
     return (initialConstants + addedConstantsByEnum[enumName].orEmpty())
       .filter { it.element.attribute("alias") == null }
       .distinctBy { it.element.requiredAttribute("name") }
   }
-
-  private fun extensionConstantsOf(enumName: String, enumVersion: String): List<VulkanConstant> =
-    coreExtensionConstants.filter { it.element.attribute("extends") == enumName }
-      .map { constantOf(VersionedElement(it.element, enumVersion)).copy(extension = it.extension) }
 
   private fun enumNamed(name: String): Element =
     checkNotNull(enumsByName[name]) { "The Vulkan registry has no constants for the type $name" }
 
   companion object {
 
-    fun read(file: Path): VulkanRegistry {
+    fun read(file: Path, features: Set<VulkanFeature> = setOf(VulkanFeature.Core)): VulkanRegistry {
       val factory = DocumentBuilderFactory.newInstance().apply {
         // the registry is downloaded, so it must not be able to include other files
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
       }
-      return VulkanRegistry(file.inputStream().use(factory.newDocumentBuilder()::parse).documentElement)
+      return VulkanRegistry(file.inputStream().use(factory.newDocumentBuilder()::parse).documentElement, features)
     }
   }
 }
 
-/** An [element] of the registry with the Vulkan [version] that introduced it. */
-private data class VersionedElement(val element: Element, val version: String)
+/** An [element] of the registry with the version or extension that contains it. */
+private data class RequiredElement(val element: Element, val origin: VulkanOrigin)
 
-/** An [element] of the registry that defines a constant of the [extension]. */
-private data class ExtensionConstant(val element: Element, val extension: String)
-
-private fun constantOf(constant: VersionedElement) = VulkanConstant(
+private fun constantOf(constant: RequiredElement) = VulkanConstant(
   name = identifier(constant.element.requiredAttribute("name")),
-  sinceVersion = constant.version,
+  origin = constant.origin,
   comment = constant.element.attribute("comment"),
 )
 

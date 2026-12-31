@@ -63,6 +63,19 @@ class ConstantNamesTest {
   }
 
   @Test
+  fun `the suffix of another extension is kept for constants of the core`() {
+    assertEquals("DebugReportEXT", nameOf("VkObjectType", "VK_OBJECT_TYPE_DEBUG_REPORT_EXT"))
+  }
+
+  @Test
+  fun `the suffix is dropped if the type has it too`() {
+    val constant = "VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT"
+
+    assertEquals("Error", flagNameOf("VkDebugUtilsMessageSeverityFlagsEXT", constant))
+    assertEquals("Fifo", nameOf("VkPresentModeKHR", "VK_PRESENT_MODE_FIFO_KHR"))
+  }
+
+  @Test
   fun `the number of flags is part of the prefix`() {
     assertEquals("Copy", flagNameOf("VkPipelineStageFlags2", "VK_PIPELINE_STAGE_2_COPY_BIT"))
   }
@@ -76,11 +89,11 @@ class ConstantNamesTest {
     constantNames(vulkanEnum(enumName, constantName)).getValue(constantName)
 
   private fun flagNameOf(flagsName: String, constantName: String): String {
-    val constants = listOf(VulkanConstant(constantName, "1.0", null))
-    val flags = VulkanFlags(flagsName, "1.0", constants, is64Bit = false, bitsName = null)
+    val constants = listOf(VulkanConstant(constantName, VERSION_1_0, null))
+    val flags = VulkanFlags(flagsName, VERSION_1_0, constants, is64Bit = false, bitsName = null)
     return constantNames(flags).getValue(constantName)
   }
 
   private fun vulkanEnum(name: String, vararg constantNames: String) =
-    VulkanEnum(name, "1.0", constantNames.map { VulkanConstant(it, "1.0", null) }, isSigned = false)
+    VulkanEnum(name, VERSION_1_0, constantNames.map { VulkanConstant(it, VERSION_1_0, null) }, isSigned = false)
 }

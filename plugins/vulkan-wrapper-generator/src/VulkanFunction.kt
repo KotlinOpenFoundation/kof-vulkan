@@ -1,10 +1,9 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
 /**
- * A function of the Vulkan core.
+ * A function of Vulkan.
  *
- * @param name The name in the core, e.g. `vkCmdPipelineBarrier2`.
- * @param sinceVersion The first Vulkan version with this function, e.g. `1.3`.
+ * @param name The name, without that of an alias, e.g. `vkCmdPipelineBarrier2`.
  * @param returnType The C type of the result, e.g. `VkResult` or `void`.
  * @param variants The ways to get the function, in the order in which they are tried.
  * @param successCodes The constants of `VkResult` that are not errors, if it returns one.
@@ -14,7 +13,7 @@ package io.github.kotlinopenfoundation.vulkan.generator
  */
 internal data class VulkanFunction(
   val name: String,
-  val sinceVersion: String,
+  val origin: VulkanOrigin,
   val returnType: String,
   val parameters: List<VulkanMember>,
   val variants: List<VulkanFunctionVariant>,
@@ -36,11 +35,15 @@ internal data class VulkanFunctionVariant(val name: String, val requirements: Se
  *
  * @param cType The C type of the handle, or `null` for functions that are called before there is an instance.
  */
-internal enum class VulkanFunctionOwner(val tableName: String, val cType: String?) {
-  Loader("VulkanGlobalFunctions", null),
-  Instance("VulkanInstanceFunctions", "VkInstance"),
-  PhysicalDevice("VulkanPhysicalDeviceFunctions", "VkPhysicalDevice"),
-  Device("VulkanDeviceFunctions", "VkDevice"),
+internal enum class VulkanFunctionOwner(private val tableKind: String, val cType: String?) {
+  Loader("Global", null),
+  Instance("Instance", "VkInstance"),
+  PhysicalDevice("PhysicalDevice", "VkPhysicalDevice"),
+  Device("Device", "VkDevice"),
+  ;
+
+  /** Returns the name of the class with the functions of this owner in the module of the [feature]. */
+  fun tableName(feature: VulkanFeature): String = "Vulkan${feature.classPrefix}${tableKind}Functions"
 }
 
 internal val VulkanFunction.owner: VulkanFunctionOwner

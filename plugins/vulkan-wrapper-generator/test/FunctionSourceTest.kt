@@ -14,7 +14,7 @@ class FunctionSourceTest {
     "VK_ERROR_OUT_OF_HOST_MEMORY" to "ErrorOutOfHostMemory",
   )
 
-  private val function = VulkanFunction("vkUse", "1.2", "void", emptyList(), emptyList())
+  private val function = VulkanFunction("vkUse", CoreVersion("1.2"), "void", emptyList(), emptyList())
 
   @Test
   fun `a function has its parameters and its result`() {

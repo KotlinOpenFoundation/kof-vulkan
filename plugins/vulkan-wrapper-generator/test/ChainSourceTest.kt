@@ -6,8 +6,8 @@ import kotlin.test.assertFalse
 
 class ChainSourceTest {
 
-  private val input = VulkanStruct("VkInput", "1.0", isReturnedOnly = false, emptyList())
-  private val output = VulkanStruct("VkOutput", "1.0", isReturnedOnly = true, emptyList())
+  private val input = VulkanStruct("VkInput", VERSION_1_0, isReturnedOnly = false, emptyList())
+  private val output = VulkanStruct("VkOutput", VERSION_1_0, isReturnedOnly = true, emptyList())
 
   @Test
   fun `structs in the chain of a struct for Vulkan have to be written`() {

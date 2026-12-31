@@ -1,17 +1,16 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
 /**
- * A struct of the Vulkan core.
+ * A struct of Vulkan.
  *
  * @param name The name of the C type, e.g. `VkExtent2D`.
- * @param sinceVersion The first Vulkan version with this struct, e.g. `1.1`.
  * @param isReturnedOnly Whether only Vulkan fills this struct, so that applications never pass values in it.
  * @param members The members except those of the [chain].
  * @param chain The properties of a struct that starts with `sType` and `pNext`, or `null` for other structs.
  */
 internal data class VulkanStruct(
   val name: String,
-  val sinceVersion: String,
+  val origin: VulkanOrigin,
   val isReturnedOnly: Boolean,
   val members: List<VulkanMember>,
   val chain: VulkanChain? = null,
@@ -58,4 +57,4 @@ internal data class VulkanMember(
   val comment: String? = null,
 )
 
-internal val VulkanStruct.wrapperName: String get() = "Vulkan" + name.removePrefix("Vk")
+internal val VulkanStruct.wrapperName: String get() = wrapperNameOf(name)

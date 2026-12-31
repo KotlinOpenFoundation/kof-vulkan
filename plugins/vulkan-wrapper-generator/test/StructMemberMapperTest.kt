@@ -11,12 +11,15 @@ import kotlin.test.assertTrue
 class StructMemberMapperTest {
 
   private val layout = VulkanEnum(
-    "VkImageLayout", "1.0", listOf(VulkanConstant("VK_IMAGE_LAYOUT_UNDEFINED", "1.0", null)), isSigned = false,
+    "VkImageLayout",
+    VERSION_1_0,
+    listOf(VulkanConstant("VK_IMAGE_LAYOUT_UNDEFINED", VERSION_1_0, null)),
+    isSigned = false,
   )
   private val sampleCount =
-    VulkanFlags("VkSampleCountFlags", "1.0", emptyList(), is64Bit = false, bitsName = "VkSampleCountFlagBits")
-  private val buffer = VulkanHandle("VkBuffer", "1.0", "VK_OBJECT_TYPE_BUFFER", isDispatchable = false)
-  private val queue = VulkanHandle("VkQueue", "1.0", "VK_OBJECT_TYPE_QUEUE", isDispatchable = true)
+    VulkanFlags("VkSampleCountFlags", VERSION_1_0, emptyList(), is64Bit = false, bitsName = "VkSampleCountFlagBits")
+  private val buffer = VulkanHandle("VkBuffer", VERSION_1_0, "VK_OBJECT_TYPE_BUFFER", isDispatchable = false)
+  private val queue = VulkanHandle("VkQueue", VERSION_1_0, "VK_OBJECT_TYPE_QUEUE", isDispatchable = true)
   private val extent = struct("VkExtent2D", VulkanMember("width", "uint32_t"))
 
   private val mapper = mapperFor(extent)
@@ -272,7 +275,7 @@ class StructMemberMapperTest {
     val comment = "Load operation for stencil data"
     val member = VulkanMember("stencilLoadOp", "VkImageLayout", comment = comment)
     val attachment = struct("VkAttachmentDescription", member)
-    val loadOp = layout.copy(constants = listOf(VulkanConstant("VK_ATTACHMENT_LOAD_OP_LOAD", "1.0", null)))
+    val loadOp = layout.copy(constants = listOf(VulkanConstant("VK_ATTACHMENT_LOAD_OP_LOAD", VERSION_1_0, null)))
     val mapper = StructMemberMapper(listOf(loadOp), emptyList(), listOf(attachment))
 
     assertContains(mapper.propertiesOf(attachment).single().comment.orEmpty(), "$comment; The default `Load` is not")
@@ -550,7 +553,7 @@ class StructMemberMapperTest {
   @Test
   fun `an index as parameter needs a Kotlin type too`() {
     val index = VulkanMember("queueFamilyIndex", "uint32_t")
-    val function = VulkanFunction("vkGetDeviceQueue", "1.0", "void", listOf(index), emptyList())
+    val function = VulkanFunction("vkGetDeviceQueue", VERSION_1_0, "void", listOf(index), emptyList())
 
     checkIndexMembers(membersByKey(emptyList(), listOf(function)))
     val failure = assertFailsWith<IllegalStateException> {
@@ -568,5 +571,5 @@ class StructMemberMapperTest {
     StructMemberMapper(listOf(layout, sampleCount), listOf(buffer, queue), structs.toList())
 
   private fun struct(name: String, vararg members: VulkanMember) =
-    VulkanStruct(name, "1.0", isReturnedOnly = false, members.toList())
+    VulkanStruct(name, VERSION_1_0, isReturnedOnly = false, members.toList())
 }

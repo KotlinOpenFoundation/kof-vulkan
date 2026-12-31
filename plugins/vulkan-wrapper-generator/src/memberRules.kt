@@ -46,6 +46,7 @@ internal val numberClasses = mapOf(
 
 /** Data classes for arrays of fixed size, with a component for each element. */
 internal val arrayClasses = mapOf(
+  "VkDebugUtilsLabelEXT.color" to "VulkanDebugUtilsLabelColorEXT",
   "VkImageBlit.srcOffsets" to "VulkanBlitOffsets",
   "VkImageBlit.dstOffsets" to "VulkanBlitOffsets",
   "VkImageBlit2.srcOffsets" to "VulkanBlitOffsets",
@@ -132,6 +133,7 @@ internal val additionalDefaults = mapOf(
   "VkComponentMapping.b" to "VK_COMPONENT_SWIZZLE_IDENTITY",
   "VkComponentMapping.a" to "VK_COMPONENT_SWIZZLE_IDENTITY",
   "VkComputePipelineCreateInfo.basePipelineIndex" to "-1",
+  "VkDebugUtilsLabelEXT.color" to "VulkanDebugUtilsLabelColorEXT.Unspecified",
   "VkDescriptorImageInfo.imageLayout" to "VK_IMAGE_LAYOUT_UNDEFINED",
   "VkGraphicsPipelineCreateInfo.basePipelineIndex" to "-1",
   "VkImageCreateInfo.initialLayout" to "VK_IMAGE_LAYOUT_UNDEFINED",

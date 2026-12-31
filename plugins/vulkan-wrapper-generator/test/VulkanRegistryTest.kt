@@ -28,10 +28,10 @@ class VulkanRegistryTest {
     )
 
     val constants = listOf(
-      VulkanConstant("VK_LAYOUT_UNDEFINED", "1.0", "Undefined contents"),
-      VulkanConstant("VK_LAYOUT_READ_ONLY", "1.1", null),
+      VulkanConstant("VK_LAYOUT_UNDEFINED", VERSION_1_0, "Undefined contents"),
+      VulkanConstant("VK_LAYOUT_READ_ONLY", CoreVersion("1.1"), null),
     )
-    assertEquals(listOf(VulkanEnum("VkLayout", "1.0", constants, isSigned = false)), registry.coreEnumTypes())
+    assertEquals(listOf(VulkanEnum("VkLayout", VERSION_1_0, constants, isSigned = false)), registry.enumTypes())
   }
 
   @Test
@@ -58,7 +58,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertEquals(listOf("VK_LAYOUT_UNDEFINED"), registry.coreEnumTypes().single().constants.map { it.name })
+    assertEquals(listOf("VK_LAYOUT_UNDEFINED"), registry.enumTypes().single().constants.map { it.name })
   }
 
   @Test
@@ -76,14 +76,14 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertEquals(emptyList(), registry.coreEnumTypes())
+    assertEquals(emptyList(), registry.enumTypes())
   }
 
   @Test
   fun `an enum is signed if one of its constants has a negative value`() {
     val registry = registryWithLayout("""<enum value="-1" name="VK_LAYOUT_ERROR"/>""")
 
-    assertEquals(listOf(true), registry.coreEnumTypes().map { (it as VulkanEnum).isSigned })
+    assertEquals(listOf(true), registry.enumTypes().map { (it as VulkanEnum).isSigned })
   }
 
   @Test
@@ -97,7 +97,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertEquals(listOf(true), registry.coreEnumTypes().map { (it as VulkanEnum).isSigned })
+    assertEquals(listOf(true), registry.enumTypes().map { (it as VulkanEnum).isSigned })
   }
 
   @Test
@@ -117,9 +117,10 @@ class VulkanRegistryTest {
       """,
     )
 
-    val constants = listOf(VulkanConstant("VK_USAGE_SRC_BIT", "1.1", null))
-    val flags = VulkanFlags("VkUsageFlags", "1.1", constants, is64Bit = false, bitsName = "VkUsageFlagBits")
-    assertEquals(listOf(flags), registry.coreEnumTypes())
+    val constants = listOf(VulkanConstant("VK_USAGE_SRC_BIT", CoreVersion("1.1"), null))
+    val flags =
+      VulkanFlags("VkUsageFlags", CoreVersion("1.1"), constants, is64Bit = false, bitsName = "VkUsageFlagBits")
+    assertEquals(listOf(flags), registry.enumTypes())
   }
 
   @Test
@@ -136,9 +137,10 @@ class VulkanRegistryTest {
       """,
     )
 
-    val constants = listOf(VulkanConstant("VK_USAGE_2_SRC_BIT", "1.3", null))
-    val flags = VulkanFlags("VkUsageFlags2", "1.3", constants, is64Bit = true, bitsName = "VkUsageFlagBits2")
-    assertEquals(listOf(flags), registry.coreEnumTypes())
+    val constants = listOf(VulkanConstant("VK_USAGE_2_SRC_BIT", CoreVersion("1.3"), null))
+    val flags =
+      VulkanFlags("VkUsageFlags2", CoreVersion("1.3"), constants, is64Bit = true, bitsName = "VkUsageFlagBits2")
+    assertEquals(listOf(flags), registry.enumTypes())
   }
 
   @Test
@@ -153,8 +155,8 @@ class VulkanRegistryTest {
     )
 
     assertEquals(
-      listOf(VulkanFlags("VkDeviceCreateFlags", "1.0", emptyList(), is64Bit = false, bitsName = null)),
-      registry.coreEnumTypes(),
+      listOf(VulkanFlags("VkDeviceCreateFlags", VERSION_1_0, emptyList(), is64Bit = false, bitsName = null)),
+      registry.enumTypes(),
     )
   }
 
@@ -167,18 +169,18 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertFailsWith<IllegalStateException> { registry.coreEnumTypes() }
+    assertFailsWith<IllegalStateException> { registry.enumTypes() }
   }
 
   @Test
   fun `an enum without core constants is rejected`() {
-    assertFailsWith<IllegalStateException> { registryWithLayout("").coreEnumTypes() }
+    assertFailsWith<IllegalStateException> { registryWithLayout("").enumTypes() }
   }
 
   @Test
   fun `an enum whose constants are missing is rejected`() {
     val failure = assertFailsWith<IllegalStateException> {
-      registry("<types>$LAYOUT_TYPE</types>$LAYOUT_REQUIRED").coreEnumTypes()
+      registry("<types>$LAYOUT_TYPE</types>$LAYOUT_REQUIRED").enumTypes()
     }
 
     assertEquals("The Vulkan registry has no constants for the type VkLayout", failure.message)
@@ -204,10 +206,10 @@ class VulkanRegistryTest {
     )
 
     val expected = listOf(
-      VulkanHandle("VkDevice", "1.0", "VK_OBJECT_TYPE_DEVICE", isDispatchable = true),
-      VulkanHandle("VkPrivateDataSlot", "1.3", "VK_OBJECT_TYPE_PRIVATE_DATA_SLOT", isDispatchable = false),
+      VulkanHandle("VkDevice", VERSION_1_0, "VK_OBJECT_TYPE_DEVICE", isDispatchable = true),
+      VulkanHandle("VkPrivateDataSlot", CoreVersion("1.3"), "VK_OBJECT_TYPE_PRIVATE_DATA_SLOT", isDispatchable = false),
     )
-    assertEquals(expected, registry.coreHandles())
+    assertEquals(expected, registry.handles())
   }
 
   @Test
@@ -221,7 +223,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertFailsWith<IllegalStateException> { registry.coreHandles() }
+    assertFailsWith<IllegalStateException> { registry.handles() }
   }
 
   @Test
@@ -251,7 +253,8 @@ class VulkanRegistryTest {
       VulkanMember("uuid", "uint8_t", arraySize = "VK_UUID_SIZE"),
       VulkanMember("buffer", "VkBuffer", hasOwnRules = true),
     )
-    assertEquals(listOf(VulkanStruct("VkInfo", "1.1", isReturnedOnly = false, members)), registry.coreStructs())
+    val struct = VulkanStruct("VkInfo", CoreVersion("1.1"), isReturnedOnly = false, members)
+    assertEquals(listOf(struct), registry.structs())
   }
 
   @Test
@@ -275,7 +278,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    val (output, input) = registry.coreStructs()
+    val (output, input) = registry.structs()
 
     assertEquals(VulkanChain("VK_STRUCTURE_TYPE_OUTPUT", isFilledByVulkan = true, isExtensible = true), output.chain)
     assertEquals(
@@ -309,7 +312,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    val (output, input) = registry.coreStructs()
+    val (output, input) = registry.structs()
 
     assertEquals(true, output.isReturnedOnly)
     assertEquals(false, input.isReturnedOnly)
@@ -330,7 +333,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    assertEquals(true, registry.coreStructs().single().chain?.isExtensible)
+    assertEquals(true, registry.structs().single().chain?.isExtensible)
   }
 
   @Test
@@ -349,8 +352,8 @@ class VulkanRegistryTest {
     )
 
     assertEquals(
-      listOf(VulkanStruct("VkMemoryHeap", "1.0", isReturnedOnly = true, emptyList())),
-      registry.coreStructs(),
+      listOf(VulkanStruct("VkMemoryHeap", VERSION_1_0, isReturnedOnly = true, emptyList())),
+      registry.structs(),
     )
   }
 
@@ -358,7 +361,7 @@ class VulkanRegistryTest {
   fun `a name that is not an identifier is rejected`() {
     val registry = registryWithLayout("""<enum value="0" name="VK_A) + run("/>""")
 
-    assertFailsWith<IllegalArgumentException> { registry.coreEnumTypes() }
+    assertFailsWith<IllegalArgumentException> { registry.enumTypes() }
   }
 
   @Test
@@ -390,7 +393,7 @@ class VulkanRegistryTest {
       """,
     )
 
-    val (count, elements, list) = registry.coreStructs().single().members
+    val (count, elements, list) = registry.structs().single().members
 
     assertEquals(listOf(false, false, true), listOf(count, elements, list).map { it.isOptional })
     assertEquals(listOf(false, true, false), listOf(count, elements, list).map { it.areElementsOptional })

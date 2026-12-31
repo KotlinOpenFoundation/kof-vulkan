@@ -25,9 +25,12 @@ class EnumTypeSourceTest {
 
   @Test
   fun `the version of a constant is documented only if it is newer than its type`() {
-    val constants = listOf(VulkanConstant("VK_LAYOUT_OLD", "1.1", null), VulkanConstant("VK_LAYOUT_NEW", "1.2", null))
+    val constants = listOf(
+      VulkanConstant("VK_LAYOUT_OLD", CoreVersion("1.1"), null),
+      VulkanConstant("VK_LAYOUT_NEW", CoreVersion("1.2"), null),
+    )
 
-    val source = enumTypeSource(VulkanEnum("VkLayout", "1.1", constants, isSigned = false))
+    val source = enumTypeSource(VulkanEnum("VkLayout", CoreVersion("1.1"), constants, isSigned = false))
 
     val versions = Regex("@since Vulkan (.*)").findAll(source).map { it.groupValues[1] }.toList()
     assertEquals(listOf("1.1", "1.2"), versions)
@@ -35,11 +38,38 @@ class EnumTypeSourceTest {
 
   @Test
   fun `the extension of a constant is documented`() {
-    val constant = VulkanConstant("VK_LAYOUT_PRESENT_KHR", "1.0", null, extension = "VK_KHR_swapchain")
+    val constant = VulkanConstant("VK_LAYOUT_PRESENT_KHR", VulkanExtension("VK_KHR_swapchain"), null)
 
-    val source = enumTypeSource(VulkanEnum("VkLayout", "1.0", listOf(constant), isSigned = false))
+    val source = enumTypeSource(VulkanEnum("VkLayout", VERSION_1_0, listOf(constant), isSigned = false))
 
-    assertContains(source, "`VK_LAYOUT_PRESENT_KHR`\n     *\n     * Requires the extension `VK_KHR_swapchain`.\n")
+    assertContains(source, "`VK_LAYOUT_PRESENT_KHR`\n     *\n     * @since `VK_KHR_swapchain`\n")
+  }
+
+  @Test
+  fun `constants of an extension are added to a type of the core`() {
+    val constants = listOf(
+      VulkanConstant("VK_OBJECT_TYPE_BUFFER", VERSION_1_0, null),
+      VulkanConstant("VK_OBJECT_TYPE_DEBUG_UTILS_MESSENGER_EXT", VulkanExtension("VK_EXT_debug_utils"), null),
+      VulkanConstant("VK_OBJECT_TYPE_SWAPCHAIN_KHR", VulkanExtension("VK_KHR_swapchain"), null),
+    )
+    val objectType = VulkanEnum("VkObjectType", VERSION_1_0, constants, isSigned = false)
+
+    val source = addedConstantsSource(listOf(objectType), VulkanFeature.Debug)
+
+    assertContains(
+      source,
+      """
+      /**
+       * `VK_OBJECT_TYPE_DEBUG_UTILS_MESSENGER_EXT`
+       *
+       * @since `VK_EXT_debug_utils`
+       */
+      val VulkanObjectType.Companion.DebugUtilsMessengerEXT: VulkanObjectType
+        get() = VulkanObjectType(VK_OBJECT_TYPE_DEBUG_UTILS_MESSENGER_EXT)
+      """.trimIndent(),
+    )
+    assertFalse("VK_OBJECT_TYPE_BUFFER" in source)
+    assertFalse("VK_OBJECT_TYPE_SWAPCHAIN_KHR" in source)
   }
 
   @Test
@@ -72,10 +102,15 @@ class EnumTypeSourceTest {
   }
 
   private fun layoutWith(comment: String?) =
-    VulkanEnum("VkLayout", "1.0", listOf(VulkanConstant("VK_LAYOUT_GENERAL", "1.0", comment)), isSigned = false)
+    VulkanEnum(
+      "VkLayout",
+      VERSION_1_0,
+      listOf(VulkanConstant("VK_LAYOUT_GENERAL", VERSION_1_0, comment)),
+      isSigned = false,
+    )
 
   private fun flagsWith(vararg constantNames: String): VulkanFlags {
-    val constants = constantNames.map { VulkanConstant(it, "1.0", null) }
-    return VulkanFlags("VkUsageFlags", "1.0", constants, is64Bit = false, bitsName = null)
+    val constants = constantNames.map { VulkanConstant(it, VERSION_1_0, null) }
+    return VulkanFlags("VkUsageFlags", VERSION_1_0, constants, is64Bit = false, bitsName = null)
   }
 }
