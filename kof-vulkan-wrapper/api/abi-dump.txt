@@ -4636,7 +4636,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.memory/ScratchBuffer :
     final fun closeAfterCall(kotlin/AutoCloseable)
     final fun releaseTo(kotlin/Long, kotlin/Int, kotlin/Int, kotlin/Int)
     final fun takeResources(kotlin/Int): kotlin.collections/List<kotlin/AutoCloseable>
-    final fun useOnce(kotlinx.cinterop/CPointer<out kotlinx.cinterop/CPointed>)
+    final fun useOnce(kotlinx.cinterop/CPointer<io.github.kotlinopenfoundation.vulkan.cinterop/VkBaseOutStructure>)
 }
 final class io.github.kotlinopenfoundation.vulkan.wrapper.memory/VulkanMappedMemory {
     final val nativePointer
@@ -5174,7 +5174,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBufferMe
         final fun <get-srcQueueFamilyIndex>(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex
     final val srcStageMask
         final fun <get-srcStageMask>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
-    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanBufferHandle, kotlin/ULong, kotlin/ULong, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBufferMemoryBarrier2Extension> = ...)
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanBufferHandle, kotlin/ULong, kotlin/ULong, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBufferMemoryBarrier2Extension> = ...)
     final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
     final fun component10(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanBufferMemoryBarrier2Extension>
     final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2
@@ -6949,7 +6949,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageMem
         final fun <get-srcStageMask>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
     final val subresourceRange
         final fun <get-subresourceRange>(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSubresourceRange
-    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanImageHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSubresourceRange, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageMemoryBarrier2Extension> = ...)
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanImageLayout, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanQueueFamilyIndex = ..., io.github.kotlinopenfoundation.vulkan.wrapper.handles/VulkanImageHandle, io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSubresourceRange, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageMemoryBarrier2Extension> = ...)
     final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
     final fun component10(): io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageSubresourceRange
     final fun component11(): kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanImageMemoryBarrier2Extension>
@@ -7312,7 +7312,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanMemoryBa
         final fun <get-srcAccessMask>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2
     final val srcStageMask
         final fun <get-srcStageMask>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
-    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2 = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanMemoryBarrier2Extension> = ...)
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2, kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanMemoryBarrier2Extension> = ...)
     final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
     final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags2
     final fun component3(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags2
@@ -12048,7 +12048,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSubpassD
         final fun <get-srcStageMask>(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags
     final val srcSubpass
         final fun <get-srcSubpass>(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
-    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDependencyFlags = ...)
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDependencyFlags = ...)
     final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     final fun component3(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags
@@ -12080,7 +12080,7 @@ final class io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSubpassD
         final fun <get-srcSubpass>(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     final val viewOffset
         final fun <get-viewOffset>(): kotlin/Int
-    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags = ..., io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDependencyFlags = ..., kotlin/Int = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSubpassDependency2Extension> = ...)
+    constructor <init>(io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanAccessFlags, io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanDependencyFlags = ..., kotlin/Int = ..., kotlin.collections/List<io.github.kotlinopenfoundation.vulkan.wrapper.structs/VulkanSubpassDependency2Extension> = ...)
     final fun component1(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     final fun component2(): io.github.kotlinopenfoundation.vulkan.wrapper.indices/VulkanSubpassIndex
     final fun component3(): io.github.kotlinopenfoundation.vulkan.wrapper.enums/VulkanPipelineStageFlags

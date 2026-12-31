@@ -7,6 +7,7 @@
 
 package io.github.kotlinopenfoundation.vulkan.wrapper.memory
 
+import io.github.kotlinopenfoundation.vulkan.cinterop.VkBaseOutStructure
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -34,6 +35,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ScratchBufferTest {
@@ -192,7 +194,7 @@ class ScratchBufferTest {
   @Test
   fun `a struct can only be used once in a call and the calls inside of it`() {
     withScratchBuffer { buffer ->
-      val struct = buffer.alloc<LongVar>().ptr
+      val struct = buffer.alloc<VkBaseOutStructure>().ptr
       buffer.useOnce(struct)
 
       assertFailsWith<IllegalArgumentException> { buffer.useOnce(struct) }
@@ -203,7 +205,7 @@ class ScratchBufferTest {
   @Test
   fun `a struct can be used again after a call returned or failed`() {
     withScratchBuffer { buffer ->
-      val struct = buffer.alloc<LongVar>().ptr
+      val struct = buffer.alloc<VkBaseOutStructure>().ptr
 
       withScratchBuffer { it.useOnce(struct) }
       assertFailsWith<IllegalStateException> {
@@ -213,6 +215,22 @@ class ScratchBufferTest {
         }
       }
       withScratchBuffer { it.useOnce(struct) }
+    }
+  }
+
+  @Test
+  fun `the link of a struct is removed before and after a call`() {
+    withScratchBuffer { buffer ->
+      val struct = buffer.alloc<VkBaseOutStructure>()
+      struct.pNext = struct.ptr
+
+      withScratchBuffer {
+        it.useOnce(struct.ptr)
+        assertNull(struct.pNext)
+        struct.pNext = it.alloc<VkBaseOutStructure>().ptr
+      }
+
+      assertNull(struct.pNext)
     }
   }
 

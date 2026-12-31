@@ -42,8 +42,14 @@ internal class LoadedFunctionTables(
 
   // each entry has the functions that its own table loaded
   @Suppress("UNCHECKED_CAST")
-  private fun <T : Any> find(table: VulkanFunctionTable<T>): T? =
-    loadedTables.load().firstOrNull { it.table === table }?.functions as T?
+  private fun <T : Any> find(table: VulkanFunctionTable<T>): T? {
+    val tables = loadedTables.load()
+    // without an iterator, as it is called while commands are recorded
+    for (index in tables.indices) {
+      if (tables[index].table === table) return tables[index].functions as T
+    }
+    return null
+  }
 
   private class LoadedTable(val table: VulkanFunctionTable<*>, val functions: Any)
 }

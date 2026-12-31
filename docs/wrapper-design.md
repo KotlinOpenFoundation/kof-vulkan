@@ -216,8 +216,10 @@ Default values have:
   e.g. blend factors, component mappings, `basePipelineIndex`, and `Ignored` for the queue families of barriers
 
 Another list removes defaults that are valid, but silently have no effect:
-without `colorWriteMask` nothing is drawn, and nothing is synchronized without the stage masks of barriers,
-the access masks of `VkMemoryBarrier`, or the stage mask and value of `VkSemaphoreSubmitInfo`.
+without `colorWriteMask` nothing is drawn,
+and nothing is synchronized without the stage masks of barriers and subpass dependencies,
+or the stage mask and value of `VkSemaphoreSubmitInfo`.
+Without access masks they only order the execution, so `None` has to be written for this.
 The default `Load` of `stencilLoadOp` is not valid for a stencil format with the initial layout `Undefined`,
 but the validation layers report it, while `DontCare` would silently lose the stencil values.
 

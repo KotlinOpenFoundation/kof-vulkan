@@ -18,6 +18,7 @@ import io.github.kotlinopenfoundation.vulkan.cinterop.VkSubmitInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanModuleApi
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanNativeInterop
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanAccessFlags2
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanFramebufferCreateFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPipelineStageFlags2
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanImageViewHandle
@@ -98,7 +99,9 @@ class InputStructsTest {
   fun `a barrier does not transfer the ownership by default`() {
     val barrier = VulkanBufferMemoryBarrier2(
       srcStageMask = VulkanPipelineStageFlags2.Copy,
+      srcAccessMask = VulkanAccessFlags2.None,
       dstStageMask = VulkanPipelineStageFlags2.VertexInput,
+      dstAccessMask = VulkanAccessFlags2.None,
       buffer = bufferHandle(16),
       offset = 0u,
       size = 64u,

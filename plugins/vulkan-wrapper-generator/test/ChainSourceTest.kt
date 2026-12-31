@@ -34,6 +34,6 @@ class ChainSourceTest {
 
   @Test
   fun `a raw struct can only be used once`() {
-    assertContains(rawStructSource(listOf(input)), "    scratch.useOnce(nativePointer)\n")
+    assertContains(rawStructSource(listOf(input)), "    scratch.useOnce(struct)\n")
   }
 }

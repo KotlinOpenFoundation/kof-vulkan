@@ -206,6 +206,22 @@ class CallWithDataTest {
   }
 
   @Test
+  fun `query results that do not fit are rejected`() {
+    val pool = queryPoolHandle(32)
+    val withAvailability = VulkanQueryResultFlags.Result64 + VulkanQueryResultFlags.WithAvailability
+
+    assertFailsWith<IllegalArgumentException> { vkGetQueryPoolResults(device, pool, 0u, 1u, 3u, 4u) }
+    assertFailsWith<IllegalArgumentException> { vkGetQueryPoolResults(device, pool, 0u, 3u, 11u, 4u) }
+    assertFailsWith<IllegalArgumentException> { vkGetQueryPoolResults(device, pool, 0u, 3u, 12u, ULong.MAX_VALUE) }
+    assertFailsWith<IllegalArgumentException> {
+      vkGetQueryPoolResults(device, pool, 0u, 2u, 31u, 16u, withAvailability)
+    }
+    assertFailsWith<IllegalArgumentException> { vkGetQueryPoolResults(device, pool, 0u, 1u, 0x8000_0000u, 4u) }
+    assertEquals(12, vkGetQueryPoolResults(device, pool, 0u, 3u, 12u, 4u).data.size)
+    assertEquals(32, vkGetQueryPoolResults(device, pool, 0u, 2u, 32u, 16u, withAvailability).data.size)
+  }
+
+  @Test
   fun `results that are not ready are returned with those that are`() {
     DataDriver.data = byteArrayOf(5, 0, 0, 0)
     DataDriver.results = listOf(VK_NOT_READY)
