@@ -313,6 +313,8 @@ Functions keep their C names including the suffix.
 
 `vkDestroyInstance` and `vkDestroyDevice` do not accept `null`, although Vulkan allows it,
 as the handle provides the function.
+The surface for querying its formats and present modes has no default value,
+as leaving it out needs the extension `VK_GOOGLE_surfaceless_query`.
 
 `void*` data of functions and structs is mapped by one rule.
 With a size, e.g. in `vkCmdPushConstants`, it is a `ByteArray`, or a pointer in an opt-in overload.
@@ -342,7 +344,7 @@ An out-of-date swapchain is an expected outcome, not an error.
 
 `vkQueuePresentKHR` returns a `VulkanResult` for each swapchain, also if it is out of date or its surface was lost,
 as the other swapchains were presented nevertheless.
-It throws only for errors of the whole call, such as a lost device.
+It throws only for errors of the whole call, such as a lost device, also if the driver stores them only for a swapchain.
 
 ### Pipelines
 

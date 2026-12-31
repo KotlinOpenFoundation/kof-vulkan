@@ -21,6 +21,9 @@ sealed interface VulkanAcquireNextImageResult {
   /** No image became available before the timeout; the semaphore and the fence are not signaled. */
   data object Timeout : VulkanAcquireNextImageResult
 
-  /** No image is available, and the timeout is zero; the semaphore and the fence are not signaled. */
+  /**
+   * No image is available, and the timeout is zero; some drivers also return it instead of [Timeout].
+   * The semaphore and the fence are not signaled.
+   */
   data object NotReady : VulkanAcquireNextImageResult
 }

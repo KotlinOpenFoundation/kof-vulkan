@@ -52,13 +52,16 @@ fun vkQueuePresentKHR(queue: VulkanQueueHandle, presentInfo: VulkanPresentInfo):
 
     val result = VulkanResult(function(queue.nativePointer, nativePresentInfo.ptr))
     val results = nativeResults.readList(swapchainCount) { array, index -> VulkanResult(array[index]) }
-    if (result.vulkanValue < 0 && (result in generalErrors || result !in results)) {
-      throw VulkanException("vkQueuePresentKHR", result)
-    }
+    val callError = (listOf(result) + results).firstOrNull { it in generalErrors }
+      ?: result.takeIf { it.vulkanValue < 0 && it !in results }
+    if (callError != null) throw VulkanException("vkQueuePresentKHR", callError)
     results
   }
 }
 
-/** Errors that make the results of the swapchains meaningless, although a driver can also store them there. */
+/**
+ * Errors that make the results of the swapchains meaningless.
+ * Some drivers only store them there, and return the first result of a swapchain that is not a success.
+ */
 private val generalErrors =
   setOf(VulkanResult.ErrorOutOfHostMemory, VulkanResult.ErrorOutOfDeviceMemory, VulkanResult.ErrorDeviceLost)

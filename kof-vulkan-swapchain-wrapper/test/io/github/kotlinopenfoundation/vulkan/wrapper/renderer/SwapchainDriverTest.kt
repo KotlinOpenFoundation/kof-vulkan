@@ -8,6 +8,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanFormat
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanImageAspectFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanImageLayout
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanMemoryPropertyFlags
+import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPhysicalDeviceType
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPipelineStageFlags2
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanPresentMode
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
@@ -30,6 +31,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceGroupP
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceGroupSurfacePresentModesKHR
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceMemoryProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDevicePresentRectanglesKHR
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetPhysicalDeviceSurfacePresentModesKHR
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkMapMemory
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkUnmapMemory
@@ -39,6 +41,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceMemoryHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanFenceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanImageHandle
+import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanPhysicalDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanAcquireNextImageInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanBufferCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanBufferImageCopy
@@ -51,6 +54,9 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanImageSubresou
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanMemoryAllocateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanMemoryBarrier2
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanOffset3D
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.OsFamily
+import kotlin.native.Platform
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -73,7 +79,7 @@ class SwapchainDriverTest {
     val isBlueFirst = renderer.surfaceFormat.format == VulkanFormat.B8G8R8A8Unorm
     val red = if (isBlueFirst) listOf(0, 0, 255, 255) else listOf(255, 0, 0, 255)
 
-    // more frames than images, so that all of them are used again
+    // more frames than images, so that images are used again
     repeat(renderer.swapchain.images.size * 2) { assertPresented(renderer.renderFrame()) }
     assertPresented(renderer.renderFrame(finish = pixels::copyFrom))
     vkDeviceWaitIdle(renderer.device)
@@ -95,15 +101,18 @@ class SwapchainDriverTest {
   @Test
   fun `an image is not available if the application has all of them`() = withRenderer { renderer ->
     val device = renderer.device
+    // it reads a null pointer instead of returning that there is no image
+    if (isMesaOnWindows(device.physicalDevice)) return@withRenderer println("Skipped the test, as Mesa would crash")
     val swapchain = renderer.swapchain
     val fences = List(swapchain.images.size + 1) { vkCreateFence(device, VulkanFenceCreateInfo()) }
 
     val results = fences.map { vkAcquireNextImageKHR(device, swapchain.handle, timeout = 0u, fence = it) }
 
     val acquired = results.filterIsInstance<VulkanAcquireNextImageResult.Acquired>()
+    val signaledFences = fences.zip(results).filter { (_, result) -> result in acquired }.map { (fence, _) -> fence }
     assertEquals(VulkanAcquireNextImageResult.NotReady, results.last())
     assertEquals(acquired.size, acquired.map { it.imageIndex }.toSet().size)
-    waitFor(device, fences.take(acquired.size))
+    waitFor(device, signaledFences)
     fences.forEach { vkDestroyFence(device, it) }
   }
 
@@ -140,6 +149,11 @@ class SwapchainDriverTest {
     vkGetPhysicalDevicePresentRectanglesKHR(physicalDevice, renderer.surface)
       .forEach { assertTrue(it.extent.width > 0u) }
   }
+
+  @OptIn(ExperimentalNativeApi::class)
+  private fun isMesaOnWindows(physicalDevice: VulkanPhysicalDeviceHandle): Boolean =
+    Platform.osFamily == OsFamily.WINDOWS &&
+      vkGetPhysicalDeviceProperties(physicalDevice).deviceType == VulkanPhysicalDeviceType.Cpu
 
   private fun waitFor(device: VulkanDeviceHandle, fences: List<VulkanFenceHandle>) =
     assertEquals(VulkanResult.Success, vkWaitForFences(device, fences, waitAll = true, timeout = ONE_SECOND))

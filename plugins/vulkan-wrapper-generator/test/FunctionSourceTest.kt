@@ -44,6 +44,20 @@ class FunctionSourceTest {
   }
 
   @Test
+  fun `the comment has all that a function of an extension needs`() {
+    val variants = listOf(
+      VulkanFunctionVariant("vkUse", setOf("VK_KHR_swapchain", "VK_VERSION_1_1")),
+      VulkanFunctionVariant("vkUse", setOf("VK_KHR_device_group", "VK_KHR_surface")),
+    )
+    val extensionFunction = function.copy(origin = VulkanExtension("VK_KHR_swapchain"), variants = variants)
+
+    assertContains(
+      sourceOf(wrapperFunction(extensionFunction)),
+      " * @since `VK_KHR_swapchain` with Vulkan 1.1, or `VK_KHR_device_group` with `VK_KHR_surface`\n */",
+    )
+  }
+
+  @Test
   fun `the comment has the errors of the core that are not general`() {
     val errors = listOf(
       "VK_ERROR_OUT_OF_HOST_MEMORY", "VK_ERROR_DEVICE_LOST", "VK_ERROR_UNKNOWN", "VK_ERROR_FRAGMENTATION_EXT",

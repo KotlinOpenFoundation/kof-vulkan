@@ -282,6 +282,15 @@ class StructMemberMapperTest {
   }
 
   @Test
+  fun `a comment of the registry that is wrong is replaced`() {
+    val member = VulkanMember("currentExtent", "VkExtent2D", comment = "Current size, (0, 0) if undefined")
+    val comment = mapper.propertiesOf(struct("VkSurfaceCapabilitiesKHR", member)).single().comment.orEmpty()
+
+    assertContains(comment, "no swapchain can be created while it is (0, 0)")
+    assertFalse("undefined" in comment)
+  }
+
+  @Test
   fun `an optional pointer to a struct is nullable`() {
     val property = propertyOf(VulkanMember("pExtent", "VkExtent2D", isPointer = true, isOptional = true))
 

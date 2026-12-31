@@ -30,7 +30,8 @@ import kotlinx.cinterop.value
 /**
  * The Vulkan function `vkAcquireNextImageKHR`.
  * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/vkAcquireNextImageKHR.html).
- * It blocks the thread until an image is available, and canceling a coroutine does not interrupt it.
+ * It blocks the thread until an image is available or the timeout is over,
+ * and canceling a coroutine does not interrupt it.
  *
  * Other threads must not use at the same time:
  * - `swapchain`
@@ -69,13 +70,14 @@ fun vkAcquireNextImageKHR(
 /**
  * The Vulkan function `vkAcquireNextImage2KHR`.
  * See its [reference](https://registry.khronos.org/vulkan/specs/latest/man/html/vkAcquireNextImage2KHR.html).
- * It blocks the thread until an image is available, and canceling a coroutine does not interrupt it.
+ * It blocks the thread until an image is available or the timeout is over,
+ * and canceling a coroutine does not interrupt it.
  *
  * Other threads must not use the swapchain, the semaphore and the fence at the same time.
  *
  * @throws VulkanException with [VulkanResult.ErrorOutOfHostMemory], [VulkanResult.ErrorOutOfDeviceMemory],
  * [VulkanResult.ErrorDeviceLost] or [VulkanResult.ErrorSurfaceLost]
- * @since `VK_KHR_swapchain`
+ * @since `VK_KHR_swapchain` with Vulkan 1.1 or `VK_KHR_device_group`
  */
 fun vkAcquireNextImage2KHR(
   device: VulkanDeviceHandle,

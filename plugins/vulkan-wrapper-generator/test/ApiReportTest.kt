@@ -63,6 +63,15 @@ class ApiReportTest {
   }
 
   @Test
+  fun `members that functions return are listed`() {
+    assertContains(
+      reportOf(structNamed("VkPresentInfoKHR")),
+      "members left out, as functions return them\n  VkPresentInfoKHR.pResults\n",
+    )
+    assertFalse("members left out" in reportOf(structNamed("VkExtent2D", width)))
+  }
+
+  @Test
   fun `chains with structs that the wrapper does not have are listed`() {
     val input = structNamed("VkInput")
     val chain = VulkanChain("VK_STRUCTURE_TYPE_LIST", extendedStructs = listOf("VkInput", "VkSwapchainCreateInfoKHR"))

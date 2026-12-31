@@ -39,6 +39,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceMemoryHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanPipelineLayoutHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.isSet
+import io.github.kotlinopenfoundation.vulkan.wrapper.loader.isValidated
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanBufferCreateInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanDescriptorBufferInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanDescriptorPoolCreateInfo
@@ -87,6 +88,9 @@ class FrameLoopBenchmark {
     if (!isSet(BENCHMARK)) return
 
     withRenderer { renderer ->
+      check(!isValidated(renderer.device.physicalDevice.instance)) {
+        "The validation layers would be measured too, disable them with VK_LOADER_LAYERS_DISABLE=*validation"
+      }
       val resources = DrawResources(renderer.device)
       val wrapperTimes = mutableListOf<Duration>()
       val reusedListsTimes = mutableListOf<Duration>()
