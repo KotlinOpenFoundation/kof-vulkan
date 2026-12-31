@@ -51,4 +51,4 @@ style:
     excludeGuardClauses: true
   StringShouldBeRawString:
     # the generator writes lines of code, whose ends are easier to see as escaped characters
-    excludes: [ '**/plugins/**' ]
+    excludes: [ '**/plugins/vulkan-wrapper-generator/**' ]
