@@ -4,20 +4,24 @@ package io.github.kotlinopenfoundation.vulkan.wrapper.loader
 
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanApiVersion
 import io.github.kotlinopenfoundation.vulkan.wrapper.VulkanException
+import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_EXT_DEBUG_UTILS_EXTENSION_NAME
 import io.github.kotlinopenfoundation.vulkan.wrapper.constants.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanCommandBufferLevel
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanInstanceCreateFlags
 import io.github.kotlinopenfoundation.vulkan.wrapper.enums.VulkanResult
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkAllocateCommandBuffers
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkBeginCommandBuffer
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateDebugUtilsMessengerEXT
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateDevice
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateFence
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkCreateInstance
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyDebugUtilsMessengerEXT
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyDevice
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyFence
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkDestroyInstance
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEndCommandBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateInstanceExtensionProperties
+import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumerateInstanceLayerProperties
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkEnumeratePhysicalDevices
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetDeviceQueue
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.vkGetFenceStatus
@@ -27,6 +31,7 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanCommandBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanCommandPoolHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanInstanceHandle
+import io.github.kotlinopenfoundation.vulkan.wrapper.handles.VulkanPhysicalDeviceHandle
 import io.github.kotlinopenfoundation.vulkan.wrapper.indices.VulkanQueueFamilyIndex
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanApplicationInfo
 import io.github.kotlinopenfoundation.vulkan.wrapper.structs.VulkanCommandBufferAllocateInfo
@@ -45,6 +50,11 @@ import kotlin.test.assertEquals
 
 /** Set to fail instead of skipping the tests on a machine without a Vulkan driver. */
 private const val REQUIRE_VULKAN = "KOF_REQUIRE_VULKAN"
+
+/** Set to fail instead of running the tests without the validation layers. */
+private const val REQUIRE_VALIDATION = "KOF_REQUIRE_VALIDATION"
+
+private const val VALIDATION_LAYER = "VK_LAYER_KHRONOS_validation"
 
 private const val ONE_SECOND = 1_000_000_000uL
 
@@ -79,13 +89,11 @@ fun withDevice(
   apiVersion: VulkanApiVersion,
   vararg features: VulkanDeviceCreateInfoExtension,
   test: (VulkanDeviceHandle) -> Unit,
-) = withInstance(apiVersion) { instance ->
+) = withInstance(apiVersion) { instance, _ ->
   val physicalDevice = vkEnumeratePhysicalDevices(instance).firstOrNull { it.apiVersion >= apiVersion }
     ?: return@withInstance skip("no physical device for Vulkan $apiVersion")
 
-  val queue = VulkanDeviceQueueCreateInfo(queueFamilyIndex = queueFamily, queuePriorities = listOf(1f))
-  val createInfo = VulkanDeviceCreateInfo(queueCreateInfos = listOf(queue), next = features.asList())
-  val device = vkCreateDevice(physicalDevice, createInfo)
+  val device = createDevice(physicalDevice, *features)
   try {
     test(device)
   } finally {
@@ -93,39 +101,75 @@ fun withDevice(
   }
 }
 
-/** Runs the [test] with the driver of the machine, or skips it if there is none. */
-fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle) -> Unit) {
+fun createDevice(
+  physicalDevice: VulkanPhysicalDeviceHandle,
+  vararg features: VulkanDeviceCreateInfoExtension,
+): VulkanDeviceHandle {
+  val queue = VulkanDeviceQueueCreateInfo(queueFamilyIndex = queueFamily, queuePriorities = listOf(1f))
+  return vkCreateDevice(
+    physicalDevice,
+    VulkanDeviceCreateInfo(queueCreateInfos = listOf(queue), next = features.asList()),
+  )
+}
+
+/**
+ * Runs the [test] with the driver of the machine, or skips it if there is none.
+ *
+ * It fails if the validation layers have warnings or errors, unless the test takes them from the [ValidationMessages].
+ */
+fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle, ValidationMessages) -> Unit) {
   val loader = try {
     VulkanLoader.open()
   } catch (exception: VulkanLoaderNotFoundException) {
     return skip(exception.message)
   }
+  val messages = ValidationMessages()
   val instance = try {
-    vkCreateInstance(loader, instanceCreateInfo(loader, apiVersion))
+    vkCreateInstance(loader, instanceCreateInfo(loader, apiVersion, messages))
   } catch (exception: VulkanException) {
     if (exception.result != VulkanResult.ErrorIncompatibleDriver) throw exception
     return skip("no driver for Vulkan $apiVersion")
   }
   try {
-    test(instance)
+    val messenger = vkCreateDebugUtilsMessengerEXT(instance, messages.createInfo)
+    test(instance, messages)
+    vkDestroyDebugUtilsMessengerEXT(instance, messenger)
   } finally {
     vkDestroyInstance(instance)
   }
+  assertEquals(emptyList(), messages.take())
 }
 
-/** Also lists drivers such as MoltenVK, if the loader supports it. */
-private fun instanceCreateInfo(loader: VulkanLoader, apiVersion: VulkanApiVersion): VulkanInstanceCreateInfo {
-  val createInfo = VulkanInstanceCreateInfo(applicationInfo = VulkanApplicationInfo(apiVersion = apiVersion))
-  val extensionNames = vkEnumerateInstanceExtensionProperties(loader).map { it.extensionName }
-  if (VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME !in extensionNames) return createInfo
+private fun instanceCreateInfo(
+  loader: VulkanLoader,
+  apiVersion: VulkanApiVersion,
+  messages: ValidationMessages,
+): VulkanInstanceCreateInfo {
+  val layers = validationLayers(loader)
+  check(layers.isNotEmpty() || !isSet(REQUIRE_VALIDATION)) { "$REQUIRE_VALIDATION is set without $VALIDATION_LAYER" }
 
-  return createInfo.copy(
-    flags = VulkanInstanceCreateFlags.EnumeratePortability,
-    enabledExtensionNames = listOf(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME),
+  // also lists drivers such as MoltenVK, if the loader supports it
+  val portability = vkEnumerateInstanceExtensionProperties(loader).map { it.extensionName }
+    .filter { it == VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME }
+  return VulkanInstanceCreateInfo(
+    flags =
+      if (portability.isEmpty()) VulkanInstanceCreateFlags.None else VulkanInstanceCreateFlags.EnumeratePortability,
+    applicationInfo = VulkanApplicationInfo(apiVersion = apiVersion),
+    enabledLayerNames = layers,
+    enabledExtensionNames = portability + VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
+    next = listOf(messages.createInfo),
   )
 }
 
+/** Whether [withInstance] uses the validation layers. */
+fun isValidated(instance: VulkanInstanceHandle): Boolean = validationLayers(instance.loader).isNotEmpty()
+
+private fun validationLayers(loader: VulkanLoader): List<String> =
+  vkEnumerateInstanceLayerProperties(loader).map { it.layerName }.filter { it == VALIDATION_LAYER }
+
 private fun skip(reason: String?) {
-  check(getenv(REQUIRE_VULKAN)?.toKString().isNullOrEmpty()) { "$REQUIRE_VULKAN is set, but there is $reason" }
+  check(!isSet(REQUIRE_VULKAN)) { "$REQUIRE_VULKAN is set, but there is $reason" }
   println("Skipped the test with a Vulkan driver: $reason")
 }
+
+private fun isSet(variable: String): Boolean = !getenv(variable)?.toKString().isNullOrEmpty()
