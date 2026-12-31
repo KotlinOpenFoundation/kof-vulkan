@@ -7,19 +7,20 @@ import kotlin.test.assertFalse
 
 class StructSourceTest {
 
-  private val struct = VulkanStruct("VkExtent2D", "1.0", isReturnedOnly = false, emptyList())
+  private val struct = VulkanStruct("VkExtent2D", VERSION_1_0, isReturnedOnly = false, emptyList())
   private val property =
     StructProperty("width", "UInt", "0u", listOf("native.width = width"), "width", "Width */ in pixels")
 
   private val input = VulkanStruct(
-    "VkInput", "1.0", isReturnedOnly = false, emptyList(), VulkanChain("VK_STRUCTURE_TYPE_INPUT", isExtensible = true),
+    "VkInput", VERSION_1_0, isReturnedOnly = false, emptyList(),
+    VulkanChain("VK_STRUCTURE_TYPE_INPUT", isExtensible = true),
   )
   private val output = VulkanStruct(
-    "VkOutput", "1.0", isReturnedOnly = true, emptyList(),
+    "VkOutput", VERSION_1_0, isReturnedOnly = true, emptyList(),
     VulkanChain("VK_STRUCTURE_TYPE_OUTPUT", isFilledByVulkan = true, isExtensible = true),
   )
   private val extension = VulkanStruct(
-    "VkExtension", "1.0", isReturnedOnly = false, emptyList(), VulkanChain("VK_STRUCTURE_TYPE_EXTENSION"),
+    "VkExtension", VERSION_1_0, isReturnedOnly = false, emptyList(), VulkanChain("VK_STRUCTURE_TYPE_EXTENSION"),
   )
 
   @Test

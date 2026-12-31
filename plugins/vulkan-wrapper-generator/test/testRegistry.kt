@@ -4,6 +4,8 @@ import kotlin.io.path.createTempFile
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.writeText
 
+internal val VERSION_1_0 = CoreVersion("1.0")
+
 /** Returns the registry with the [content] of its root element. */
 internal fun registry(content: String): VulkanRegistry = readRegistry("<registry>$content</registry>")
 

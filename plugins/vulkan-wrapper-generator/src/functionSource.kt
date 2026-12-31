@@ -82,7 +82,7 @@ private fun functionComment(wrapperFunction: WrapperFunction, resultNames: Map<S
     },
     if (wrapperFunction.returnType == "VulkanResult") "@return ${links(results)}" else null,
     if (errors.isEmpty()) null else "@throws VulkanException with ${links(errors)}",
-    "@since Vulkan ${function.sinceVersion}",
+    function.origin.sinceTag,
   )
   val paragraphs = listOfNotNull(introduction + comment, synchronization, tags.joinToString("\n"))
   val lines = paragraphs.joinToString("\n\n").lines()

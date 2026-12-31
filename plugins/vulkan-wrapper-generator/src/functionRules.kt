@@ -21,7 +21,10 @@ internal val handWrittenFunctions = setOf(
   "vkCreateDevice",
   "vkCreateInstance",
   // what Vulkan uses until then is released afterwards
+  "vkDestroyDebugUtilsMessengerEXT",
   "vkDestroyInstance",
+  // Vulkan uses the callback until the messenger is destroyed
+  "vkCreateDebugUtilsMessengerEXT",
   // an old loader without this function has a known version
   "vkEnumerateInstanceVersion",
   // the handles in the structs need the instance
@@ -51,13 +54,13 @@ internal val functionComments = mapOf(
   "vkWaitSemaphores" to "$BLOCKS_THREAD\nThe timeout is in nanoseconds.",
 )
 
-/** Fails if a rule belongs to none of the [coreFunctions], or if one of them has an unknown kind of handle. */
-internal fun checkFunctionRules(coreFunctions: List<VulkanFunction>) {
+/** Fails if a rule belongs to none of the [functions] of all features, or if one of them has an unknown handle. */
+internal fun checkFunctionRules(functions: List<VulkanFunction>) {
   val rules = hiddenFunctions + globalFunctions + handWrittenFunctions + functionComments.keys
-  val unknown = rules - coreFunctions.map { it.name }.toSet()
-  check(unknown.isEmpty()) { "The Vulkan core has no functions $unknown, for which the generator has rules" }
+  val unknown = rules - functions.map { it.name }.toSet()
+  check(unknown.isEmpty()) { "Vulkan has no functions $unknown, for which the generator has rules" }
 
-  val withoutHandle = coreFunctions.filter { it.owner == VulkanFunctionOwner.Loader }.map { it.name }
+  val withoutHandle = functions.filter { it.owner == VulkanFunctionOwner.Loader }.map { it.name }
   val unexpected = withoutHandle - globalFunctions - hiddenFunctions
   check(unexpected.isEmpty()) { "The functions $unexpected do not start with a handle that the generator knows" }
 }

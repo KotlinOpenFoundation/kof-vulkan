@@ -88,7 +88,7 @@ private fun dataClass(
     |/**
     | * The Vulkan struct ${referenceLink(struct.name)}.$origin
     | *
-    |$comments * @since Vulkan ${struct.sinceVersion}
+    |$comments * ${struct.origin.sinceTag}
     | */
     |$classKeyword ${struct.wrapperName}$constructor
     |$parameters

@@ -49,15 +49,15 @@ class ApiReportTest {
 
   @Test
   fun `constants are listed with their C names`() {
-    val constants = listOf(VulkanConstant("VK_FILTER_NEAREST", "1.0", null))
-    val filter = VulkanEnum("VkFilter", "1.0", constants, isSigned = false)
+    val constants = listOf(VulkanConstant("VK_FILTER_NEAREST", VERSION_1_0, null))
+    val filter = VulkanEnum("VkFilter", VERSION_1_0, constants, isSigned = false)
 
     assertContains(reportOf(enumTypes = listOf(filter)), "enum VkFilter\n  Nearest = VK_FILTER_NEAREST\n")
   }
 
   @Test
   fun `handles are listed with their object type`() {
-    val buffer = VulkanHandle("VkBuffer", "1.0", "VK_OBJECT_TYPE_BUFFER", isDispatchable = false)
+    val buffer = VulkanHandle("VkBuffer", VERSION_1_0, "VK_OBJECT_TYPE_BUFFER", isDispatchable = false)
 
     assertContains(reportOf(handles = listOf(buffer)), "handle VkBuffer: VK_OBJECT_TYPE_BUFFER\n")
   }
@@ -87,13 +87,16 @@ class ApiReportTest {
 
   @Test
   fun `types that the wrapper does not have are listed`() {
-    assertContains(reportOf(), "types without a wrapper\n  PFN_vkAllocationFunction\n")
+    val report = reportOf()
+
+    assertContains(report, "types written by hand\n  VkClearValue\n\n")
+    assertContains(report, "types without a wrapper\n  VkStructureType\n\n")
   }
 
   @Test
   fun `functions are listed with their parameters and results`() {
     val function = WrapperFunction(
-      VulkanFunction("vkReset", "1.0", "VkResult", emptyList(), emptyList()),
+      VulkanFunction("vkReset", VERSION_1_0, "VkResult", emptyList(), emptyList()),
       listOf(FunctionParameter("device", "VulkanDeviceHandle"), FunctionParameter("count", "UInt", "0u")),
       returnType = "VulkanResult",
       body = emptyList(),
@@ -111,13 +114,18 @@ class ApiReportTest {
   fun `constants that belong to no enum are listed`() {
     val report = reportOf()
 
-    assertContains(report, "constants written by hand\n  VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME\n")
-    assertContains(report, "constants without a wrapper\n  VK_ATTACHMENT_UNUSED\n")
+    assertContains(report, "constants written by hand\n  VK_WHOLE_SIZE\n\n")
+    assertContains(report, "constants without a wrapper\n  VK_TRUE\n")
   }
 
   @Test
   fun `functions written by hand are listed`() {
-    assertContains(reportOf(), "functions written by hand\n  vkCmdPushConstants\n")
+    val parameters = listOf(VulkanMember("commandBuffer", "VkCommandBuffer"))
+    val functions = listOf("vkCmdPushConstants", "vkCmdDraw").map { name ->
+      VulkanFunction(name, VERSION_1_0, "void", parameters, variants = emptyList())
+    }
+
+    assertContains(reportOf(loadedFunctions = functions), "functions written by hand\n  vkCmdPushConstants\n\n")
   }
 
   @Test
@@ -127,7 +135,8 @@ class ApiReportTest {
       VulkanFunctionVariant("vkTrimKHR", setOf("VK_KHR_maintenance1", "VK_KHR_other")),
     )
 
-    val function = VulkanFunction("vkTrim", "1.1", "void", listOf(VulkanMember("device", "VkDevice")), variants)
+    val parameters = listOf(VulkanMember("device", "VkDevice"))
+    val function = VulkanFunction("vkTrim", CoreVersion("1.1"), "void", parameters, variants)
 
     val report = reportOf(loadedFunctions = listOf(function))
 
@@ -155,17 +164,23 @@ class ApiReportTest {
     functions: List<WrapperFunction> = emptyList(),
     source: String = "",
   ): String = apiReport(
-    enumTypes,
-    handles,
-    structs.toList(),
-    coreStructs = structs.map { it.struct } + handWrittenStructs,
-    loadedFunctions,
-    functions,
-    sourcesByClass = structs.associate { it.struct.wrapperName to source },
+    WrapperModule(
+      VulkanFeature.Core,
+      enumTypes,
+      handles = handles,
+      structs = structs.toList(),
+      handWrittenStructs = handWrittenStructs,
+      allStructs = structs.map { it.struct } + handWrittenStructs,
+      loadedFunctions = loadedFunctions,
+      functions = functions,
+      typeNames = setOf("VkClearValue", "VkStructureType"),
+      constantNames = setOf("VK_WHOLE_SIZE", "VK_TRUE"),
+    ),
+    sourcesByFile = structs.associate { it.struct.wrapperName to source },
   )
 
   private fun structNamed(name: String, vararg properties: StructProperty, chain: VulkanChain? = null) = WrapperStruct(
-    VulkanStruct(name, "1.0", isReturnedOnly = false, emptyList(), chain),
+    VulkanStruct(name, VERSION_1_0, isReturnedOnly = false, emptyList(), chain),
     properties.toList(),
     isReadable = false,
     extendedStructs = emptyList(),

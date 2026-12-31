@@ -18,9 +18,9 @@ class VulkanFunctionTest {
   fun `a function of the core has its version and the handle of its first parameter`() {
     val registry = registryWithBarrier()
 
-    val function = registry.coreFunctions().single()
+    val function = registry.functions().single()
     assertEquals("vkCmdBarrier2", function.name)
-    assertEquals("1.3", function.sinceVersion)
+    assertEquals(CoreVersion("1.3"), function.origin)
     assertEquals(VulkanFunctionOwner.Device, function.owner)
     assertEquals(listOf(VulkanFunctionVariant("vkCmdBarrier2", setOf("VK_VERSION_1_3"))), function.variants)
   }
@@ -131,7 +131,7 @@ class VulkanFunctionTest {
       """,
     )
 
-    assertFailsWith<IllegalStateException> { registry.coreFunctions() }
+    assertFailsWith<IllegalStateException> { registry.functions() }
   }
 
   @Test
@@ -155,17 +155,18 @@ class VulkanFunctionTest {
       VulkanFunctionVariant("vkCmdBarrier2KHR", setOf("VK_KHR_push", "VK_VERSION_1_1")),
     )
 
-    val source =
-      functionTableSource(VulkanFunctionOwner.Device, listOf(function("vkCmdBarrier2", "VkCommandBuffer", *variants)))
+    val functions = listOf(function("vkCmdBarrier2", "VkCommandBuffer", *variants))
+
+    val source = functionTableSource(VulkanFeature.Core, VulkanFunctionOwner.Device, functions)
 
     assertContains(source, "class VulkanDeviceFunctions(val source: VulkanFunctionSource) {\n")
     assertContains(source, "  val vkCmdBarrier2: PFN_vkCmdBarrier2? = source.find(\"vkCmdBarrier2\")?.reinterpret()\n")
-    assertContains(source, "internal val deviceFunctionVariants: Map<String, List<VulkanFunctionVariant>> = mapOf(\n")
+    assertContains(source, "  companion object : VulkanFunctionTable<VulkanDeviceFunctions> {\n")
     assertContains(
       source,
-      "  \"vkCmdBarrier2\" to listOf(\n" +
-        "    VulkanFunctionVariant(\"vkCmdBarrier2\", \"VK_VERSION_1_3\"),\n" +
-        "    VulkanFunctionVariant(\"vkCmdBarrier2KHR\", \"VK_KHR_push\", \"VK_VERSION_1_1\"),\n",
+      "      \"vkCmdBarrier2\" to listOf(\n" +
+        "        VulkanFunctionVariant(\"vkCmdBarrier2\", \"VK_VERSION_1_3\"),\n" +
+        "        VulkanFunctionVariant(\"vkCmdBarrier2KHR\", \"VK_KHR_push\", \"VK_VERSION_1_1\"),\n",
     )
   }
 
@@ -173,7 +174,9 @@ class VulkanFunctionTest {
   fun `a table with functions of another handle is rejected`() {
     val functions = listOf(function("vkCmdDraw", "VkCommandBuffer"))
 
-    assertFailsWith<IllegalArgumentException> { functionTableSource(VulkanFunctionOwner.Instance, functions) }
+    assertFailsWith<IllegalArgumentException> {
+      functionTableSource(VulkanFeature.Core, VulkanFunctionOwner.Instance, functions)
+    }
   }
 
   @Test
@@ -205,7 +208,13 @@ class VulkanFunctionTest {
   }
 
   private fun function(name: String, firstParameterType: String, vararg variants: VulkanFunctionVariant) =
-    VulkanFunction(name, "1.0", "void", listOf(VulkanMember("first", firstParameterType)), variants.toList())
+    VulkanFunction(
+      name,
+      VERSION_1_0,
+      "void",
+      listOf(VulkanMember("first", firstParameterType)),
+      variants.toList(),
+    )
 
   /** Returns the function `vkWait` with this definition. */
   private fun coreFunction(definition: String): VulkanFunction = registry(
@@ -213,11 +222,11 @@ class VulkanFunctionTest {
     <commands>$definition</commands>
     <feature api="vulkan" name="VK_VERSION_1_0" number="1.0"><require><command name="vkWait"/></require></feature>
     """,
-  ).coreFunctions().single()
+  ).functions().single()
 
   /** Returns the requirements of the alias `vkCmdBarrier2KHR` with these [extensions]. */
   private fun aliasVariants(vararg extensions: String): List<Set<String>> {
-    val variants = registryWithBarrier(*extensions).coreFunctions().single().variants
+    val variants = registryWithBarrier(*extensions).functions().single().variants
     return variants.filter { it.name == "vkCmdBarrier2KHR" }.map { it.requirements }
   }
 

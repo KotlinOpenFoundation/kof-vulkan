@@ -21,7 +21,7 @@ private fun enumClassSource(enum: VulkanEnum): String {
     | * It can have values without a constant, e.g. those of extensions or of a newer driver.
     | *
     | * @param vulkanValue The value of the Vulkan constant.
-    | * @since Vulkan ${enum.sinceVersion}
+    | * ${enum.origin.sinceTag}
     | */
     |inline value class $className(val vulkanValue: $valueType) {
     |
@@ -55,7 +55,7 @@ private fun flagsClassSource(flags: VulkanFlags): String {
     | * They can contain flags without a constant, e.g. those of extensions or of a newer driver.
     | *
     | * @param vulkanValue The combined values of the Vulkan constants.
-    | * @since Vulkan ${flags.sinceVersion}
+    | * ${flags.origin.sinceTag}
     | */
     |inline value class $className(val vulkanValue: $valueType) {
     |
@@ -91,6 +91,25 @@ private fun nameFunction(flags: VulkanFlags, namesByConstant: Map<String, String
 private fun nameBranches(namesByConstant: Map<String, String>): String =
   namesByConstant.entries.joinToString("\n") { (constant, name) -> "    $constant -> \"$name\"" }
 
+/**
+ * Returns the Kotlin source file with the constants that the module of an extension adds to the [types] of the core.
+ *
+ * @param types The types with all constants, by which the names are checked.
+ */
+internal fun addedConstantsSource(types: List<VulkanEnumType>, feature: VulkanFeature): String {
+  val properties = types.flatMap { type ->
+    val namesByConstant = constantNames(type)
+    type.constants.filter { it.isOf(feature) }.map { constant ->
+      val name = "${type.wrapperName}.Companion.${namesByConstant.getValue(constant.name)}"
+      """
+        |${constantDocumentation(constant, type).trimIndent()}
+        |val $name: ${type.wrapperName}
+        |  get() = ${type.wrapperName}(${constant.name})""".trimMargin()
+    }
+  }
+  return generatedFile("$WRAPPER_PACKAGE.enums", properties.joinToString("\n\n"))
+}
+
 private fun constantProperties(type: VulkanEnumType, namesByConstant: Map<String, String>): List<String> =
   type.constants.map { constant ->
     val declaration = "val ${namesByConstant.getValue(constant.name)}: ${type.wrapperName}"
@@ -99,16 +118,12 @@ private fun constantProperties(type: VulkanEnumType, namesByConstant: Map<String
 
 private fun constantDocumentation(constant: VulkanConstant, type: VulkanEnumType): String {
   val description = listOfNotNull("`${constant.name}`", constant.comment?.let(::escapedForKDoc)).joinToString(": ")
-  val requirement = when {
-    constant.extension != null -> "Requires the extension `${constant.extension}`."
-    constant.sinceVersion != type.sinceVersion -> "@since Vulkan ${constant.sinceVersion}"
-    else -> return "    /** $description */"
-  }
+  if (constant.origin == type.origin) return "    /** $description */"
 
   return """
     |    /**
     |     * $description
     |     *
-    |     * $requirement
+    |     * ${constant.origin.sinceTag}
     |     */""".trimMargin()
 }

@@ -1,15 +1,14 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
-/** A type of the Vulkan core whose values are named constants. */
+/** A type whose values are named constants. */
 internal sealed interface VulkanEnumType {
 
   /** The name of the C type, e.g. `VkImageLayout`. */
   val name: String
 
-  /** The first Vulkan version with this type, e.g. `1.1`. */
-  val sinceVersion: String
+  val origin: VulkanOrigin
 
-  /** The constants of all core versions, without aliases. */
+  /** The constants of all features that the registry is limited to, without aliases. */
   val constants: List<VulkanConstant>
 }
 
@@ -20,7 +19,7 @@ internal sealed interface VulkanEnumType {
  */
 internal data class VulkanEnum(
   override val name: String,
-  override val sinceVersion: String,
+  override val origin: VulkanOrigin,
   override val constants: List<VulkanConstant>,
   val isSigned: Boolean,
 ) : VulkanEnumType
@@ -34,7 +33,7 @@ internal data class VulkanEnum(
  */
 internal data class VulkanFlags(
   override val name: String,
-  override val sinceVersion: String,
+  override val origin: VulkanOrigin,
   override val constants: List<VulkanConstant>,
   val is64Bit: Boolean,
   val bitsName: String?,
@@ -44,16 +43,8 @@ internal data class VulkanFlags(
  * A constant of a [VulkanEnumType].
  *
  * @param name The name of the C constant, e.g. `VK_IMAGE_LAYOUT_GENERAL`.
- * @param sinceVersion The first Vulkan version with this constant, e.g. `1.1`.
- * For a constant of an extension it is the version of its type.
  * @param comment The description in the registry, which most constants do not have.
- * @param extension The extension with this constant, or `null` for a constant of the core.
  */
-internal data class VulkanConstant(
-  val name: String,
-  val sinceVersion: String,
-  val comment: String?,
-  val extension: String? = null,
-)
+internal data class VulkanConstant(val name: String, val origin: VulkanOrigin, val comment: String?)
 
-internal val VulkanEnumType.wrapperName: String get() = "Vulkan" + name.removePrefix("Vk")
+internal val VulkanEnumType.wrapperName: String get() = wrapperNameOf(name)

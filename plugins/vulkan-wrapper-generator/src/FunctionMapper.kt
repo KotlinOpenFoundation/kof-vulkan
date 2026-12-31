@@ -12,7 +12,11 @@ private val parentsOfHandles = mapOf(
 )
 
 /** Maps the functions of Vulkan to those of the wrapper. */
-internal class FunctionMapper(private val members: StructMemberMapper, structs: List<VulkanStruct>) {
+internal class FunctionMapper(
+  private val feature: VulkanFeature,
+  private val members: StructMemberMapper,
+  structs: List<VulkanStruct>,
+) {
 
   private val structsByName = structs.associateBy { it.name }
 
@@ -141,10 +145,14 @@ internal class FunctionMapper(private val members: StructMemberMapper, structs: 
 
   private fun tableOf(function: VulkanFunction): String {
     val parameter = function.parameters.first()
-    return when {
-      function.owner == VulkanFunctionOwner.Loader -> "loader.functions"
-      parameter.typeName == function.owner.cType -> "${parameter.name}.functions"
-      else -> "${parameter.name}.device.functions"
+    val handle = when {
+      function.owner == VulkanFunctionOwner.Loader -> "loader"
+      parameter.typeName == function.owner.cType -> parameter.name
+      else -> "${parameter.name}.device"
+    }
+    return when (feature) {
+      VulkanFeature.Core -> "$handle.functions"
+      else -> "$handle.functionsOf(${function.owner.tableName(feature)})"
     }
   }
 

@@ -2,6 +2,7 @@ tasks:
   # Generates the Kotlin sources of the wrapper from the Vulkan registry, which the vulkan-headers plugin provides.
   generateVulkanWrapper:
     action: !io.github.kotlinopenfoundation.vulkan.generator.generateVulkanWrapper
+      featureName: ${pluginSettings.feature}
       registryFile: ${project.rootDir}/build/deps/vulkan/registry/vk.xml
       sourceDir: ${taskOutputDir}/sources
       reportFile: ${taskOutputDir}/api-report.txt

@@ -14,7 +14,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTab
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanInstanceFunctions
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
-import io.github.kotlinopenfoundation.vulkan.wrapper.functions.instanceFunctionVariants
 import io.github.kotlinopenfoundation.vulkan.wrapper.loader.VulkanLoader
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.withScratchBuffer
 import io.github.kotlinopenfoundation.vulkan.wrapper.memory.writeString
@@ -48,11 +47,11 @@ class VulkanInstanceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanInstanceFunctions by lazy { VulkanInstanceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(instanceFunctionVariants) }
+  private val functionSource: VulkanFunctionSource by lazy { sourceOf(VulkanInstanceFunctions.variantsByFunction) }
 
-  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+  private val moduleFunctions = LoadedFunctionTables(::sourceOf)
 
-  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
+  private fun sourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
     val available = coreVersionNames(apiVersion) + enabledExtensions
     return VulkanFunctionSource("VkInstance", variantsByFunction, available::contains) { functionAddress(it.name) }
   }

@@ -13,7 +13,6 @@ import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionTab
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanFunctionVariant
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.VulkanPhysicalDeviceFunctions
 import io.github.kotlinopenfoundation.vulkan.wrapper.functions.coreVersionNames
-import io.github.kotlinopenfoundation.vulkan.wrapper.functions.physicalDeviceFunctionVariants
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toLong
 
@@ -37,11 +36,13 @@ class VulkanPhysicalDeviceHandle @VulkanNativeInterop constructor(
   @VulkanModuleApi
   val functions: VulkanPhysicalDeviceFunctions by lazy { VulkanPhysicalDeviceFunctions(functionSource) }
 
-  private val functionSource: VulkanFunctionSource by lazy { functionSourceOf(physicalDeviceFunctionVariants) }
+  private val functionSource: VulkanFunctionSource by lazy {
+    sourceOf(VulkanPhysicalDeviceFunctions.variantsByFunction)
+  }
 
-  private val moduleFunctions = LoadedFunctionTables(::functionSourceOf)
+  private val moduleFunctions = LoadedFunctionTables(::sourceOf)
 
-  private fun functionSourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
+  private fun sourceOf(variantsByFunction: Map<String, List<VulkanFunctionVariant>>): VulkanFunctionSource {
     val available = coreVersionNames(apiVersion) + instance.enabledExtensions
     return VulkanFunctionSource(
       "VkPhysicalDevice",

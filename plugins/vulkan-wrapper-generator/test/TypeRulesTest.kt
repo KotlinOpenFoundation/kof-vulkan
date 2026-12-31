@@ -61,7 +61,7 @@ class TypeRulesTest {
 
   @Test
   fun `a hand-written class has to extend the chains that the registry allows`() {
-    val stage = VulkanStruct("VkPipelineShaderStageCreateInfo", "1.0", isReturnedOnly = false, emptyList())
+    val stage = VulkanStruct("VkPipelineShaderStageCreateInfo", VERSION_1_0, isReturnedOnly = false, emptyList())
     val pipeline = stage.copy(name = "VkComputePipelineCreateInfo")
 
     checkHandWrittenChains(listOf(stage, pipeline, shaderIn(stage.name, "VkPipelineCreateInfoARM")))
@@ -99,14 +99,14 @@ class TypeRulesTest {
   fun `types with the same Kotlin name are rejected`() {
     val sources = listOf("VulkanBufferHandle" to "handle", "VulkanExtent2D" to "struct")
 
-    assertEquals(sources.toMap(), uniqueByClass(sources))
-    val failure = assertFailsWith<IllegalStateException> { uniqueByClass(sources + ("VulkanBufferHandle" to "struct")) }
+    assertEquals(sources.toMap(), uniqueByFile(sources))
+    val failure = assertFailsWith<IllegalStateException> { uniqueByFile(sources + ("VulkanBufferHandle" to "struct")) }
     assertContains(failure.message.orEmpty(), "[VulkanBufferHandle]")
   }
 
   private fun wrapperStructsOf(registry: VulkanRegistry): List<WrapperStruct> {
-    val structs = registry.coreStructs()
-    return wrapperStructs(StructMemberMapper(registry.coreEnumTypes(), registry.coreHandles(), structs), structs)
+    val structs = registry.structs()
+    return wrapperStructs(StructMemberMapper(registry.enumTypes(), registry.handles(), structs), structs, structs)
   }
 
   private fun handle(name: String, macro: String) =
@@ -114,6 +114,6 @@ class TypeRulesTest {
 
   private fun shaderIn(vararg extendedStructs: String): VulkanStruct {
     val chain = VulkanChain("VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO", extendedStructs = extendedStructs.toList())
-    return VulkanStruct("VkShaderModuleCreateInfo", "1.0", isReturnedOnly = false, emptyList(), chain)
+    return VulkanStruct("VkShaderModuleCreateInfo", VERSION_1_0, isReturnedOnly = false, emptyList(), chain)
   }
 }
