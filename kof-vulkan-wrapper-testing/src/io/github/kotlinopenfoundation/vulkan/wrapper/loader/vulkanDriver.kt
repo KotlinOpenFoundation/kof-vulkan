@@ -113,19 +113,26 @@ fun createDevice(
 }
 
 /**
- * Runs the [test] with the driver of the machine, or skips it if there is none.
+ * Runs the [test] with the driver of the machine, or skips it if there is none with the [extensions].
  *
  * It fails if the validation layers have warnings or errors, unless the test takes them from the [ValidationMessages].
  */
-fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle, ValidationMessages) -> Unit) {
+fun withInstance(
+  apiVersion: VulkanApiVersion,
+  extensions: List<String> = emptyList(),
+  test: (VulkanInstanceHandle, ValidationMessages) -> Unit,
+) {
   val loader = try {
     VulkanLoader.open()
   } catch (exception: VulkanLoaderNotFoundException) {
     return skip(exception.message)
   }
+  val missing = extensions - vkEnumerateInstanceExtensionProperties(loader).map { it.extensionName }.toSet()
+  if (missing.isNotEmpty()) return skip("no instance with the extensions $missing")
+
   val messages = ValidationMessages()
   val instance = try {
-    vkCreateInstance(loader, instanceCreateInfo(loader, apiVersion, messages))
+    vkCreateInstance(loader, instanceCreateInfo(loader, apiVersion, extensions, messages))
   } catch (exception: VulkanException) {
     if (exception.result != VulkanResult.ErrorIncompatibleDriver) throw exception
     return skip("no driver for Vulkan $apiVersion")
@@ -143,6 +150,7 @@ fun withInstance(apiVersion: VulkanApiVersion, test: (VulkanInstanceHandle, Vali
 private fun instanceCreateInfo(
   loader: VulkanLoader,
   apiVersion: VulkanApiVersion,
+  extensions: List<String>,
   messages: ValidationMessages,
 ): VulkanInstanceCreateInfo {
   val layers = validationLayers(loader)
@@ -156,7 +164,7 @@ private fun instanceCreateInfo(
       if (portability.isEmpty()) VulkanInstanceCreateFlags.None else VulkanInstanceCreateFlags.EnumeratePortability,
     applicationInfo = VulkanApplicationInfo(apiVersion = apiVersion),
     enabledLayerNames = layers,
-    enabledExtensionNames = portability + VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
+    enabledExtensionNames = portability + VK_EXT_DEBUG_UTILS_EXTENSION_NAME + extensions,
     next = listOf(messages.createInfo),
   )
 }
@@ -167,7 +175,8 @@ fun isValidated(instance: VulkanInstanceHandle): Boolean = validationLayers(inst
 private fun validationLayers(loader: VulkanLoader): List<String> =
   vkEnumerateInstanceLayerProperties(loader).map { it.layerName }.filter { it == VALIDATION_LAYER }
 
-private fun skip(reason: String?) {
+/** Reports a test that cannot run on this machine, which is a failure if [REQUIRE_VULKAN] is set. */
+fun skip(reason: String?) {
   check(!isSet(REQUIRE_VULKAN)) { "$REQUIRE_VULKAN is set, but there is $reason" }
   println("Skipped the test with a Vulkan driver: $reason")
 }
