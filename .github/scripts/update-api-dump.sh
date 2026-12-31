@@ -8,7 +8,8 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 
-modules="kof-vulkan-wrapper kof-vulkan-debug-wrapper"
+# every module that applies the generator
+modules=$(grep -l '^  vulkan-wrapper-generator:' */module.yaml | xargs -n 1 dirname)
 kotlin=./kotlin
 case "$(uname -s)-$(uname -m)" in
   MINGW*|MSYS*) kotlin=./kotlin.bat; platform=mingwX64; task=MingwX64 ;;

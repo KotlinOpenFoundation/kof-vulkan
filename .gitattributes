@@ -6,4 +6,4 @@
 *.sh text eol=lf
 
 # written by update-api-dump.sh
-/kof-vulkan-wrapper/api/* text eol=lf
+/*/api/* text eol=lf

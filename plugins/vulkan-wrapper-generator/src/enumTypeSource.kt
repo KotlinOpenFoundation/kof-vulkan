@@ -1,23 +1,26 @@
 package io.github.kotlinopenfoundation.vulkan.generator
 
-/** Returns the Kotlin source file with the inline value class for [type]. */
-internal fun enumTypeSource(type: VulkanEnumType): String {
+/**
+ * Returns the Kotlin source file with the inline value class for [type].
+ *
+ * @param namedType The same type with all constants whose names the class knows, also those of other modules.
+ */
+internal fun enumTypeSource(type: VulkanEnumType, namedType: VulkanEnumType = type): String {
   val packageName = "$WRAPPER_PACKAGE.enums"
   return when (type) {
-    is VulkanEnum -> generatedFile(packageName, enumClassSource(type))
+    is VulkanEnum -> generatedFile(packageName, enumClassSource(type, constantNames(namedType)))
     is VulkanFlags -> generatedFile(
       packageName,
-      flagsClassSource(type),
+      flagsClassSource(type, constantNames(namedType)),
       imports = listOf("$WRAPPER_PACKAGE.VulkanModuleApi"),
       optIns = listOf("VulkanModuleApi"),
     )
   }
 }
 
-private fun enumClassSource(enum: VulkanEnum): String {
+private fun enumClassSource(enum: VulkanEnum, namesByConstant: Map<String, String>): String {
   val className = enum.wrapperName
   val valueType = if (enum.isSigned) "Int" else "UInt"
-  val namesByConstant = constantNames(enum)
 
   return """
     |/**
@@ -42,11 +45,10 @@ private fun enumClassSource(enum: VulkanEnum): String {
     |}""".trimMargin()
 }
 
-private fun flagsClassSource(flags: VulkanFlags): String {
+private fun flagsClassSource(flags: VulkanFlags, namesByConstant: Map<String, String>): String {
   val className = flags.wrapperName
   val valueType = if (flags.is64Bit) "ULong" else "UInt"
   val valueAsULong = if (flags.is64Bit) "vulkanValue" else "vulkanValue.toULong()"
-  val namesByConstant = constantNames(flags)
 
   val emptyFlags = "    /** No flags. */\n    val None: $className get() = $className(0u)"
   val properties = constantProperties(flags, namesByConstant).let { properties ->

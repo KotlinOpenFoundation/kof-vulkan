@@ -102,6 +102,37 @@ class WrapperModuleTest {
   }
 
   @Test
+  fun `parts that are left out are in the report`() {
+    val report = apiReport(debug, moduleSources(debug, usableEnumTypes(VulkanFeature.Debug)))
+
+    val title = "parts of extensions left out, as they need extensions of other modules"
+    assertContains(report, "$title\n  VK_EXT_debug_utils with VK_KHR_other: VK_WITH_OTHER_EXTENSION\n\n")
+  }
+
+  @Test
+  fun `the core knows the names of constants of other modules`() {
+    val source = moduleSources(core, usableEnumTypes(VulkanFeature.Core)).getValue("VulkanObjectType")
+
+    assertContains(source, "    VK_OBJECT_TYPE_MESSENGER_EXT -> \"MessengerEXT\"\n")
+    assertFalse("val MessengerEXT" in source)
+  }
+
+  @Test
+  fun `types of different modules with the same name are rejected`() {
+    val constants = """<enums name="VkResultKHR" type="enum"><enum value="0" name="VK_RESULT_LOST_KHR"/></enums>"""
+    val xml = DEBUG_REGISTRY
+      .replace("<types>", """<types><type name="VkResultKHR" category="enum"/>""")
+      .replace("</types>", "</types>$constants")
+      .replace("""<type name="VkMessengerEXT"/>""", """<type name="VkResultKHR"/>""")
+    val features = VulkanFeature.entries.toSet()
+
+    checkUniqueNames(registry.limitedTo(features))
+    val failure =
+      assertFailsWith<IllegalStateException> { checkUniqueNames(registry(xml).limitedTo(features)) }
+    assertContains(failure.message.orEmpty(), "[VulkanResult]")
+  }
+
+  @Test
   fun `a struct of an extension extends one of the core`() {
     val sources = moduleSources(debug, usableEnumTypes(VulkanFeature.Debug))
 

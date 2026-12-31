@@ -46,7 +46,7 @@ class VulkanFunctionSource(
     variantsOf(functionName).asSequence().filter { it.requirements.all(isAvailable) }
 
   private fun variantsOf(functionName: String): List<VulkanFunctionVariant> =
-    requireNotNull(variantsByFunction[functionName]) { "The wrapper has no function $functionName for a $owner" }
+    requireNotNull(variantsByFunction[functionName]) { "The Vulkan core has no function $functionName for a $owner" }
 }
 
 private const val VERSION_PREFIX = "VK_VERSION_"

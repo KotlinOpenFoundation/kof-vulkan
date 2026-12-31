@@ -188,17 +188,30 @@ internal class VulkanRegistry private constructor(private val root: Element, pri
     val extensionNames = features.flatMap { it.extensions }
     val elementsOfExtensions = extensions.filter { it.attribute("name") in extensionNames }.flatMap { extension ->
       val origin = VulkanExtension(identifier(extension.requiredAttribute("name")))
-      extension.children("require").filter(::isInWrapper).flatMap { it.children(tagName) }
+      extension.children("require").filter { isInWrapper(extension, it) }.flatMap { it.children(tagName) }
         .map { RequiredElement(it, origin) }
     }
     return elementsOfCore + elementsOfExtensions
   }
 
-  /** Whether the condition of a part of an extension needs nothing that the wrapper does not have. */
-  private fun isInWrapper(require: Element): Boolean {
-    val extensionNames = (features + VulkanFeature.Core).flatMap { it.extensions }
+  /** Whether a part of the [extension] needs nothing except what the module of the extension can use. */
+  private fun isInWrapper(extension: Element, require: Element): Boolean {
+    val name = extension.requiredAttribute("name")
+    val extensionNames =
+      VulkanFeature.entries.filter { it == VulkanFeature.Core || name in it.extensions }.flatMap { it.extensions }
     return alternativesOf(require.attribute("depends")).any { requirements ->
       requirements.all { it.startsWith("VK_VERSION_") || it in extensionNames }
+    }
+  }
+
+  /** Returns what the extensions of the [features] have only together with extensions of other modules. */
+  fun omittedParts(): List<String> {
+    val extensionNames = features.flatMap { it.extensions }
+    return extensions.filter { it.attribute("name") in extensionNames }.flatMap { extension ->
+      extension.children("require").filterNot { isInWrapper(extension, it) }.map { part ->
+        val names = listOf("type", "enum", "command").flatMap(part::children).map { it.requiredAttribute("name") }
+        "${extension.attribute("name")} with ${part.attribute("depends")}: ${names.joinToString()}"
+      }
     }
   }
 

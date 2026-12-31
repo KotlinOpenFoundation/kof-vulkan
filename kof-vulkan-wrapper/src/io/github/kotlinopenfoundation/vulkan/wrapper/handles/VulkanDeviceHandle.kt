@@ -82,6 +82,7 @@ class VulkanDeviceHandle @VulkanNativeInterop constructor(
    * Returns whether the function of the Vulkan core with this name can be called with this device,
    * its queues or command buffers.
    * Functions that are not part of the requested Vulkan version can come from an enabled extension.
+   * Functions of the modules for extensions are available if their extension is in [enabledExtensions].
    */
   fun supportsFunction(functionName: String): Boolean = functionSource.find(functionName) != null
 
