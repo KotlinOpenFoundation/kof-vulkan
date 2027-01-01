@@ -25,6 +25,14 @@ and differs where Vulkan requires it, see [Differences from kof-glfw](#differenc
 - **Enum classes**: they cannot represent values of newer drivers, and other modules cannot add constants.
 - **Full value classes** of Kotlin 2.5 for structs: hardly faster on Kotlin/Native,
   and every application would need the experimental compiler flag.
+- **[Companion blocks](https://kotlinlang.org/docs/whatsnew25.html)** of Kotlin 2.5 instead of companion objects:
+  they are experimental, and every application would need the compiler flag.
+  The constants of extension modules would become companion extensions,
+  which make the compiler produce pre-release binaries that other projects may not be able to use.
+  Once both are stable, enums, flags and hand-written types can switch, preferably before version 1.0,
+  as applications have to be recompiled and extensions of `.Companion` in them break.
+  Structs with a `VulkanChainKey` and function tables keep their companion objects,
+  as companion blocks cannot implement interfaces or be used as values.
 - **Committed generated sources**: about 20,000 lines; a dump of the API is reviewed instead.
 
 ## Example
