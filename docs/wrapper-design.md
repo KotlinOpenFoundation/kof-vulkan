@@ -296,7 +296,7 @@ so a list changed by another thread cannot cause a write beyond the native memor
 
 ### Names
 
-Types have the prefix `Vulkan`, as in `kof-glfw-vulkan-wrapper`, so they do not clash with the C types.
+Types have the prefix `Vulkan`, so they do not clash with the C types.
 The suffix `KHR` is dropped from type names, which causes no name clashes in the current registry.
 The other suffixes are kept, as dropping all of them would let about 50 names clash.
 Functions keep their C names including the suffix.
@@ -591,10 +591,9 @@ In addition:
 - There is one exception class with the result and not a sealed class with a subclass per error,
   as extension modules add error codes.
 
-`kof-glfw-vulkan-wrapper` has its own `VulkanInstanceHandle`, `VulkanPhysicalDeviceHandle`, `VulkanSurfaceHandle`
-and `VulkanQueueFamilyIndex`.
-It should use the types of `kof-vulkan-swapchain-wrapper` instead, which is a breaking change there.
-Until then, applications have to convert these handles through their native pointers.
+`kof-glfw-vulkan-wrapper` uses the handles and the `VulkanQueueFamilyIndex` of this project,
+so applications can pass them between both libraries without converting native pointers.
+Its function `glfwGetVulkanLoader` returns the `VulkanLoader` to create the instance with, which is the one GLFW uses.
 
 ## Steps
 
